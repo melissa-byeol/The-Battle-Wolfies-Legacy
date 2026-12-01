@@ -12,6 +12,23 @@ const DEFAULT_STAT_ICONS = {
   cost: 'cost-icon.png'
 };
 
+const UNIT_CATEGORIES = [
+  'Adventure',
+  'Special',
+  'Common',
+  'Rare',
+  'Epic',
+  'Legendary',
+  'Mythic'
+];
+
+const GACHA_CATEGORY_WEIGHTS = {
+  Common: 40,
+  Rare: 20,
+  Epic: 10,
+  Legendary: 5
+};
+
 const STAGE_TRACKS = {
   menu: {
     src: 'menu-ost/initiation_meadows_menu.mp3',
@@ -23,7 +40,7 @@ const STAGE_TRACKS = {
   },
   outside_the_woodhouse: {
     src: 'menu-ost/outside_the_woodhouse.mp3',
-    forcePlay: false
+    forcePlay: true
   },
   steelfang_battle1: {
     src: 'menu-ost/come_and_bite_hard_(steelfang_battle1).mp3',
@@ -113,7 +130,8 @@ const UNIT_PATHS = {
     lobito_primitivo: 'units/allies/lobito_primitivo.json',
     lobita_daga_agil: 'units/allies/lobita_daga_agil.json',
     lobito_katana: 'units/allies/lobito_katana.json',
-    lobito_dodgeball: 'units/allies/lobito_dodgeball.json'
+    lobito_dodgeball: 'units/allies/lobito_dodgeball.json',
+    lil_steelfang: 'units/allies/lil_steelfang.json'
   },
   enemies: {
     lobito: 'units/enemies/lobito.json',
@@ -136,6 +154,7 @@ const FALLBACK_UNITS = {
       id: 'lobito',
       name: 'Lobito',
       faction: 'ALLY',
+      category: 'Adventure',
       color: '#FDFDFD',
       stats: { hp: 50, atk: 10, armor: 0, resistance: 0, speed: 4, range: 3, reload: 2.0, dcd: 3.0, cost: 50 },
       level10: { hp: 250, atk: 45 },
@@ -146,6 +165,7 @@ const FALLBACK_UNITS = {
       id: 'lobito_obrero',
       name: 'Lobito Obrero',
       faction: 'ALLY',
+      category: 'Adventure',
       color: '#F59E0B',
       unlockRequirement: { stageCleared: '0-2', cost: 0 },
       stats: { hp: 30, atk: 4, armor: 0, resistance: 0, speed: 3, range: 4, reload: 4.0, dcd: 4.0, cost: 100 },
@@ -165,6 +185,7 @@ const FALLBACK_UNITS = {
       id: 'lobito_espadachin',
       name: 'Lobito Espadachín',
       faction: 'ALLY',
+      category: 'Adventure',
       color: '#DE6294',
       antiTraits: ['red'],
       antiTraitBonus: {
@@ -181,6 +202,7 @@ const FALLBACK_UNITS = {
       id: 'lobito_resortero',
       name: 'Lobito Resortero',
       faction: 'ALLY',
+      category: 'Adventure',
       color: '#67C8F5',
       unlockRequirement: { stageCleared: '0-4', cost: 1200 },
       projectile: {
@@ -198,7 +220,8 @@ const FALLBACK_UNITS = {
       id: 'lobito_bateador',
       name: 'Lobito Bateador',
       faction: 'ALLY',
-      rarity: 'Especial',
+      category: 'Rare',
+      rarity: 'Rare',
       color: '#14B8A6',
       unlockMethod: 'normal_whistle',
       antiTraits: ['angel'],
@@ -216,13 +239,14 @@ const FALLBACK_UNITS = {
       stats: { hp: 70, atk: 15, armor: 0, resistance: 0, speed: 4, range: 5, reload: 1.5, dcd: 9.0, cost: 300 },
       level10: { hp: 320, atk: 65 },
       icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Bateador teal anti-ángeles e inmune al knockback. Contra enemigos inmunes acelera su recarga a 0.5s y golpea en área (x0.5 DMG) a los cercanos.'
+      description: 'Rare anti-ángeles e inmune al knockback. Contra enemigos inmunes acelera su recarga a 0.5s y golpea en área (x0.5 DMG) a los cercanos.'
     },
     lobito_vagabundo: {
       id: 'lobito_vagabundo',
       name: 'Lobito Vagabundo',
       faction: 'ALLY',
-      rarity: 'Común',
+      category: 'Common',
+      rarity: 'Common',
       color: '#DEDBD8',
       spotsColor: '#59514C',
       scale: 0.78,
@@ -232,13 +256,14 @@ const FALLBACK_UNITS = {
       stats: { hp: 30, atk: 5, armor: 0, resistance: -0.2, speed: 6, range: 2, reload: 0.75, dcd: 1.5, cost: 30 },
       level10: { hp: 135, atk: 20 },
       icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Común anti-zombis: recibe daño normal de zombis y no revive como zombi, pero tiene -20% Resistance, Rango 2 y tamaño intermedio.'
+      description: 'Common anti-zombis: recibe daño normal de zombis y no revive como zombi, pero tiene -20% Resistance, Rango 2 y tamaño intermedio.'
     },
     lobito_primitivo: {
       id: 'lobito_primitivo',
       name: 'Lobito Primitivo',
       faction: 'ALLY',
-      rarity: 'Especial',
+      category: 'Epic',
+      rarity: 'Epic',
       color: '#DFE3D3',
       scale: 1.5,
       walkStyle: 'gorilla',
@@ -265,12 +290,13 @@ const FALLBACK_UNITS = {
       stats: { hp: 120, atk: 15, armor: 10, resistance: 0, speed: 9, range: 4, reload: 3.0, dcd: 15.0, cost: 540 },
       level10: { hp: 540, atk: 60 },
       icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Tamaño x1.5, caminata tipo gorila, anti-Rojos (outline rojo), AoE de 2x2 studs que stunea 0.5s e inmune a stun, knockback y freeze.'
+      description: 'Epic por sus stats locos post-nerfeo: x1.5 tamaño, caminata tipo gorila, anti-Rojos, AoE de 2x2 studs que stunea 0.5s e inmune a stun, knockback y freeze.'
     },
     lobita_daga_agil: {
       id: 'lobita_daga_agil',
       name: 'Lobita Daga Ágil',
       faction: 'ALLY',
+      category: 'Adventure',
       color: '#8074E7',
       unlockRequirement: {
         stageCleared: '0-7',
@@ -292,6 +318,7 @@ const FALLBACK_UNITS = {
       id: 'lobito_katana',
       name: 'Lobito Katana',
       faction: 'ALLY',
+      category: 'Adventure',
       color: '#F43F5E',
       antiTraits: ['dark'],
       antiTraitBonus: {
@@ -312,6 +339,7 @@ const FALLBACK_UNITS = {
       id: 'lobito_dodgeball',
       name: 'Lobito Dodgeball',
       faction: 'ALLY',
+      category: 'Adventure',
       color: '#FB7185',
       unlockRequirement: {
         stageCleared: '0-6',
@@ -332,6 +360,48 @@ const FALLBACK_UNITS = {
       level10: { hp: 360, atk: 85 },
       icons: { ...DEFAULT_STAT_ICONS },
       description: 'Artillero de largo alcance (15) con pelotazos que aplican knockback. Se habilita tras superar la Stage 6 por 2500 Wolfichas.'
+    },
+    lil_steelfang: {
+      id: 'lil_steelfang',
+      name: 'Lil´ Steelfang',
+      faction: 'ALLY',
+      category: 'Special',
+      rarity: 'Special',
+      isLilBoss: true,
+      motto: 'Ready For Anything, Master',
+      color: '#2563EB',
+      beltColor: '#7C4A21',
+      scale: 0.92,
+      antiTraits: ['traitless'],
+      antiTraitBonus: {
+        dmgMultiplier: 2.0,
+        defenseMultiplier: 1.0
+      },
+      traitlessIncomingDamageMultiplier: 0.5,
+      unlockChallenge: {
+        bossId: 'steelfang',
+        noGachaUnits: true,
+        katanaUnitId: 'lobito_katana',
+        minKatanaSpawns: 3,
+        minKatanaBaseHits: 1,
+        minKatanaBossHits: 1
+      },
+      lilSteelfangKit: {
+        restSeconds: 5.0,
+        backflipStuds: 10,
+        airSlashTravelStuds: 30,
+        airSlashDamageMultiplier: 0.45,
+        airSlashKnockbackStuds: 4,
+        enrageHpThresholdRatio: 0.4,
+        enrageReload: 0.5,
+        enrageRestSeconds: 2.0,
+        combosPerSummon: 3,
+        summonCount: 2
+      },
+      stats: { hp: 400, atk: 20, armor: 0, resistance: 0, speed: 4, range: 4, reload: 0.75, dcd: 30.0, cost: 500 },
+      level10: { hp: 1650, atk: 78 },
+      icons: { ...DEFAULT_STAT_ICONS },
+      description: '"Ready For Anything, Master". Heredero azur con cinta marrón: Anti-Traitless (x2 DMG / 0.5x daño recibido de sin rasgos), combo irregular de 4 pasos, descanso 5s, furia permanente ≤40% HP y cada 3 combos choca sus 3 katanas e invoca 2 Lobitos desbloqueados al nivel de Lil´ Steelfang sin gastar dinero.'
     }
   },
   enemies: {
@@ -903,7 +973,7 @@ const CHAPTER_0_STAGES = [
   }
 ];
 
-const SAVE_KEY = 'battle_wolfies_save_v7';
+const SAVE_KEY = 'battle_wolfies_save_v8';
 
 const defaultShopUpgrades = () => ({
   strongerGeneratorLevel: 0,
@@ -915,6 +985,20 @@ const defaultShopUpgrades = () => ({
   nextGenGenerator: false
 });
 
+const defaultUnitLevels = () => ({
+  lobito: 1,
+  lobito_obrero: 1,
+  lobito_espadachin: 1,
+  lobito_resortero: 1,
+  lobito_bateador: 1,
+  lobito_vagabundo: 1,
+  lobito_primitivo: 1,
+  lobita_daga_agil: 1,
+  lobito_katana: 1,
+  lobito_dodgeball: 1,
+  lil_steelfang: 1
+});
+
 const defaultSave = () => ({
   wolfichas: 200,
   normalWhistles: 0,
@@ -922,18 +1006,7 @@ const defaultSave = () => ({
   maxLoadoutSlots: 4,
   unlockedAllies: ['lobito'],
   loadout: ['lobito'],
-  unitLevels: {
-    lobito: 1,
-    lobito_obrero: 1,
-    lobito_espadachin: 1,
-    lobito_resortero: 1,
-    lobito_bateador: 1,
-    lobito_vagabundo: 1,
-    lobito_primitivo: 1,
-    lobita_daga_agil: 1,
-    lobito_katana: 1,
-    lobito_dodgeball: 1
-  },
+  unitLevels: defaultUnitLevels(),
   shopUpgrades: defaultShopUpgrades(),
   clearedStages: [],
   dailyStreak: 0,
@@ -958,16 +1031,7 @@ function loadSave() {
       maxLoadoutSlots: parsed.maxLoadoutSlots || 4,
       unlockedAllies: Array.from(new Set(['lobito', ...(parsed.unlockedAllies || [])])),
       unitLevels: {
-        lobito: 1,
-        lobito_obrero: 1,
-        lobito_espadachin: 1,
-        lobito_resortero: 1,
-        lobito_bateador: 1,
-        lobito_vagabundo: 1,
-        lobito_primitivo: 1,
-        lobita_daga_agil: 1,
-        lobito_katana: 1,
-        lobito_dodgeball: 1,
+        ...defaultUnitLevels(),
         ...(parsed.unitLevels || {})
       },
       shopUpgrades: {
@@ -987,6 +1051,42 @@ function persistSave() {
     localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
   } catch (_) {}
   updateCurrencyUI();
+}
+
+// =========================================================
+// CATEGORÍAS Y GACHA
+// =========================================================
+function getUnitCategory(unit) {
+  if (!unit) return 'Adventure';
+  if (unit.category && UNIT_CATEGORIES.includes(unit.category)) {
+    return unit.category;
+  }
+  if (unit.rarity === 'Común' || unit.rarity === 'Common') return 'Common';
+  if (unit.rarity === 'Especial' || unit.rarity === 'Rare') return 'Rare';
+  if (unit.rarity === 'Epic') return 'Epic';
+  if (unit.rarity === 'Legendary') return 'Legendary';
+  if (unit.rarity === 'Mythic') return 'Mythic';
+  if (unit.rarity === 'Special') return 'Special';
+  return 'Adventure';
+}
+
+function isGachaCategory(category) {
+  return ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'].includes(category);
+}
+
+function getGachaUnitWeight(unit) {
+  if (typeof unit?.gachaWeight === 'number') return unit.gachaWeight;
+  const cat = getUnitCategory(unit);
+  return GACHA_CATEGORY_WEIGHTS[cat] || 0;
+}
+
+function getEligibleLilSteelfangSummonPool(summoner) {
+  const unlockedSet = new Set(saveData.unlockedAllies || []);
+  return Object.values(unitDB.allies).filter((u) => {
+    if (!u || u.id === summoner?.id) return false;
+    if (u.isLilBoss) return false;
+    return unlockedSet.has(u.id);
+  });
 }
 
 // =========================================================
@@ -1143,7 +1243,7 @@ function renderStatRow(unit, statKey, label, value) {
 }
 
 function getAllyStatsAtLevel(unitId, level) {
-  const baseUnit = unitDB.allies[unitId];
+  const baseUnit = unitDB.allies[unitId] || FALLBACK_UNITS.allies[unitId];
   const lv = Math.max(1, Math.min(10, level));
   const t = (lv - 1) / 9;
   const lv10Hp = baseUnit.level10?.hp ?? baseUnit.stats.hp * 4;
@@ -1161,6 +1261,15 @@ function getUpgradeCost(currentLevel) {
 }
 
 function getUnlockInfo(unit) {
+  if (unit.unlockChallenge) {
+    return {
+      canPurchase: false,
+      cost: 0,
+      currency: 'wolfichas',
+      currencyLabel: '¢',
+      stageLabel: 'Revancha vs Steelfang (Reto Special)'
+    };
+  }
   if (unit.unlockMethod === 'normal_whistle') {
     return { canPurchase: false, cost: 0, currency: 'wolfichas', currencyLabel: '¢', stageLabel: 'Silbato Normal 🎫' };
   }
@@ -1183,9 +1292,14 @@ function getUnlockInfo(unit) {
 }
 
 function rollNormalWhistleUnit() {
-  const totalWeight = NORMAL_WHISTLE_POOL.reduce((acc, item) => acc + item.weight, 0);
+  const dynamicPool = Object.values(unitDB.allies)
+    .map((u) => ({ unitId: u.id, weight: getGachaUnitWeight(u) }))
+    .filter((entry) => entry.weight > 0);
+
+  const pool = dynamicPool.length > 0 ? dynamicPool : NORMAL_WHISTLE_POOL;
+  const totalWeight = pool.reduce((acc, item) => acc + item.weight, 0);
   let r = Math.random() * totalWeight;
-  for (const entry of NORMAL_WHISTLE_POOL) {
+  for (const entry of pool) {
     r -= entry.weight;
     if (r <= 0) {
       return unitDB.allies[entry.unitId] || FALLBACK_UNITS.allies[entry.unitId];
@@ -1248,7 +1362,9 @@ function showModal(title, body, onClose = null) {
 
 function drawRevealedWolfInScene(sctx, unit, bx, by, elapsed) {
   const glowColor =
-    unit.id === 'lobito_bateador'
+    unit.id === 'lil_steelfang'
+      ? 'rgba(37, 99, 235, 0.48)'
+      : unit.id === 'lobito_bateador'
       ? 'rgba(20, 184, 166, 0.45)'
       : unit.id === 'lobito_primitivo'
       ? 'rgba(223, 227, 211, 0.35)'
@@ -1271,6 +1387,11 @@ function drawRevealedWolfInScene(sctx, unit, bx, by, elapsed) {
   sctx.roundRect(bx - w / 2, by - h, w, h, 8);
   sctx.fill();
   sctx.stroke();
+
+  if (unit.beltColor) {
+    sctx.fillStyle = unit.beltColor;
+    sctx.fillRect(bx - w / 2 + 1, by - h * 0.42, w - 2, 5);
+  }
 
   if (unit.spotsColor) {
     sctx.fillStyle = unit.spotsColor;
@@ -1312,15 +1433,6 @@ function drawRevealedWolfInScene(sctx, unit, bx, by, elapsed) {
   sctx.beginPath();
   sctx.arc(bx + 7, by - h * 0.56, 3, 0, Math.PI * 2);
   sctx.fill();
-
-  if (unit.walkStyle === 'gorilla') {
-    sctx.strokeStyle = '#0f172a';
-    sctx.lineWidth = 3;
-    sctx.beginPath();
-    sctx.moveTo(bx - 2, by - h * 0.72);
-    sctx.lineTo(bx + 13, by - h * 0.65);
-    sctx.stroke();
-  }
 
   const hop = Math.abs(Math.sin(elapsed * 7)) * 4;
   if (hop > 0) {
@@ -1782,16 +1894,19 @@ function renderCampUnits() {
     const stats = getAllyStatsAtLevel(unit.id, level);
     const upgCost = getUpgradeCost(level);
     const unlockInfo = getUnlockInfo(unit);
+    const category = getUnitCategory(unit);
 
-    let statusBadge = 'Disponible';
+    let statusBadge = `[${category}] Disponible`;
     if (isUnlocked) {
-      statusBadge = isEquipped ? '✅ En Loadout' : 'Disponible';
+      statusBadge = isEquipped ? `[${category}] ✅ En Loadout` : `[${category}] Disponible`;
+    } else if (unit.unlockChallenge) {
+      statusBadge = `[${category}] ⚔️ Reto vs Steelfang (sin gacha + 3 Katana)`;
     } else if (unit.unlockMethod === 'normal_whistle') {
-      statusBadge = '🎫 Se obtiene con Silbato Normal';
+      statusBadge = `[${category}] 🎫 Se obtiene con Silbato Normal`;
     } else if (unlockInfo.canPurchase && unlockInfo.cost > 0) {
-      statusBadge = `🔓 Listo para reclutar (${unlockInfo.cost} ${unlockInfo.currencyLabel})`;
+      statusBadge = `[${category}] 🔓 Listo para reclutar (${unlockInfo.cost} ${unlockInfo.currencyLabel})`;
     } else {
-      statusBadge = `🔒 Supera ${unlockInfo.stageLabel}`;
+      statusBadge = `[${category}] 🔒 Supera ${unlockInfo.stageLabel}`;
     }
 
     const resDisplay =
@@ -1979,6 +2094,11 @@ function startBattle(stageConfig) {
     cooldowns[id] = 0;
   });
 
+  const usedGachaInLoadout = saveData.loadout.some((id) => {
+    const def = unitDB.allies[id] || FALLBACK_UNITS.allies[id];
+    return isGachaCategory(getUnitCategory(def));
+  });
+
   battle = {
     active: true,
     stage: stageConfig,
@@ -2018,8 +2138,16 @@ function startBattle(stageConfig) {
     airSlashes: [],
     dashTrails: [],
     blastZones: [],
+    clashBursts: [],
     cooldowns,
-    floatingTexts: []
+    floatingTexts: [],
+    challengeTracker: {
+      usedGachaUnit: usedGachaInLoadout,
+      katanaSpawns: 0,
+      katanaBaseHits: 0,
+      katanaBossHits: 0,
+      steelfangEncountered: false
+    }
   };
 
   document.getElementById('battle-stage-title').textContent =
@@ -2071,7 +2199,15 @@ function deployAlly(unitId) {
   battle.energy -= stats.cost;
   battle.cooldowns[unitId] = stats.dcd * (battle.deployCooldownMult || 1.0);
 
-  const instance = createUnitInstance(baseDef, stats, 'ALLY', battle.allyBaseX + 30);
+  if (isGachaCategory(getUnitCategory(baseDef)) && battle.challengeTracker) {
+    battle.challengeTracker.usedGachaUnit = true;
+  }
+
+  if (unitId === 'lobito_katana' && battle.challengeTracker) {
+    battle.challengeTracker.katanaSpawns += 1;
+  }
+
+  const instance = createUnitInstance(baseDef, stats, 'ALLY', battle.allyBaseX + 30, lv);
   battle.allies.push(instance);
 }
 
@@ -2095,6 +2231,10 @@ function spawnEnemy(unitId, options = {}) {
   const baseDef = unitDB.enemies[unitId];
   if (!baseDef) return false;
 
+  if (unitId === 'steelfang' && battle.challengeTracker) {
+    battle.challengeTracker.steelfangEncountered = true;
+  }
+
   const mult = getStageEnemyMultiplier(battle.stage, baseDef);
   const scaledStats = {
     ...baseDef.stats,
@@ -2102,7 +2242,7 @@ function spawnEnemy(unitId, options = {}) {
     atk: Math.round(baseDef.stats.atk * mult * 10) / 10
   };
 
-  const instance = createUnitInstance(baseDef, scaledStats, 'ENEMY', battle.enemyBaseX - 30);
+  const instance = createUnitInstance(baseDef, scaledStats, 'ENEMY', battle.enemyBaseX - 30, 1);
   battle.enemies.push(instance);
 
   if (options.dialogue) {
@@ -2119,7 +2259,7 @@ function spawnEnemy(unitId, options = {}) {
   return true;
 }
 
-function createUnitInstance(def, stats, faction, startX) {
+function createUnitInstance(def, stats, faction, startX, unitLevel = 1) {
   const wallSkill = def.wallSkill || null;
   const initialCharge = wallSkill && wallSkill.startCharged ? wallSkill.everyAttacks - 1 : 0;
 
@@ -2133,13 +2273,17 @@ function createUnitInstance(def, stats, faction, startX) {
     id: def.id,
     name: def.name,
     faction,
+    unitLevel,
     isBoss: Boolean(def.isBoss),
+    isLilBoss: Boolean(def.isLilBoss),
     traits: def.traits || [],
     antiTraits: def.antiTraits || [],
     antiTraitBonus: def.antiTraitBonus || { dmgMultiplier: 1.5, defenseMultiplier: 1.25 },
+    traitlessIncomingDamageMultiplier: def.traitlessIncomingDamageMultiplier ?? 1.0,
     antiZombieMode: def.antiZombieMode || null,
     cannotBecomeZombie: Boolean(def.cannotBecomeZombie),
     color: def.color,
+    beltColor: def.beltColor || null,
     spotsColor: def.spotsColor || null,
     scale: def.scale || 1.0,
     walkStyle: def.walkStyle || 'normal',
@@ -2151,7 +2295,9 @@ function createUnitInstance(def, stats, faction, startX) {
     lowHpBurstSkill: def.lowHpBurstSkill || null,
     hasTriggeredLowHpBurst: false,
     steelfangKit: def.steelfangKit || null,
+    lilSteelfangKit: def.lilSteelfangKit || null,
     comboStep: 0,
+    completedCombos: 0,
     restTimer: 0,
     hasEnraged: false,
     immunities: {
@@ -2187,12 +2333,16 @@ function addFloatingText(x, y, text, color = '#fff', life = 0.9) {
 }
 
 function matchesAntiTrait(antiTraits, targetTraits) {
-  if (!antiTraits?.length || !targetTraits?.length) return false;
+  if (!antiTraits?.length) return false;
+  const traits = targetTraits || [];
+  const isTraitless = traits.length === 0;
+
   return antiTraits.some((anti) => {
+    if (anti === 'traitless') return isTraitless;
     if (anti === 'dark' || anti === 'black') {
-      return targetTraits.includes('dark') || targetTraits.includes('black');
+      return traits.includes('dark') || traits.includes('black');
     }
-    return targetTraits.includes(anti);
+    return traits.includes(anti);
   });
 }
 
@@ -2226,6 +2376,11 @@ function computeDamageToTarget(attacker, target, baseDamage) {
 
   if (matchesAntiTrait(attacker?.antiTraits, target?.traits)) {
     dmg *= attacker?.antiTraitBonus?.dmgMultiplier ?? 1.5;
+  }
+
+  const attackerIsTraitless = !attacker?.traits || attacker.traits.length === 0;
+  if (attackerIsTraitless && typeof target?.traitlessIncomingDamageMultiplier === 'number') {
+    dmg *= target.traitlessIncomingDamageMultiplier;
   }
 
   const res = target?.resistance ?? 0;
@@ -2295,6 +2450,12 @@ function applyDamageToUnit(attacker, target, rawDamage, textColor = '#38bdf8', s
   target.hp = Math.round((target.hp - finalDmg) * 10) / 10;
   addFloatingText(target.x, target.y - 28, `-${finalDmg}${suffix}`, textColor);
 
+  if (attacker?.id === 'lobito_katana' && battle?.challengeTracker) {
+    if (target.id === 'steelfang') {
+      battle.challengeTracker.katanaBossHits += 1;
+    }
+  }
+
   if (target.hp > 0 && target.lowHpBurstSkill && !target.hasTriggeredLowHpBurst) {
     const targetIsAlly = target.faction === 'ALLY';
     const opposingUnits = targetIsAlly ? battle.enemies : battle.allies;
@@ -2307,7 +2468,7 @@ function applyDamageToUnit(attacker, target, rawDamage, textColor = '#38bdf8', s
 }
 
 function triggerSteelfangEnrage(boss, isAlly) {
-  const kit = boss.steelfangKit;
+  const kit = boss.steelfangKit || boss.lilSteelfangKit;
   if (!kit || boss.hasEnraged || boss.hp <= 0) return;
 
   boss.hasEnraged = true;
@@ -2319,8 +2480,9 @@ function triggerSteelfangEnrage(boss, isAlly) {
     boss.restTimer = Math.min(boss.restTimer, kit.enrageRestSeconds);
   }
 
-  addFloatingText(boss.x, boss.y - 54, '⚔️ ¡FURIA 20% HP!', '#F87171', 1.3);
-  setBattleLog('¡Steelfang cae al 20% HP, desata su furia y convoca refuerzos!');
+  const thresholdPct = Math.round((kit.enrageHpThresholdRatio ?? 0.2) * 100);
+  addFloatingText(boss.x, boss.y - 54, `⚔️ ¡FURIA ${thresholdPct}% HP!`, '#F87171', 1.3);
+  setBattleLog(`¡${boss.name} entra en furia permanente al ${thresholdPct}% de HP!`);
 
   const summons = kit.enrageSummons || [];
   if (!isAlly) {
@@ -2336,8 +2498,55 @@ function triggerSteelfangEnrage(boss, isAlly) {
   }
 }
 
+function triggerLilSteelfangThreeKatanaClashAndSummon(unit, isAlly) {
+  const kit = unit.lilSteelfangKit;
+  if (!kit) return;
+
+  const dir = isAlly ? 1 : -1;
+  battle.clashBursts.push({
+    x: unit.x + dir * 10,
+    y: unit.y - 18,
+    color: '#60A5FA',
+    life: 0.65
+  });
+
+  addFloatingText(unit.x, unit.y - 58, '⚔️ ¡CHOQUE DE 3 KATANAS!', '#93C5FD', 1.2);
+
+  const pool = getEligibleLilSteelfangSummonPool(unit);
+  if (!pool.length) {
+    setBattleLog(`${unit.name} chocó sus 3 katanas, pero no hay compañeros desbloqueados para invocar.`);
+    return;
+  }
+
+  const pickedDef = pool[Math.floor(Math.random() * pool.length)];
+  const count = kit.summonCount || 2;
+  const invokerLevel = unit.unitLevel || saveData.unitLevels[unit.id] || 1;
+  const statsAtInvokerLevel = getAllyStatsAtLevel(pickedDef.id, invokerLevel);
+  const targetList = isAlly ? battle.allies : battle.enemies;
+
+  for (let i = 0; i < count; i++) {
+    const offsetPx = (i === 0 ? -1 : 1) * 18;
+    const minX = battle.allyBaseX + 20;
+    const maxX = battle.enemyBaseX - 20;
+    const spawnX = Math.max(minX, Math.min(maxX, unit.x + dir * 24 + offsetPx));
+
+    const summoned = createUnitInstance(
+      pickedDef,
+      statsAtInvokerLevel,
+      isAlly ? 'ALLY' : 'ENEMY',
+      spawnX,
+      invokerLevel
+    );
+    targetList.push(summoned);
+  }
+
+  setBattleLog(
+    `¡${unit.name} choca sus 3 katanas e invoca ${count}x ${pickedDef.name} (Nv.${invokerLevel}) sin costo!`
+  );
+}
+
 function executeSteelfangComboStep(boss, opposingUnits, opposingBase, opposingBaseX, isAlly) {
-  const kit = boss.steelfangKit || {};
+  const kit = boss.steelfangKit || boss.lilSteelfangKit || {};
   const dir = isAlly ? 1 : -1;
   const step = boss.comboStep % 4;
   const rawDmg = boss.atk;
@@ -2362,6 +2571,9 @@ function executeSteelfangComboStep(boss, opposingUnits, opposingBase, opposingBa
     } else if ((isAlly ? opposingBaseX - boss.x : boss.x - opposingBaseX) <= rangePx) {
       opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDmg) * 10) / 10);
       addFloatingText(opposingBaseX, battle.laneY - 75, `-${rawDmg}`, '#fbbf24');
+      if (boss.id === 'lobito_katana' && battle?.challengeTracker) {
+        battle.challengeTracker.katanaBaseHits += 1;
+      }
     }
   } else if (step === 2) {
     const tailRangePx = boss.range * RANGE_TO_PX;
@@ -2406,9 +2618,14 @@ function executeSteelfangComboStep(boss, opposingUnits, opposingBase, opposingBa
 
   boss.comboStep = (boss.comboStep + 1) % 4;
   if (boss.comboStep === 0) {
+    boss.completedCombos = (boss.completedCombos || 0) + 1;
     boss.restTimer = boss.hasEnraged
       ? (kit.enrageRestSeconds ?? 2.0)
       : (kit.restSeconds ?? 5.0);
+
+    if (boss.lilSteelfangKit && kit.combosPerSummon && boss.completedCombos % kit.combosPerSummon === 0) {
+      triggerLilSteelfangThreeKatanaClashAndSummon(boss, isAlly);
+    }
   }
 }
 
@@ -2441,6 +2658,9 @@ function updateAirSlashes(dt) {
       const baseDmg = Math.max(1, Math.round(s.damage * 10) / 10);
       opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - baseDmg) * 10) / 10);
       addFloatingText(opposingBaseX, battle.laneY - 75, `-${baseDmg}`, '#fbbf24');
+      if (s.attacker?.id === 'lobito_katana' && battle?.challengeTracker) {
+        battle.challengeTracker.katanaBaseHits += 1;
+      }
     }
 
     const finished = s.dir === 1 ? s.x >= s.endX : s.x <= s.endX;
@@ -2564,6 +2784,9 @@ function performDaggerDash(unit, opposingUnits, opposingBase, opposingBaseX, isA
     const finalDmg = computeDamageToTarget(unit, landedTarget, rawDashDmg);
     landedTarget.hp = Math.round((landedTarget.hp - finalDmg) * 10) / 10;
     addFloatingText(landedTarget.x, landedTarget.y - 36, `⚡ -${finalDmg} (x3)`, '#C4B5FD', 1.0);
+    if (unit.id === 'lobito_katana' && landedTarget.id === 'steelfang' && battle?.challengeTracker) {
+      battle.challengeTracker.katanaBossHits += 1;
+    }
     if (landedTarget.hp > 0 && landedTarget.lowHpBurstSkill && !landedTarget.hasTriggeredLowHpBurst) {
       checkAndTriggerLowHpBurst(
         landedTarget,
@@ -2576,6 +2799,9 @@ function performDaggerDash(unit, opposingUnits, opposingBase, opposingBaseX, isA
   } else if (Math.abs(opposingBaseX - landX) <= hitRadiusPx + 14) {
     opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDashDmg) * 10) / 10);
     addFloatingText(opposingBaseX, battle.laneY - 78, `⚡ -${rawDashDmg} (x3)`, '#C4B5FD', 1.0);
+    if (unit.id === 'lobito_katana' && battle?.challengeTracker) {
+      battle.challengeTracker.katanaBaseHits += 1;
+    }
   } else {
     addFloatingText(landX, unit.y - 34, '⚡ Salto 10 studs', '#C4B5FD', 0.7);
   }
@@ -2647,7 +2873,9 @@ function tryConstructWall(builder) {
     id: builder.wallSkill.wallId,
     name: builder.wallSkill.wallName,
     faction: builder.faction,
+    unitLevel: 1,
     isBoss: false,
+    isLilBoss: false,
     traits: [],
     antiTraits: [],
     color: '#94A3B8',
@@ -2661,7 +2889,9 @@ function tryConstructWall(builder) {
     lowHpBurstSkill: null,
     hasTriggeredLowHpBurst: false,
     steelfangKit: null,
+    lilSteelfangKit: null,
     comboStep: 0,
+    completedCombos: 0,
     restTimer: 0,
     hasEnraged: false,
     immunities: { stun: true, knockback: true, freeze: true },
@@ -2784,7 +3014,7 @@ function updateBurstQueue(dt) {
       speedPx: item.speedPx,
       radius: item.radius,
       color: item.color,
-      damage: shooter.atk,
+      damage: item.damage,
       knockbackOnHit: item.knockbackOnHit,
       isAlly: item.isAlly,
       attackerInstanceId: shooter.instanceId,
@@ -2824,6 +3054,9 @@ function updateProjectiles(dt) {
       const baseX = p.isAlly ? battle.enemyBaseX : battle.allyBaseX;
       baseObj.hp = Math.max(0, Math.round((baseObj.hp - p.damage) * 10) / 10);
       addFloatingText(baseX, battle.laneY - 75, `-${p.damage}`, '#fbbf24');
+      if (attacker?.id === 'lobito_katana' && battle?.challengeTracker) {
+        battle.challengeTracker.katanaBaseHits += 1;
+      }
     } else {
       const opposingList = p.isAlly ? battle.enemies : battle.allies;
       let target = opposingList.find((u) => u.instanceId === p.targetInstanceId && u.hp > 0);
@@ -2873,7 +3106,8 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
 
     if (unit.isStructure) continue;
 
-    if (unit.steelfangKit && !unit.hasEnraged && unit.hp <= unit.maxHp * (unit.steelfangKit.enrageHpThresholdRatio ?? 0.2)) {
+    const comboKit = unit.steelfangKit || unit.lilSteelfangKit;
+    if (comboKit && !unit.hasEnraged && unit.hp <= unit.maxHp * (comboKit.enrageHpThresholdRatio ?? 0.2)) {
       triggerSteelfangEnrage(unit, isAlly);
     }
 
@@ -2912,7 +3146,7 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
     if (target || canHitBase) {
       unit.attackTimer -= dt;
       if (unit.attackTimer <= 0) {
-        if (unit.steelfangKit) {
+        if (comboKit) {
           executeSteelfangComboStep(unit, opposingUnits, opposingBase, opposingBaseX, isAlly);
           unit.attackTimer = unit.reload;
           if (unit.wallSkill) {
@@ -3009,6 +3243,9 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
             } else {
               opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDmg) * 10) / 10);
               addFloatingText(opposingBaseX, battle.laneY - 75, `-${rawDmg}`, '#fbbf24');
+              if (unit.id === 'lobito_katana' && battle?.challengeTracker) {
+                battle.challengeTracker.katanaBaseHits += 1;
+              }
             }
           }
         }
@@ -3136,6 +3373,22 @@ function renderBattle() {
     ctx.restore();
   });
 
+  battle.clashBursts.forEach((cb) => {
+    ctx.save();
+    const alpha = Math.max(0, cb.life / 0.65);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = cb.color || '#93C5FD';
+    ctx.lineWidth = 3;
+    for (let k = 0; k < 3; k++) {
+      const ang = (k * Math.PI * 2) / 3 + (1 - alpha) * 1.4;
+      ctx.beginPath();
+      ctx.moveTo(cb.x - Math.cos(ang) * 18, cb.y - Math.sin(ang) * 18);
+      ctx.lineTo(cb.x + Math.cos(ang) * 18, cb.y + Math.sin(ang) * 18);
+      ctx.stroke();
+    }
+    ctx.restore();
+  });
+
   battle.airSlashes.forEach((s) => {
     ctx.save();
     ctx.strokeStyle = '#f8fafc';
@@ -3257,6 +3510,11 @@ function drawUnit(unit, isAlly) {
   }
   ctx.stroke();
 
+  if (unit.beltColor) {
+    ctx.fillStyle = unit.beltColor;
+    ctx.fillRect(-halfW + 1, -h * 0.42, w - 2, 4 * s);
+  }
+
   if (unit.spotsColor) {
     ctx.fillStyle = unit.spotsColor;
     ctx.beginPath();
@@ -3297,8 +3555,8 @@ function drawUnit(unit, isAlly) {
     ctx.stroke();
   }
 
-  if (unit.id === 'steelfang') {
-    ctx.strokeStyle = '#f8fafc';
+  if (unit.id === 'steelfang' || unit.id === 'lil_steelfang') {
+    ctx.strokeStyle = unit.id === 'lil_steelfang' ? '#93C5FD' : '#f8fafc';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(dir * 12, -14);
@@ -3375,15 +3633,6 @@ function drawUnit(unit, isAlly) {
   ctx.arc(dir * 6 * s, -17 * s, Math.max(1.8, 2.5 * s), 0, Math.PI * 2);
   ctx.fill();
 
-  if (unit.walkStyle === 'gorilla') {
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2.6 * s;
-    ctx.beginPath();
-    ctx.moveTo(-2 * s, -22 * s);
-    ctx.lineTo(11 * s, -19.5 * s);
-    ctx.stroke();
-  }
-
   ctx.restore();
 
   const barW = Math.max(22, 32 * s);
@@ -3404,6 +3653,30 @@ function drawUnit(unit, isAlly) {
     ctx.textAlign = 'center';
     ctx.fillText('💫 STUN', ux, uy - h - earH - 13);
   }
+}
+
+function evaluateLilSteelfangChallenge() {
+  const lilDef = unitDB.allies.lil_steelfang || FALLBACK_UNITS.allies.lil_steelfang;
+  const req = lilDef?.unlockChallenge;
+  if (!req || !battle?.challengeTracker) return null;
+  if (saveData.unlockedAllies.includes('lil_steelfang')) return null;
+
+  const tr = battle.challengeTracker;
+  const passed =
+    tr.steelfangEncountered &&
+    !tr.usedGachaUnit &&
+    tr.katanaSpawns >= (req.minKatanaSpawns ?? 3) &&
+    tr.katanaBaseHits >= (req.minKatanaBaseHits ?? 1) &&
+    tr.katanaBossHits >= (req.minKatanaBossHits ?? 1);
+
+  if (!passed) return null;
+
+  saveData.unlockedAllies.push('lil_steelfang');
+  if (saveData.loadout.length < saveData.maxLoadoutSlots && !saveData.loadout.includes('lil_steelfang')) {
+    saveData.loadout.push('lil_steelfang');
+  }
+  persistSave();
+  return lilDef;
 }
 
 function finishBattle(victory) {
@@ -3461,13 +3734,27 @@ function finishBattle(victory) {
       extraMsg += ' ¡Ya puedes reclutar a Lobito Katana en el Campamento por 100 Wolfilletes!';
     }
 
+    const unlockedLilSteelfang = evaluateLilSteelfangChallenge();
+    if (unlockedLilSteelfang) {
+      extraMsg += ` ¡GLORIA ABSOLUTA! Completaste el reto contra Steelfang con Lobito Katana y desbloqueaste a "${unlockedLilSteelfang.name}" ("${unlockedLilSteelfang.motto}")!`;
+    }
+
     persistSave();
     showModal(
       '¡Victoria!',
       `Superaste ${st.name} y ganaste +${reward} Wolfichas.${extraMsg}`,
       () => {
         if (hadSpecialTrack) restoreMenuTrackIfEnabled();
-        if (unlockedFifthSlotNow) {
+        if (unlockedLilSteelfang) {
+          playWhistleSummonScene(
+            unlockedLilSteelfang,
+            '¡Te juró lealtad eterna tras vencer a Steelfang!',
+            () => {
+              showScreen('screen-hub');
+              showHubSubpanel('panel-camp');
+            }
+          );
+        } else if (unlockedFifthSlotNow) {
           playSlotUpgradeCelebration(() => {
             showScreen('screen-hub');
             showHubSubpanel('panel-camp');
@@ -3521,6 +3808,11 @@ function battleLoop(now) {
     tr.life -= dt;
   });
   battle.dashTrails = battle.dashTrails.filter((tr) => tr.life > 0);
+
+  battle.clashBursts.forEach((cb) => {
+    cb.life -= dt;
+  });
+  battle.clashBursts = battle.clashBursts.filter((cb) => cb.life > 0);
 
   battle.blastZones.forEach((bz) => {
     bz.life -= dt;
