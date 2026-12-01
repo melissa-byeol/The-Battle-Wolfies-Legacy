@@ -970,6 +970,66 @@ const CHAPTER_0_STAGES = [
         { at: 30.0, unitId: 'lobito_dodgeball', count: 1 }
       ]
     }
+  },
+  {
+    chapter: 0,
+    stage: 11,
+    name: "Vagabond's Twilight",
+    theme: 'last_sunset',
+    trackKey: 'outside_the_woodhouse',
+    arenaLengthStuds: 170,
+    description: 'Tras la caída de Steelfang, un enigmático Lobito Vagabundo aparece al anochecer. Enemigos al 110% de stats: sobrevive a su emboscada para ganarte su lealtad (se habilita en la tienda por 150 Wolfilletes).',
+    rewardCoins: 7000,
+    replayCoins: 2200,
+    firstClearExtras: {
+      normalWhistles: 1,
+      wolfilletes: 150
+    },
+    shopUnlockAvailable: 'lobito_vagabundo',
+    enemyMultiplier: 1.1,
+    enemyBase: { hp: 1600, maxHp: 1600 },
+    allyBase: { hp: 750, maxHp: 750 },
+    fieldLimits: {
+      maxEnemiesInField: 16,
+      perUnitLimit: {
+        lobito_vagabundo: 1,
+        kitsunito_ninja: 2,
+        lobita_daga_agil: 3
+      }
+    },
+    spawns: {
+      mode: 'pattern',
+      loop: true,
+      cycleDuration: 26.0,
+      events: [
+        { at: 0.0, unitId: 'lobito', count: 1 },
+        { at: 2.0, unitId: 'lobito', count: 1 },
+        { at: 4.0, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 4.5, unitId: 'cachorrito_travieso', count: 1 },
+        {
+          at: 7.0,
+          unitId: 'kitsunito_ninja',
+          count: 1,
+          logMsg: '¡Kitsunito Ninja acecha entre las sombras del atardecer!'
+        },
+        { at: 9.0, unitId: 'lobita_daga_agil', count: 1 },
+        { at: 11.0, unitId: 'lobito_espadachin', count: 1 },
+        { at: 13.0, unitId: 'lobita_daga_agil', count: 1 },
+        { at: 15.0, unitId: 'lobito_resortero', count: 1 },
+        {
+          at: 17.0,
+          unitId: 'lobito_vagabundo',
+          count: 1,
+          spawnOnce: true,
+          dialogue: 'Lobito Vagabundo: "no busco pelea... pero tampoco huyo de ella."',
+          logMsg: '¡Un misterioso Lobito Vagabundo entra en escena!'
+        },
+        { at: 19.0, unitId: 'kitsunito_ninja', count: 1 },
+        { at: 21.0, unitId: 'lobita_daga_agil', count: 1 },
+        { at: 23.0, unitId: 'lobito_dodgeball', count: 1 },
+        { at: 26.0, unitId: 'lobito_katana', count: 1 }
+      ]
+    }
   }
 ];
 
