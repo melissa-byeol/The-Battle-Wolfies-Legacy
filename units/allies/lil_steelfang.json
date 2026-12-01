@@ -1,0 +1,65 @@
+{
+  "id": "lil_steelfang",
+  "name": "Lil´ Steelfang",
+  "faction": "ALLY",
+  "category": "Special",
+  "rarity": "Special",
+  "isLilBoss": true,
+  "motto": "Ready For Anything, Master",
+  "color": "#2563EB",
+  "beltColor": "#7C4A21",
+  "scale": 0.92,
+  "antiTraits": ["traitless"],
+  "antiTraitBonus": {
+    "dmgMultiplier": 2.0,
+    "defenseMultiplier": 1.0
+  },
+  "traitlessIncomingDamageMultiplier": 0.5,
+  "unlockChallenge": {
+    "bossId": "steelfang",
+    "noGachaUnits": true,
+    "katanaUnitId": "lobito_katana",
+    "minKatanaSpawns": 3,
+    "minKatanaBaseHits": 1,
+    "minKatanaBossHits": 1
+  },
+  "lilSteelfangKit": {
+    "restSeconds": 5.0,
+    "backflipStuds": 10,
+    "airSlashTravelStuds": 30,
+    "airSlashDamageMultiplier": 0.45,
+    "airSlashKnockbackStuds": 4,
+    "enrageHpThresholdRatio": 0.4,
+    "enrageReload": 0.5,
+    "enrageRestSeconds": 2.0,
+    "combosPerSummon": 3,
+    "summonCount": 2
+  },
+  "stats": {
+    "hp": 400,
+    "atk": 20,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 4,
+    "range": 4,
+    "reload": 0.75,
+    "dcd": 30.0,
+    "cost": 500
+  },
+  "level10": {
+    "hp": 1650,
+    "atk": 78
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  },
+  "description": "\"Ready For Anything, Master\". Heredero azur con cinta marrón: Anti-Traitless (x2 DMG / 0.5x daño recibido de sin rasgos), combo irregular de 4 pasos, descanso 5s, furia permanente ≤40% HP y cada 3 combos choca sus 3 katanas e invoca 2 Lobitos desbloqueados al nivel de Lil´ Steelfang sin gastar dinero."
+}
