@@ -1,0 +1,43 @@
+{
+  "id": "lobito_paintball",
+  "name": "Lobito Paintball",
+  "faction": "ALLY",
+  "color": "#A855F7",
+  "antiTraits": ["red"],
+  "antiTraitBonus": {
+    "dmgMultiplier": 1.5,
+    "defenseMultiplier": 1.25
+  },
+  "unlockRequirement": {
+    "stageCleared": "1-1",
+    "currency": "wolfichas",
+    "cost": 1000
+  },
+  "stats": {
+    "hp": 30,
+    "atk": 20,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 2,
+    "range": 30,
+    "reload": 4.0,
+    "dcd": 10.0,
+    "cost": 400
+  },
+  "level10": {
+    "hp": 135,
+    "atk": 78
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  },
+  "description": "Tirador de élite anti-Rojos: dispara pintura a 30 studs con 20 DMG cada 4s. Lento (Speed 2) y frágil (30 HP), pero letal desde la retaguardia. Se habilita tras superar End Of Beginning por 1000 ¢."
+}
