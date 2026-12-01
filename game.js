@@ -131,6 +131,7 @@ const UNIT_PATHS = {
     lobita_daga_agil: 'units/allies/lobita_daga_agil.json',
     lobito_katana: 'units/allies/lobito_katana.json',
     lobito_dodgeball: 'units/allies/lobito_dodgeball.json',
+    lobito_paintball: 'units/allies/lobito_paintball.json',
     lil_steelfang: 'units/allies/lil_steelfang.json'
   },
   enemies: {
@@ -140,6 +141,7 @@ const UNIT_PATHS = {
     lobito_resortero: 'units/enemies/lobito_resortero.json',
     cachorrito_travieso: 'units/enemies/cachorrito_travieso.json',
     lobito_dodgeball: 'units/enemies/lobito_dodgeball.json',
+    lobito_paintball: 'units/enemies/lobito_paintball.json',
     lobita_daga_agil: 'units/enemies/lobita_daga_agil.json',
     lobito_katana: 'units/enemies/lobito_katana.json',
     kitsunito_ninja: 'units/enemies/kitsunito_ninja.json',
@@ -361,6 +363,33 @@ const FALLBACK_UNITS = {
       icons: { ...DEFAULT_STAT_ICONS },
       description: 'Artillero de largo alcance (15) con pelotazos que aplican knockback. Se habilita tras superar la Stage 6 por 2500 Wolfichas.'
     },
+    lobito_paintball: {
+      id: 'lobito_paintball',
+      name: 'Lobito Paintball',
+      faction: 'ALLY',
+      category: 'Adventure',
+      color: '#A855F7',
+      antiTraits: ['red'],
+      antiTraitBonus: {
+        dmgMultiplier: 1.5,
+        defenseMultiplier: 1.25
+      },
+      unlockRequirement: {
+        stageCleared: '1-1',
+        currency: 'wolfichas',
+        cost: 400
+      },
+      projectile: {
+        type: 'paintball',
+        speedPx: 460,
+        radius: 5,
+        color: '#A855F7'
+      },
+      stats: { hp: 30, atk: 20, armor: 0, resistance: 0, speed: 2, range: 30, reload: 4.0, dcd: 10.0, cost: 400 },
+      level10: { hp: 135, atk: 78 },
+      icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Tirador de élite anti-Rojos: dispara pintura a 30 studs con 20 DMG cada 4s. Lento (Speed 2) y frágil (30 HP), pero letal desde la retaguardia. Se habilita tras superar End Of Beginning por 400 ¢.'
+    },
     lil_steelfang: {
       id: 'lil_steelfang',
       name: 'Lil´ Steelfang',
@@ -488,6 +517,22 @@ const FALLBACK_UNITS = {
         color: '#FB7185'
       },
       stats: { hp: 80, atk: 20, armor: 0, resistance: 0, speed: 2, range: 15, reload: 3.0, dcd: 8.0, cost: 300 },
+      icons: { ...DEFAULT_STAT_ICONS }
+    },
+    lobito_paintball: {
+      id: 'lobito_paintball',
+      name: 'Lobito Paintball',
+      faction: 'ENEMY',
+      traits: [],
+      color: '#A855F7',
+      chapter0Multiplier: 0.5,
+      projectile: {
+        type: 'paintball',
+        speedPx: 460,
+        radius: 5,
+        color: '#A855F7'
+      },
+      stats: { hp: 30, atk: 20, armor: 0, resistance: 0, speed: 2, range: 30, reload: 4.0 },
       icons: { ...DEFAULT_STAT_ICONS }
     },
     lobita_daga_agil: {
@@ -970,6 +1015,107 @@ const CHAPTER_0_STAGES = [
         { at: 30.0, unitId: 'lobito_dodgeball', count: 1 }
       ]
     }
+  },
+  {
+    chapter: 0,
+    stage: 11,
+    name: "Vagabond's Twilight",
+    theme: 'last_sunset',
+    trackKey: 'outside_the_woodhouse',
+    arenaLengthStuds: 170,
+    description: 'Tras la caída de Steelfang, un enigmático Lobito Vagabundo aparece al anochecer. Enemigos al 110% de stats: sobrevive a su emboscada para ganarte su lealtad (se habilita en la tienda por 150 Wolfilletes).',
+    rewardCoins: 7000,
+    replayCoins: 2200,
+    firstClearExtras: {
+      normalWhistles: 1,
+      wolfilletes: 150
+    },
+    shopUnlockAvailable: 'lobito_vagabundo',
+    enemyMultiplier: 1.1,
+    enemyBase: { hp: 1600, maxHp: 1600 },
+    allyBase: { hp: 750, maxHp: 750 },
+    fieldLimits: {
+      maxEnemiesInField: 16,
+      perUnitLimit: {
+        lobito_vagabundo: 1,
+        kitsunito_ninja: 2,
+        lobita_daga_agil: 3
+      }
+    },
+    spawns: {
+      mode: 'pattern',
+      loop: true,
+      cycleDuration: 26.0,
+      events: [
+        { at: 0.0, unitId: 'lobito', count: 1 },
+        { at: 2.0, unitId: 'lobito', count: 1 },
+        { at: 4.0, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 4.5, unitId: 'cachorrito_travieso', count: 1 },
+        {
+          at: 7.0,
+          unitId: 'kitsunito_ninja',
+          count: 1,
+          logMsg: '¡Kitsunito Ninja acecha entre las sombras del atardecer!'
+        },
+        { at: 9.0, unitId: 'lobita_daga_agil', count: 1 },
+        { at: 11.0, unitId: 'lobito_espadachin', count: 1 },
+        { at: 13.0, unitId: 'lobita_daga_agil', count: 1 },
+        { at: 15.0, unitId: 'lobito_resortero', count: 1 },
+        {
+          at: 17.0,
+          unitId: 'lobito_vagabundo',
+          count: 1,
+          spawnOnce: true,
+          dialogue: 'Lobito Vagabundo: "no busco pelea... pero tampoco huyo de ella."',
+          logMsg: '¡Un misterioso Lobito Vagabundo entra en escena!'
+        },
+        { at: 19.0, unitId: 'kitsunito_ninja', count: 1 },
+        { at: 21.0, unitId: 'lobita_daga_agil', count: 1 },
+        { at: 23.0, unitId: 'lobito_dodgeball', count: 1 },
+        { at: 26.0, unitId: 'lobito_katana', count: 1 }
+      ]
+    }
+  }
+];
+
+const CHAPTER_1_STAGES = [
+  {
+    chapter: 1,
+    stage: 1,
+    name: 'End Of Beginning',
+    arenaLengthStuds: 90,
+    description: 'Primera etapa de The Battle Begins: Lobitos, un Obrero y el debut del temible Lobito Paintball (Rango 30). Al vencerlo podrás reclutarlo por 400 ¢.',
+    rewardCoins: 3000,
+    replayCoins: 900,
+    shopUnlockAvailable: 'lobito_paintball',
+    enemyMultiplier: 1.0,
+    enemyBase: { hp: 900, maxHp: 900 },
+    allyBase: { hp: 650, maxHp: 650 },
+    fieldLimits: {
+      maxEnemiesInField: 10,
+      perUnitLimit: {
+        lobito_paintball: 1
+      }
+    },
+    spawns: {
+      mode: 'pattern',
+      loop: true,
+      cycleDuration: 13.0,
+      events: [
+        { at: 3.0, unitId: 'lobito', count: 1 },
+        { at: 4.0, unitId: 'lobito', count: 1 },
+        { at: 6.0, unitId: 'lobito_obrero', count: 1 },
+        { at: 10.0, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 10.5, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 11.0, unitId: 'cachorrito_travieso', count: 1 },
+        {
+          at: 13.0,
+          unitId: 'lobito_paintball',
+          count: 1,
+          logMsg: '¡Lobito Paintball entra en escena! Cuidado: dispara desde 30 studs.'
+        }
+      ]
+    }
   }
 ];
 
@@ -996,6 +1142,7 @@ const defaultUnitLevels = () => ({
   lobita_daga_agil: 1,
   lobito_katana: 1,
   lobito_dodgeball: 1,
+  lobito_paintball: 1,
   lil_steelfang: 1
 });
 
