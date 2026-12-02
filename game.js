@@ -143,6 +143,7 @@ const UNIT_PATHS = {
     lobito_katana: 'units/enemies/lobito_katana.json',
     kitsunito_ninja: 'units/enemies/kitsunito_ninja.json',
     lobito_espadachin_dual: 'units/enemies/lobito_espadachin_dual.json',
+    lobito_patinador: 'units/enemies/lobito_patinador.json',
     steelfang: 'units/enemies/steelfang.json'
   }
 };
@@ -614,6 +615,20 @@ const FALLBACK_UNITS = {
       color: '#F43F5E',
       chapter0Multiplier: 0.5,
       stats: { hp: 80, atk: 10, armor: 0, resistance: 0, speed: 6, range: 4, reload: 1.0, dcd: 7.0, cost: 240 },
+      icons: { ...DEFAULT_STAT_ICONS }
+    },
+    lobito_patinador: {
+      id: 'lobito_patinador',
+      name: 'Lobito Patinador',
+      faction: 'ENEMY',
+      traits: [],
+      color: '#38BDF8',
+      chapter0Multiplier: 0.5,
+      skaterRecoilSkill: {
+        selfPushStuds: 4,
+        targetPushStuds: 8
+      },
+      stats: { hp: 70, atk: 20, armor: 10, resistance: 0, speed: 8, range: 2, reload: 2.0, dcd: 6.0, cost: 200 },
       icons: { ...DEFAULT_STAT_ICONS }
     },
     kitsunito_ninja: {
@@ -1218,6 +1233,54 @@ const CHAPTER_1_STAGES = [
         { at: 18.0, unitId: 'lobito_paintball', count: 1 }
       ]
     }
+  },
+  {
+    chapter: 1,
+    stage: 3,
+    name: 'Keep Rolling',
+    theme: 'on_the_streets',
+    trackKey: 'on_the_streets',
+    arenaLengthStuds: 120,
+    description: '¡No pares de rodar! Lobito Patinador debuta al 100% de stats en 120 studs (se empuja 4 studs atrás y empuja al rival 8 studs al chocar), respaldado por Dodgeball y Resortero.',
+    rewardCoins: 4000,
+    replayCoins: 1250,
+    enemyMultiplier: 1.0,
+    enemyBase: { hp: 1250, maxHp: 1250 },
+    allyBase: { hp: 750, maxHp: 750 },
+    fieldLimits: {
+      maxEnemiesInField: 14,
+      perUnitLimit: {
+        lobito_dodgeball: 4,
+        lobito_resortero: 3
+      }
+    },
+    spawns: {
+      mode: 'pattern',
+      loop: true,
+      cycleDuration: 16.0,
+      events: [
+        {
+          at: 0.0,
+          unitId: 'lobito_patinador',
+          count: 1,
+          logMsg: '¡Lobito Patinador entra rodando desde el segundo 0!'
+        },
+        { at: 3.0, unitId: 'lobito_dodgeball', count: 1 },
+        { at: 4.5, unitId: 'lobito_dodgeball', count: 1 },
+        { at: 6.0, unitId: 1 ? 'lobito_dodgeball' : 'lobito_dodgeball', count: 1 },
+        {
+          at: 8.0,
+          unitId: 'lobito_patinador',
+          count: 1,
+          logMsg: '¡Si aguantaste al primero, aquí van otros más!'
+        },
+        { at: 8.5, unitId: 'lobito_patinador', count: 1 },
+        { at: 9.0, unitId: 'lobito_patinador', count: 1 },
+        { at: 11.0, unitId: 'lobito_resortero', count: 1 },
+        { at: 12.0, unitId: 'lobito_dodgeball', count: 1 },
+        { at: 13.0, unitId: 'lobito_resortero', count: 1 }
+      ]
+    }
   }
 ];
 const SAVE_KEY = 'battle_wolfies_save_v8';
@@ -1242,6 +1305,7 @@ const defaultUnitLevels = () => ({
   lobito_katana: 1,
   lobito_dodgeball: 1,
   lobito_paintball: 1,
+  lobito_patinador: 1,
   lil_steelfang: 1,
   lobito_callejero: 1
 });
@@ -1668,7 +1732,6 @@ async function loadAllUnits() {
   if (statusEl) statusEl.textContent = 'Cargando unidades a alta velocidad...';
 
   try {
-    // Creamos un array de promesas para cargar TODOS los JSONs en paralelo
     const loadPromises = [];
 
     for (const [faction, entries] of Object.entries(UNIT_PATHS)) {
@@ -1680,7 +1743,6 @@ async function loadAllUnits() {
               return res.json();
             })
             .then(loaded => {
-              // Fusionamos con fallbacks para seguridad
               const fallback = FALLBACK_UNITS[faction]?.[id] || {};
               unitDB[faction][id] = {
                 ...fallback,
@@ -1697,7 +1759,6 @@ async function loadAllUnits() {
       }
     }
 
-    // Esperamos a que TODAS las cargas terminen simultáneamente
     await Promise.all(loadPromises);
 
     if (statusEl) {
@@ -1708,7 +1769,6 @@ async function loadAllUnits() {
   } catch (err) {
     console.error('❌ Error crítico en carga:', err);
     if (statusEl) statusEl.textContent = 'Error en carga. Usando fallbacks.';
-    // Si falla todo, usamos los datos internos como red de seguridad
     unitDB = JSON.parse(JSON.stringify(FALLBACK_UNITS));
   }
 }
@@ -2737,6 +2797,7 @@ function createUnitInstance(def, stats, faction, startX, unitLevel = 1) {
     hasTriggeredLowHpBurst: false,
     steelfangKit: def.steelfangKit || null,
     lilSteelfangKit: def.lilSteelfangKit || null,
+    skaterRecoilSkill: def.skaterRecoilSkill || null,
     comboStep: 0,
     completedCombos: 0,
     restTimer: 0,
@@ -2794,6 +2855,26 @@ function applyKnockback(target, attackerIsAlly, distancePx = 18) {
   const maxX = battle.enemyBaseX - 20;
   target.x = Math.max(minX, Math.min(maxX, target.x + pushDir * distancePx));
   return true;
+}
+
+function applySkaterCollisionPush(skater, target, isAlly) {
+  const skill = skater?.skaterRecoilSkill;
+  if (!skill || !skater || skater.hp <= 0 || skater.isStructure) return;
+
+  const minX = battle.allyBaseX + 20;
+  const maxX = battle.enemyBaseX - 20;
+  const dir = isAlly ? 1 : -1;
+
+  if (target && target.hp > 0 && !target.isStructure) {
+    const targetPushStuds = skill.targetPushStuds ?? 8;
+    if (applyKnockback(target, isAlly, targetPushStuds * STUD_TO_PX)) {
+      addFloatingText(target.x, target.y - 44, `↩ ${targetPushStuds} studs`, '#38BDF8', 0.7);
+    }
+  }
+
+  const selfPushStuds = skill.selfPushStuds ?? 4;
+  skater.x = Math.max(minX, Math.min(maxX, skater.x - dir * selfPushStuds * STUD_TO_PX));
+  addFloatingText(skater.x, skater.y - 38, `⛸ -${selfPushStuds} studs`, '#BAE6FD', 0.65);
 }
 
 function applyStun(target, durationSeconds) {
@@ -3312,6 +3393,7 @@ function tryConstructWall(builder) {
     hasTriggeredLowHpBurst: false,
     steelfangKit: null,
     lilSteelfangKit: null,
+    skaterRecoilSkill: null,
     comboStep: 0,
     completedCombos: 0,
     restTimer: 0,
@@ -3622,6 +3704,9 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
                       ? '#38bdf8'
                       : '#f87171'
               );
+              if (unit.skaterRecoilSkill) {
+                applySkaterCollisionPush(unit, target, isAlly);
+              }
               if (triggeredAccidentalDropkick) {
                 applyKnockback(target, isAlly, dropkickCfg.knockbackForce ?? 18);
               }
@@ -3731,7 +3816,6 @@ function renderBattle() {
     skyGrad.addColorStop(0.52, '#c2410c');
     skyGrad.addColorStop(1, '#fbbf24');
   } else {
-    // Cielo despejado (igual que en 0-1)
     skyGrad.addColorStop(0, '#0ea5e9');
     skyGrad.addColorStop(1, '#bae6fd');
   }
@@ -3743,8 +3827,7 @@ function renderBattle() {
     ctx.fillRect(0, 0, w, 22);
     ctx.fillRect(w * 0.25, 22, 14, ly - 22);
     ctx.fillRect(w * 0.75, 22, 14, ly - 22);
-  } else if (battle.stage?.theme === 'innocence_glitched') {
-    // Vecindario básico de día despejado (solo en etapas con este tema, como 1-1)
+  } else if (battle.stage?.theme === 'on_the_streets') {
     const houseColors = ['#fde68a', '#fed7aa', '#ddd6fe', '#bbf7d0'];
     const roofColors = ['#b45309', '#991b1b', '#475569', '#1e40af'];
     const houseW = 76;
@@ -3792,7 +3875,6 @@ function renderBattle() {
       ctx.fillRect(0, glitchY, w, 3);
     }
   } else {
-    // Pradera original (0-1 y etapas estándar)
     ctx.fillStyle = battle.stage?.theme === 'last_sunset' ? '#166534' : '#4ade80';
     ctx.beginPath();
     ctx.arc(w * 0.28, ly + 35, 190, Math.PI, 0);
@@ -3806,7 +3888,6 @@ function renderBattle() {
     ctx.fillStyle = '#451a03';
     ctx.fillRect(0, ly + 26, w, h - (ly + 26));
   } else if (battle.stage?.theme === 'on_the_streets') {
-    // Vereda y calle del vecindario
     ctx.fillStyle = '#cbd5e1';
     ctx.fillRect(0, ly, w, 9);
     ctx.fillStyle = '#475569';
@@ -3817,7 +3898,6 @@ function renderBattle() {
       ctx.fillRect(sx, ly + 22, 18, 3);
     }
   } else {
-    // Suelo de pradera original
     ctx.fillStyle = '#15803d';
     ctx.fillRect(0, ly, w, h - ly);
     ctx.fillStyle = '#14532d';
@@ -3979,14 +4059,12 @@ function drawUnit(unit, isAlly) {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Collarcito celeste
     ctx.fillStyle = collarColor;
     ctx.fillRect(-halfW + 1, -h * 0.34, w - 2, 4.5 * s);
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(-halfW + 1, -h * 0.34, w - 2, 4.5 * s);
 
-    // Orejas de lobo
     ctx.fillStyle = furPrimary;
     ctx.strokeStyle = '#1C2028';
     ctx.lineWidth = 2;
@@ -4000,7 +4078,6 @@ function drawUnit(unit, isAlly) {
     ctx.fill();
     ctx.stroke();
 
-    // Ojo parcialmente cubierto por cabello desordenado
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
     ctx.arc(dir * 6 * s, -17 * s, 2.3 * s, 0, Math.PI * 2);
