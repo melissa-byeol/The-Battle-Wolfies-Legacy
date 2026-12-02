@@ -4026,6 +4026,8 @@ function drawUnit(unit, isAlly) {
   const halfW = w / 2;
   const earH = 10 * s;
   const dir = isAlly ? 1 : -1;
+  const ux = unit.x;
+  const uy = unit.y - bobY;
   
   let bobY = 0;
   let tilt = 0;
@@ -4034,10 +4036,7 @@ function drawUnit(unit, isAlly) {
     bobY = Math.abs(Math.sin(stride)) * 6 * s;
     tilt = Math.sin(stride) * 0.1;
   }
-
-  const ux = unit.x;
-  const uy = unit.y - bobY;
-
+  
   ctx.save();
   ctx.translate(ux, uy);
   ctx.rotate(tilt);
@@ -4046,7 +4045,7 @@ function drawUnit(unit, isAlly) {
   const hasRedTrait = !isAlly && unit.traits?.includes('red');
   const hasAngelTrait = !isAlly && unit.traits?.includes('angel');
 
-  if (unit.id === 'lobito_patinador') {
+ if (unit.id === 'lobito_patinador') {
     const skateLift = 6 * s;
     const wheelPulse = Math.sin((battle?.elapsed || 0) * 14) * 1.5 * s;
     const accentColor = isAlly ? '#38BDF8' : '#EF4444';
@@ -4111,65 +4110,6 @@ function drawUnit(unit, isAlly) {
     ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444';
     ctx.fillRect(ux - barW / 2, uy - h - skateLift - 12, barW * pct, 5);
     return;
-  }
-  
-  if (unit.id === 'lobito_callejero') {
-    const furPrimary = unit.canvasRender?.palette?.furPrimary || '#8C96A6';
-    const hairColor = unit.canvasRender?.palette?.hairColor || '#3E4654';
-    const collarColor = unit.canvasRender?.palette?.collarColor || '#5BC0EB';
-
-    ctx.fillStyle = furPrimary;
-    ctx.beginPath();
-    ctx.roundRect(-halfW, -h, w, h, 7 * s);
-    ctx.fill();
-    ctx.strokeStyle = '#1C2028';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = collarColor;
-    ctx.fillRect(-halfW + 1, -h * 0.34, w - 2, 4.5 * s);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(-halfW + 1, -h * 0.34, w - 2, 4.5 * s);
-
-    ctx.fillStyle = furPrimary;
-    ctx.strokeStyle = '#1C2028';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-10 * s, -h);
-    ctx.lineTo(-5 * s, -h - earH);
-    ctx.lineTo(-1 * s, -h);
-    ctx.moveTo(1 * s, -h);
-    ctx.lineTo(5 * s, -h - earH);
-    ctx.lineTo(10 * s, -h);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.arc(dir * 6 * s, -17 * s, 2.3 * s, 0, Math.PI * 2);
-    ctx.fill();
-
-    const sway = Math.sin((battle?.elapsed || 0) * 7) * 2 * s;
-    ctx.fillStyle = hairColor;
-    ctx.beginPath();
-    ctx.moveTo(-halfW - 1, -h + 1);
-    ctx.lineTo(halfW + 1, -h + 1);
-    ctx.lineTo(halfW + sway, -h * 0.56);
-    ctx.lineTo(dir * 5 * s + sway, -h * 0.44);
-    ctx.lineTo(0 + sway, -h * 0.62);
-    ctx.lineTo(-dir * 6 * s + sway, -h * 0.48);
-    ctx.lineTo(-halfW - sway, -h * 0.58);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#1C2028';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-  } else {
-    ctx.fillStyle = unit.color;
-    ctx.beginPath();
-    ctx.roundRect(-halfW, -h, w, h, 7 * s);
-    ctx.fill();
   }
 
   let traitStroke = null;
