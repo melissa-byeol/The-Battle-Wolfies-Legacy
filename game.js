@@ -132,6 +132,7 @@ const UNIT_PATHS = {
     lobito_katana: 'units/allies/lobito_katana.json',
     lobito_dodgeball: 'units/allies/lobito_dodgeball.json',
     lobito_paintball: 'units/allies/lobito_paintball.json',
+    lobito_callejero: 'units/allies/alt-forms/lobito_callejero.json',
     lil_steelfang: 'units/allies/lil_steelfang.json'
   },
   enemies: {
@@ -389,6 +390,65 @@ const FALLBACK_UNITS = {
       level10: { hp: 135, atk: 78 },
       icons: { ...DEFAULT_STAT_ICONS },
       description: 'Tirador de élite anti-Rojos: dispara pintura a 30 studs con 20 DMG cada 4s. Lento (Speed 2) y frágil (30 HP), pero letal desde la retaguardia. Se habilita tras superar End Of Beginning por 400 ¢.'
+    },
+    lobito_callejero: {
+      id: 'lobito_callejero',
+      name: 'Lobito Callejero',
+      baseUnitId: 'lobito',
+      isAltForm: true,
+      faction: 'ALLY',
+      category: 'Adventure',
+      color: '#5BC0EB',
+      quote: 'Eh?, ¿solo cabello? ¿NI SIQUIERA MUSCULATURA?',
+      stats: { hp: 75, atk: 15, armor: 0, resistance: 0, speed: 4, range: 3, reload: 1.5, dcd: 3.0, cost: 50 },
+      level10: { hp: 310, atk: 58 },
+      icons: { ...DEFAULT_STAT_ICONS },
+      canvasRender: {
+        enabled: true,
+        rendererKey: 'lobito_callejero',
+        palette: {
+          baseColor: '#5BC0EB',
+          furPrimary: '#8C96A6',
+          furSecondary: '#646E7D',
+          hairColor: '#3E4654',
+          collarColor: '#5BC0EB',
+          outline: '#1C2028'
+        },
+        features: {
+          messyHairOverEyes: true,
+          lightBlueCollar: true
+        }
+      },
+      unlock: {
+        type: 'mastery',
+        targetUnitId: 'lobito',
+        missions: {
+          survive20sStreak: {
+            targetSeconds: 20,
+            requiredCompletions: 2,
+            doubleCompletionProgress: 200
+          },
+          enemyLobitosDefeatedByLobito: {
+            targetCount: 20,
+            enemyUnitId: 'lobito',
+            attackerUnitId: 'lobito'
+          },
+          totalDamageDealt: {
+            targetDamage: 20000,
+            specialUnitId: 'lobito',
+            specialMultiplier: 10
+          }
+        }
+      },
+      hiddenMechanics: {
+        accidentalDropkick: {
+          chance: 0.01,
+          damageMultiplier: 10,
+          knockbackForce: 18,
+          announceInUi: false
+        }
+      },
+      description: 'Forma alternativa callejera de Lobito. Desbloqueable por maestría con cabello desordenado sobre los ojos y collarcito celeste.'
     },
     lil_steelfang: {
       id: 'lil_steelfang',
@@ -1143,7 +1203,8 @@ const defaultUnitLevels = () => ({
   lobito_katana: 1,
   lobito_dodgeball: 1,
   lobito_paintball: 1,
-  lil_steelfang: 1
+  lil_steelfang: 1,
+  lobito_callejero: 1
 });
 
 const defaultSave = () => ({
@@ -1157,6 +1218,13 @@ const defaultSave = () => ({
   shopUpgrades: defaultShopUpgrades(),
   clearedStages: [],
   dailyStreak: 0,
+  masteryProgress: {
+    lobito_callejero: {
+      surviveCompletions: 0,
+      enemyLobitosDefeatedByLobito: 0,
+      totalDamageDealt: 0
+    }
+  },
   lastDailyClaimDate: null
 });
 
@@ -1186,6 +1254,19 @@ function loadSave() {
         ...(parsed.shopUpgrades || {})
       },
       dailyStreak: Number.isFinite(parsed.dailyStreak) ? parsed.dailyStreak : 0,
+      masteryProgress: {
+        lobito_callejero: {
+          surviveCompletions: Number.isFinite(parsed.masteryProgress?.lobito_callejero?.surviveCompletions)
+            ? parsed.masteryProgress.lobito_callejero.surviveCompletions
+            : 0,
+          enemyLobitosDefeatedByLobito: Number.isFinite(parsed.masteryProgress?.lobito_callejero?.enemyLobitosDefeatedByLobito)
+            ? parsed.masteryProgress.lobito_callejero.enemyLobitosDefeatedByLobito
+            : 0,
+          totalDamageDealt: Number.isFinite(parsed.masteryProgress?.lobito_callejero?.totalDamageDealt)
+            ? parsed.masteryProgress.lobito_callejero.totalDamageDealt
+            : 0
+        }
+      },
       lastDailyClaimDate: parsed.lastDailyClaimDate || null
     };
   } catch (_) {
@@ -1408,6 +1489,16 @@ function getUpgradeCost(currentLevel) {
 }
 
 function getUnlockInfo(unit) {
+  if (unit.id === 'lobito_callejero' || unit.unlock?.type === 'mastery') {
+    const mState = getCallejeroMasteryState();
+    return {
+      canPurchase: false,
+      cost: 0,
+      currency: 'wolfichas',
+      currencyLabel: '¢',
+      stageLabel: `Maestría Lobito (20s: ${mState.survivePct}% | Bajas: ${mState.killsCount}/20 | Daño: ${mState.dmgCount}/20000)`
+    };
+  }
   if (unit.unlockChallenge) {
     return {
       canPurchase: false,
@@ -1453,6 +1544,93 @@ function rollNormalWhistleUnit() {
     }
   }
   return unitDB.allies.lobito_vagabundo || FALLBACK_UNITS.allies.lobito_vagabundo;
+}
+
+function getCallejeroMasteryState() {
+  if (!saveData.masteryProgress) {
+    saveData.masteryProgress = {
+      lobito_callejero: {
+        surviveCompletions: 0,
+        enemyLobitosDefeatedByLobito: 0,
+        totalDamageDealt: 0
+      }
+    };
+  }
+  if (!saveData.masteryProgress.lobito_callejero) {
+    saveData.masteryProgress.lobito_callejero = {
+      surviveCompletions: 0,
+      enemyLobitosDefeatedByLobito: 0,
+      totalDamageDealt: 0
+    };
+  }
+  const m = saveData.masteryProgress.lobito_callejero;
+  const survivePct = Math.min(200, (m.surviveCompletions || 0) * 100);
+  const killsCount = Math.min(20, m.enemyLobitosDefeatedByLobito || 0);
+  const dmgCount = Math.min(20000, m.totalDamageDealt || 0);
+
+  const mission1Done = (m.surviveCompletions || 0) >= 1;
+  const mission2Done = killsCount >= 20;
+  const mission3Done = dmgCount >= 20000;
+
+  return {
+    raw: m,
+    survivePct,
+    killsCount,
+    dmgCount,
+    mission1Done,
+    mission2Done,
+    mission3Done,
+    allCompleted: mission1Done && mission2Done && mission3Done
+  };
+}
+
+function checkAndUnlockLobitoCallejero() {
+  if (saveData.unlockedAllies.includes('lobito_callejero')) return false;
+  const state = getCallejeroMasteryState();
+  if (!state.allCompleted) return false;
+
+  saveData.unlockedAllies.push('lobito_callejero');
+  if (saveData.loadout.length < saveData.maxLoadoutSlots && !saveData.loadout.includes('lobito_callejero')) {
+    saveData.loadout.push('lobito_callejero');
+  }
+  persistSave();
+  return true;
+}
+
+function recordMasteryDamage(attacker, rawDamage) {
+  if (!attacker || attacker.faction !== 'ALLY' || !Number.isFinite(rawDamage) || rawDamage <= 0) return;
+  const state = getCallejeroMasteryState();
+  const mult = attacker.id === 'lobito' ? 10 : 1;
+  state.raw.totalDamageDealt = Math.min(
+    20000,
+    Math.round((state.raw.totalDamageDealt + rawDamage * mult) * 10) / 10
+  );
+  checkAndUnlockLobitoCallejero();
+}
+
+function recordMasteryKill(attacker, target) {
+  if (!attacker || !target) return;
+  if (attacker.faction === 'ALLY' && attacker.id === 'lobito' && target.faction === 'ENEMY' && target.id === 'lobito') {
+    const state = getCallejeroMasteryState();
+    state.raw.enemyLobitosDefeatedByLobito = Math.min(20, (state.raw.enemyLobitosDefeatedByLobito || 0) + 1);
+    checkAndUnlockLobitoCallejero();
+  }
+}
+
+function updateLobitoSurvivalMastery(dt) {
+  if (!battle || !battle.active) return;
+  const hasAliveLobito = battle.allies.some((u) => u.id === 'lobito' && u.hp > 0 && !u.isStructure);
+  if (hasAliveLobito) {
+    battle.lobitoStreakTimer = (battle.lobitoStreakTimer || 0) + dt;
+    while (battle.lobitoStreakTimer >= 20.0) {
+      battle.lobitoStreakTimer -= 20.0;
+      const state = getCallejeroMasteryState();
+      state.raw.surviveCompletions = Math.min(2, (state.raw.surviveCompletions || 0) + 1);
+      checkAndUnlockLobitoCallejero();
+    }
+  } else {
+    battle.lobitoStreakTimer = 0;
+  }
 }
 
 async function loadAllUnits() {
@@ -1527,13 +1705,18 @@ function drawRevealedWolfInScene(sctx, unit, bx, by, elapsed) {
   const w = 36 * Math.min(1.25, scale);
   const h = 36 * Math.min(1.25, scale);
 
-  sctx.fillStyle = unit.color || '#FDFDFD';
+  sctx.fillStyle = unit.id === 'lobito_callejero' ? '#8C96A6' : (unit.color || '#FDFDFD');
   sctx.strokeStyle = '#090d16';
   sctx.lineWidth = 2.5;
   sctx.beginPath();
   sctx.roundRect(bx - w / 2, by - h, w, h, 8);
   sctx.fill();
   sctx.stroke();
+
+  if (unit.id === 'lobito_callejero') {
+    sctx.fillStyle = '#5BC0EB';
+    sctx.fillRect(bx - w / 2 + 2, by - h * 0.34, w - 4, 5);
+  }
 
   if (unit.beltColor) {
     sctx.fillStyle = unit.beltColor;
@@ -1580,6 +1763,21 @@ function drawRevealedWolfInScene(sctx, unit, bx, by, elapsed) {
   sctx.beginPath();
   sctx.arc(bx + 7, by - h * 0.56, 3, 0, Math.PI * 2);
   sctx.fill();
+
+  if (unit.id === 'lobito_callejero') {
+    const sway = Math.sin(elapsed * 7) * 2.5;
+    sctx.fillStyle = '#3E4654';
+    sctx.beginPath();
+    sctx.moveTo(bx - w / 2 - 1, by - h + 1);
+    sctx.lineTo(bx + w / 2 + 1, by - h + 1);
+    sctx.lineTo(bx + w / 2 + sway, by - h * 0.54);
+    sctx.lineTo(bx + 8 + sway, by - h * 0.42);
+    sctx.lineTo(bx + sway, by - h * 0.6);
+    sctx.lineTo(bx - 9 + sway, by - h * 0.46);
+    sctx.lineTo(bx - w / 2 - sway, by - h * 0.56);
+    sctx.closePath();
+    sctx.fill();
+  }
 
   const hop = Math.abs(Math.sin(elapsed * 7)) * 4;
   if (hop > 0) {
@@ -2135,6 +2333,9 @@ function renderCampUnits() {
     let statusBadge = `[${category}] Disponible`;
     if (isUnlocked) {
       statusBadge = isEquipped ? `[${category}] ✅ En Loadout` : `[${category}] Disponible`;
+    } else if (unit.id === 'lobito_callejero' || unit.unlock?.type === 'mastery') {
+      const mState = getCallejeroMasteryState();
+      statusBadge = `[${category}] 🏆 Maestría: 20s (${mState.survivePct}%) • Lobitos ${mState.killsCount}/20 • Daño ${mState.dmgCount}/20000`;
     } else if (unit.unlockChallenge) {
       statusBadge = `[${category}] ⚔️ Reto vs Steelfang (sin gacha + 3 Katana)`;
     } else if (unit.unlockMethod === 'normal_whistle') {
@@ -2350,6 +2551,7 @@ function startBattle(stageConfig) {
     triggeredInCycle: new Set(),
     permanentlyTriggered: new Set(),
     loopTimer: 0,
+    lobitoStreakTimer: 0,
     lastFrameTime: performance.now(),
     energy: startingEnergy,
     maxEnergy: baseMaxEnergy,
@@ -2683,9 +2885,16 @@ function checkAndTriggerLowHpBurst(unit, opposingUnits, opposingBase, opposingBa
 function applyDamageToUnit(attacker, target, rawDamage, textColor = '#38bdf8', suffix = '') {
   if (!target || target.hp <= 0) return 0;
 
+  const wasAlive = target.hp > 0;
+  recordMasteryDamage(attacker, rawDamage);
+
   const finalDmg = computeDamageToTarget(attacker, target, rawDamage);
   target.hp = Math.round((target.hp - finalDmg) * 10) / 10;
   addFloatingText(target.x, target.y - 28, `-${finalDmg}${suffix}`, textColor);
+
+  if (wasAlive && target.hp <= 0) {
+    recordMasteryKill(attacker, target);
+  }
 
   if (attacker?.id === 'lobito_katana' && battle?.challengeTracker) {
     if (target.id === 'steelfang') {
@@ -3434,14 +3643,31 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
               nextReload = batCfg.frenzyReload ?? 0.5;
             }
 
-            const rawDmg = unit.atk;
+            let rawDmg = unit.atk;
+            let triggeredAccidentalDropkick = false;
+            const dropkickCfg = unit.hiddenMechanics?.accidentalDropkick;
+            if (unit.id === 'lobito_callejero' && dropkickCfg && Math.random() < (dropkickCfg.chance ?? 0.01)) {
+              triggeredAccidentalDropkick = true;
+              rawDmg = unit.atk * (dropkickCfg.damageMultiplier ?? 10);
+            }
+
             if (target) {
               applyDamageToUnit(
                 unit,
                 target,
                 rawDmg,
-                isAttackingKbImmune ? '#2dd4bf' : isAlly ? '#38bdf8' : '#f87171'
+                triggeredAccidentalDropkick
+                  ? '#FDE047'
+                  : isAttackingKbImmune
+                  ? '#2dd4bf'
+                  : isAlly
+                  ? '#38bdf8'
+                  : '#f87171'
               );
+
+              if (triggeredAccidentalDropkick) {
+                applyKnockback(target, isAlly, dropkickCfg.knockbackForce ?? 18);
+              }
 
               if (unit.stunOnHit?.enabled) {
                 applyStun(target, unit.stunOnHit.durationSeconds || 0.5);
@@ -3728,10 +3954,68 @@ function drawUnit(unit, isAlly) {
   const hasRedTrait = !isAlly && unit.traits?.includes('red');
   const hasAngelTrait = !isAlly && unit.traits?.includes('angel');
 
-  ctx.fillStyle = unit.color;
-  ctx.beginPath();
-  ctx.roundRect(-halfW, -h, w, h, 7 * s);
-  ctx.fill();
+  if (unit.id === 'lobito_callejero') {
+    const furPrimary = unit.canvasRender?.palette?.furPrimary || '#8C96A6';
+    const hairColor = unit.canvasRender?.palette?.hairColor || '#3E4654';
+    const collarColor = unit.canvasRender?.palette?.collarColor || '#5BC0EB';
+
+    ctx.fillStyle = furPrimary;
+    ctx.beginPath();
+    ctx.roundRect(-halfW, -h, w, h, 7 * s);
+    ctx.fill();
+    ctx.strokeStyle = '#1C2028';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Collarcito celeste
+    ctx.fillStyle = collarColor;
+    ctx.fillRect(-halfW + 1, -h * 0.34, w - 2, 4.5 * s);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-halfW + 1, -h * 0.34, w - 2, 4.5 * s);
+
+    // Orejas de lobo
+    ctx.fillStyle = furPrimary;
+    ctx.strokeStyle = '#1C2028';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-10 * s, -h);
+    ctx.lineTo(-5 * s, -h - earH);
+    ctx.lineTo(-1 * s, -h);
+    ctx.moveTo(1 * s, -h);
+    ctx.lineTo(5 * s, -h - earH);
+    ctx.lineTo(10 * s, -h);
+    ctx.fill();
+    ctx.stroke();
+
+    // Ojo parcialmente cubierto por cabello desordenado
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(dir * 6 * s, -17 * s, 2.3 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    const sway = Math.sin((battle?.elapsed || 0) * 7) * 2 * s;
+    ctx.fillStyle = hairColor;
+    ctx.beginPath();
+    ctx.moveTo(-halfW - 1, -h + 1);
+    ctx.lineTo(halfW + 1, -h + 1);
+    ctx.lineTo(halfW + sway, -h * 0.56);
+    ctx.lineTo(dir * 5 * s + sway, -h * 0.44);
+    ctx.lineTo(0 + sway, -h * 0.62);
+    ctx.lineTo(-dir * 6 * s + sway, -h * 0.48);
+    ctx.lineTo(-halfW - sway, -h * 0.58);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#1C2028';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = unit.color;
+    ctx.beginPath();
+    ctx.roundRect(-halfW, -h, w, h, 7 * s);
+    ctx.fill();
+
+  }
 
   let traitStroke = null;
   if (hasZombieTrait) traitStroke = '#22c55e';
@@ -3918,6 +4202,7 @@ function evaluateLilSteelfangChallenge() {
 
 function finishBattle(victory) {
   battle.active = false;
+  persistSave();
   if (animFrameId) cancelAnimationFrame(animFrameId);
 
   const hadSpecialTrack = Boolean(battle.stage.trackKey);
@@ -4043,6 +4328,7 @@ function battleLoop(now) {
   }
 
   handleSpawns(dt);
+  updateLobitoSurvivalMastery(dt);
   updateBurstQueue(dt);
   updateShopTowers(dt);
 
