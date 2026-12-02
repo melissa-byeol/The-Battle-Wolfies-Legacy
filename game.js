@@ -1,5 +1,4 @@
 const STAT_ICONS_DIR = 'stat-icons/';
-
 const DEFAULT_STAT_ICONS = {
   hp: 'health-icon.png',
   atk: 'damage-icon.png',
@@ -11,7 +10,6 @@ const DEFAULT_STAT_ICONS = {
   dcd: 'deploy-cooldown-icon.png',
   cost: 'cost-icon.png'
 };
-
 const UNIT_CATEGORIES = [
   'Adventure',
   'Special',
@@ -21,14 +19,12 @@ const UNIT_CATEGORIES = [
   'Legendary',
   'Mythic'
 ];
-
 const GACHA_CATEGORY_WEIGHTS = {
   Common: 40,
   Rare: 20,
   Epic: 10,
   Legendary: 5
 };
-
 const STAGE_TRACKS = {
   menu: {
     src: 'menu-ost/initiation_meadows_menu.mp3',
@@ -47,13 +43,11 @@ const STAGE_TRACKS = {
     forcePlay: true
   }
 };
-
 const NORMAL_WHISTLE_POOL = [
   { unitId: 'lobito_vagabundo', weight: 60 },
   { unitId: 'lobito_bateador', weight: 25 },
   { unitId: 'lobito_primitivo', weight: 15 }
 ];
-
 const DAILY_REWARDS = [
   { day: 1, wolfilletes: 25, normalWhistles: 1 },
   { day: 2, wolfilletes: 25, normalWhistles: 1 },
@@ -63,7 +57,6 @@ const DAILY_REWARDS = [
   { day: 6, wolfilletes: 75, normalWhistles: 2 },
   { day: 7, wolfilletes: 100, normalWhistles: 5 }
 ];
-
 const SHOP_CATALOG = {
   strongerGenerator: {
     id: 'strongerGenerator',
@@ -118,7 +111,6 @@ const SHOP_CATALOG = {
     desc: 'Genera x1.5 energía y llega a 7 niveles, pero el DCD entre invocaciones tarda +50%.'
   }
 };
-
 const UNIT_PATHS = {
   allies: {
     lobito: 'units/allies/lobito.json',
@@ -150,7 +142,6 @@ const UNIT_PATHS = {
     steelfang: 'units/enemies/steelfang.json'
   }
 };
-
 const FALLBACK_UNITS = {
   allies: {
     lobito: {
@@ -697,7 +688,6 @@ const FALLBACK_UNITS = {
     }
   }
 };
-
 const CHAPTER_0_STAGES = [
   {
     chapter: 0,
@@ -1137,7 +1127,6 @@ const CHAPTER_0_STAGES = [
     }
   }
 ];
-
 const CHAPTER_1_STAGES = [
   {
     chapter: 1,
@@ -1178,9 +1167,7 @@ const CHAPTER_1_STAGES = [
     }
   }
 ];
-
 const SAVE_KEY = 'battle_wolfies_save_v8';
-
 const defaultShopUpgrades = () => ({
   strongerGeneratorLevel: 0,
   bagCapacityLevel: 0,
@@ -1190,7 +1177,6 @@ const defaultShopUpgrades = () => ({
   hammerTower: false,
   nextGenGenerator: false
 });
-
 const defaultUnitLevels = () => ({
   lobito: 1,
   lobito_obrero: 1,
@@ -1206,7 +1192,6 @@ const defaultUnitLevels = () => ({
   lil_steelfang: 1,
   lobito_callejero: 1
 });
-
 const defaultSave = () => ({
   wolfichas: 200,
   normalWhistles: 0,
@@ -1227,7 +1212,6 @@ const defaultSave = () => ({
   },
   lastDailyClaimDate: null
 });
-
 let saveData = loadSave();
 let unitDB = { allies: {}, enemies: {} };
 let audioEnabled = false;
@@ -1339,7 +1323,6 @@ function getNextDailyReward() {
 function updateDailyBadgeUI() {
   const badge = document.getElementById('daily-badge');
   if (!badge) return;
-
   const available = canClaimDailyReward();
   if (available) {
     badge.textContent = '!';
@@ -1359,7 +1342,7 @@ function openDailyRewardModal(onClose = null) {
   if (!canClaimDailyReward()) {
     showModal(
       `Recompensas Diarias (Día ${saveData.dailyStreak}/7 completado)`,
-      `Ya reclamaste la recompensa de hoy.\n\nCalendario semanal:\n${scheduleSummary}`,
+      `Ya reclamaste la recompensa de hoy.\nCalendario semanal:\n${scheduleSummary}`,
       onClose
     );
     return;
@@ -1374,7 +1357,7 @@ function openDailyRewardModal(onClose = null) {
 
   showModal(
     `¡Recompensa Diaria — Día ${reward.day}/7!`,
-    `Recibiste +${reward.wolfilletes} Wolfilletes y +${reward.normalWhistles} Silbato${reward.normalWhistles === 1 ? '' : 's'} Normal${reward.normalWhistles === 1 ? '' : 'es'}.\n\nCalendario semanal:\n${scheduleSummary}`,
+    `Recibiste +${reward.wolfilletes} Wolfilletes y +${reward.normalWhistles} Silbato${reward.normalWhistles === 1 ? '' : 's'} Normal${reward.normalWhistles === 1 ? '' : 'es'}.\nCalendario semanal:\n${scheduleSummary}`,
     onClose
   );
 }
@@ -1409,18 +1392,14 @@ function updateCurrencyUI() {
 function playStageTrack(trackKey) {
   const track = STAGE_TRACKS[trackKey];
   if (!track) return;
-
   if (!track.forcePlay && !audioEnabled) {
     stopCurrentAudio();
     return;
   }
-
   if (currentTrackKey === trackKey && currentAudioObj && !currentAudioObj.paused) {
     return;
   }
-
   stopCurrentAudio();
-
   const audio = new Audio(track.src);
   audio.loop = true;
   currentTrackKey = trackKey;
@@ -1458,16 +1437,16 @@ function getStatIconSrc(unit, statKey) {
 function renderStatRow(unit, statKey, label, value) {
   const src = getStatIconSrc(unit, statKey);
   return `
-    <span class="stat-item">
-      <img
-        src="${src}"
-        alt="${label}"
-        class="stat-icon-img"
-        onerror="this.style.display='none'"
-      />
-      ${label}: <strong>${value}</strong>
-    </span>
-  `;
+<span class="stat-item">
+<img
+  src="${src}"
+  alt="${label}"
+  class="stat-icon-img"
+  onerror="this.style.display='none'"
+/>
+${label}: <strong>${value}</strong>
+</span>
+`;
 }
 
 function getAllyStatsAtLevel(unitId, level) {
@@ -1476,7 +1455,6 @@ function getAllyStatsAtLevel(unitId, level) {
   const t = (lv - 1) / 9;
   const lv10Hp = baseUnit.level10?.hp ?? baseUnit.stats.hp * 4;
   const lv10Atk = baseUnit.level10?.atk ?? baseUnit.stats.atk * 3.5;
-
   return {
     ...baseUnit.stats,
     hp: Math.round(baseUnit.stats.hp + (lv10Hp - baseUnit.stats.hp) * t),
@@ -1533,7 +1511,6 @@ function rollNormalWhistleUnit() {
   const dynamicPool = Object.values(unitDB.allies)
     .map((u) => ({ unitId: u.id, weight: getGachaUnitWeight(u) }))
     .filter((entry) => entry.weight > 0);
-
   const pool = dynamicPool.length > 0 ? dynamicPool : NORMAL_WHISTLE_POOL;
   const totalWeight = pool.reduce((acc, item) => acc + item.weight, 0);
   let r = Math.random() * totalWeight;
@@ -1567,11 +1544,9 @@ function getCallejeroMasteryState() {
   const survivePct = Math.min(200, (m.surviveCompletions || 0) * 100);
   const killsCount = Math.min(20, m.enemyLobitosDefeatedByLobito || 0);
   const dmgCount = Math.min(20000, m.totalDamageDealt || 0);
-
   const mission1Done = (m.surviveCompletions || 0) >= 1;
   const mission2Done = killsCount >= 20;
   const mission3Done = dmgCount >= 20000;
-
   return {
     raw: m,
     survivePct,
@@ -1588,7 +1563,6 @@ function checkAndUnlockLobitoCallejero() {
   if (saveData.unlockedAllies.includes('lobito_callejero')) return false;
   const state = getCallejeroMasteryState();
   if (!state.allCompleted) return false;
-
   saveData.unlockedAllies.push('lobito_callejero');
   if (saveData.loadout.length < saveData.maxLoadoutSlots && !saveData.loadout.includes('lobito_callejero')) {
     saveData.loadout.push('lobito_callejero');
@@ -1633,28 +1607,56 @@ function updateLobitoSurvivalMastery(dt) {
   }
 }
 
+// =========================================================
+// ⚡ CARGA OPTIMIZADA DE UNIDADES (PARALELA + EDITABLE) ⚡
+// =========================================================
 async function loadAllUnits() {
   const statusEl = document.getElementById('load-status');
+  if (statusEl) statusEl.textContent = 'Cargando unidades a alta velocidad...';
+
   try {
+    // Creamos un array de promesas para cargar TODOS los JSONs en paralelo
+    const loadPromises = [];
+
     for (const [faction, entries] of Object.entries(UNIT_PATHS)) {
       for (const [id, path] of Object.entries(entries)) {
-        const res = await fetch(path);
-        if (!res.ok) throw new Error(`HTTP ${res.status} en ${path}`);
-        const loaded = await res.json();
-        const fallback = FALLBACK_UNITS[faction]?.[id] || {};
-        unitDB[faction][id] = {
-          ...fallback,
-          ...loaded,
-          stats: { ...(fallback.stats || {}), ...(loaded.stats || {}) },
-          icons: { ...(fallback.icons || DEFAULT_STAT_ICONS), ...(loaded.icons || {}) }
-        };
+        loadPromises.push(
+          fetch(path)
+            .then(res => {
+              if (!res.ok) throw new Error(`HTTP ${res.status} en ${path}`);
+              return res.json();
+            })
+            .then(loaded => {
+              // Fusionamos con fallbacks para seguridad
+              const fallback = FALLBACK_UNITS[faction]?.[id] || {};
+              unitDB[faction][id] = {
+                ...fallback,
+                ...loaded,
+                stats: { ...(fallback.stats || {}), ...(loaded.stats || {}) },
+                icons: { ...(fallback.icons || DEFAULT_STAT_ICONS), ...(loaded.icons || {}) }
+              };
+            })
+            .catch(err => {
+              console.warn(`⚠️ Fallback usado para ${id}:`, err.message);
+              unitDB[faction][id] = JSON.parse(JSON.stringify(fallback));
+            })
+        );
       }
     }
-    statusEl.textContent = 'Unidades JSON cargadas correctamente.';
+
+    // Esperamos a que TODAS las cargas terminen simultáneamente
+    await Promise.all(loadPromises);
+
+    if (statusEl) {
+      statusEl.textContent = `✅ ${Object.keys(unitDB.allies).length + Object.keys(unitDB.enemies).length} unidades cargadas en paralelo.`;
+    }
+    console.log(`🐺 UnitDB lista: ${Object.keys(unitDB.allies).length} aliados, ${Object.keys(unitDB.enemies).length} enemigos`);
+
   } catch (err) {
-    console.warn('Usando datos embebidos (abre con servidor local para fetch JSON):', err);
+    console.error('❌ Error crítico en carga:', err);
+    if (statusEl) statusEl.textContent = 'Error en carga. Usando fallbacks.';
+    // Si falla todo, usamos los datos internos como red de seguridad
     unitDB = JSON.parse(JSON.stringify(FALLBACK_UNITS));
-    statusEl.textContent = 'Listo (modo local sin servidor).';
   }
 }
 
@@ -1676,7 +1678,6 @@ function showModal(title, body, onClose = null) {
   document.getElementById('modal-title').textContent = title;
   document.getElementById('modal-body').textContent = body;
   overlay.classList.remove('hidden');
-
   const btn = document.getElementById('btn-modal-close');
   btn.onclick = () => {
     stopSceneAnimation();
@@ -1690,11 +1691,10 @@ function drawRevealedWolfInScene(sctx, unit, bx, by, elapsed) {
     unit.id === 'lil_steelfang'
       ? 'rgba(37, 99, 235, 0.48)'
       : unit.id === 'lobito_bateador'
-      ? 'rgba(20, 184, 166, 0.45)'
-      : unit.id === 'lobito_primitivo'
-      ? 'rgba(223, 227, 211, 0.35)'
-      : 'rgba(222, 219, 216, 0.35)';
-
+        ? 'rgba(20, 184, 166, 0.45)'
+        : unit.id === 'lobito_primitivo'
+          ? 'rgba(223, 227, 211, 0.35)'
+          : 'rgba(222, 219, 216, 0.35)';
   const grad = sctx.createRadialGradient(bx, by - 25, 8, bx, by - 25, 95);
   grad.addColorStop(0, glowColor);
   grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
@@ -1704,7 +1704,6 @@ function drawRevealedWolfInScene(sctx, unit, bx, by, elapsed) {
   const scale = unit.scale || 1.0;
   const w = 36 * Math.min(1.25, scale);
   const h = 36 * Math.min(1.25, scale);
-
   sctx.fillStyle = unit.id === 'lobito_callejero' ? '#8C96A6' : (unit.color || '#FDFDFD');
   sctx.strokeStyle = '#090d16';
   sctx.lineWidth = 2.5;
@@ -1717,12 +1716,10 @@ function drawRevealedWolfInScene(sctx, unit, bx, by, elapsed) {
     sctx.fillStyle = '#5BC0EB';
     sctx.fillRect(bx - w / 2 + 2, by - h * 0.34, w - 4, 5);
   }
-
   if (unit.beltColor) {
     sctx.fillStyle = unit.beltColor;
     sctx.fillRect(bx - w / 2 + 1, by - h * 0.42, w - 2, 5);
   }
-
   if (unit.spotsColor) {
     sctx.fillStyle = unit.spotsColor;
     sctx.beginPath();
@@ -1738,7 +1735,6 @@ function drawRevealedWolfInScene(sctx, unit, bx, by, elapsed) {
     sctx.fill();
     sctx.stroke();
     sctx.fillRect(bx + 6, by - h + 1, 18, 4);
-
     sctx.strokeStyle = '#D97706';
     sctx.lineWidth = 5;
     sctx.lineCap = 'round';
@@ -1793,21 +1789,18 @@ function playWhistleSummonScene(wonUnit, extraText, onComplete) {
   const bodyEl = document.getElementById('modal-body');
   const sc = document.getElementById('scene-canvas');
   const sctx = sc.getContext('2d');
-
   sc.classList.remove('hidden');
+
   titleEl.textContent = '¡Soplando el Silbato Normal!';
   bodyEl.textContent = 'Un Lobito llama a un nuevo compañero...';
   overlay.classList.remove('hidden');
 
   const start = performance.now();
-
   function renderFrame(now) {
     const elapsed = (now - start) / 1000;
     sctx.clearRect(0, 0, sc.width, sc.height);
-
     sctx.fillStyle = '#0f172a';
     sctx.fillRect(0, 0, sc.width, sc.height);
-
     const gy = 168;
     sctx.fillStyle = '#1e293b';
     sctx.fillRect(0, gy, sc.width, sc.height - gy);
@@ -1815,7 +1808,6 @@ function playWhistleSummonScene(wonUnit, extraText, onComplete) {
     if (elapsed < 1.5) {
       const wx = 120;
       const wy = gy;
-
       sctx.fillStyle = '#FDFDFD';
       sctx.strokeStyle = '#090d16';
       sctx.lineWidth = 2.5;
@@ -1823,7 +1815,6 @@ function playWhistleSummonScene(wonUnit, extraText, onComplete) {
       sctx.roundRect(wx - 18, wy - 36, 36, 36, 8);
       sctx.fill();
       sctx.stroke();
-
       sctx.beginPath();
       sctx.moveTo(wx - 13, wy - 36);
       sctx.lineTo(wx - 7, wy - 48);
@@ -1833,12 +1824,10 @@ function playWhistleSummonScene(wonUnit, extraText, onComplete) {
       sctx.lineTo(wx + 13, wy - 36);
       sctx.fill();
       sctx.stroke();
-
       sctx.fillStyle = '#0f172a';
       sctx.beginPath();
       sctx.arc(wx + 8, wy - 22, 3, 0, Math.PI * 2);
       sctx.fill();
-
       sctx.fillStyle = '#94a3b8';
       sctx.fillRect(wx + 18, wy - 20, 14, 7);
 
@@ -1868,11 +1857,9 @@ function playWhistleSummonScene(wonUnit, extraText, onComplete) {
     } else if (elapsed < 2.65) {
       titleEl.textContent = '¡Alguien respondió al llamado!';
       bodyEl.textContent = 'Una silueta aparece en el horizonte...';
-
       const bx = sc.width / 2;
       const by = gy;
       const s = Math.min(1.35, wonUnit.scale || 1.0);
-
       sctx.fillStyle = '#020617';
       sctx.strokeStyle = '#38bdf8';
       sctx.lineWidth = 2;
@@ -1885,10 +1872,8 @@ function playWhistleSummonScene(wonUnit, extraText, onComplete) {
       bodyEl.textContent = `${wonUnit.description}${extraText ? ' ' + extraText : ''}`;
       drawRevealedWolfInScene(sctx, wonUnit, sc.width / 2, gy, elapsed);
     }
-
     sceneAnimId = requestAnimationFrame(renderFrame);
   }
-
   sceneAnimId = requestAnimationFrame(renderFrame);
 
   const btn = document.getElementById('btn-modal-close');
@@ -1906,8 +1891,8 @@ function playSlotUpgradeCelebration(onComplete) {
   const bodyEl = document.getElementById('modal-body');
   const sc = document.getElementById('scene-canvas');
   const sctx = sc.getContext('2d');
-
   sc.classList.remove('hidden');
+
   titleEl.textContent = '¡Celebración de la Manada!';
   bodyEl.textContent = '¡Ahora puedes equipar hasta 5 Lobitos en tu Loadout!';
   overlay.classList.remove('hidden');
@@ -1917,14 +1902,11 @@ function playSlotUpgradeCelebration(onComplete) {
     .filter(Boolean);
 
   const start = performance.now();
-
   function renderFrame(now) {
     const elapsed = (now - start) / 1000;
     const progress = Math.min(1, elapsed / 2.6);
-
     sctx.fillStyle = '#0f172a';
     sctx.fillRect(0, 0, sc.width, sc.height);
-
     sctx.fillStyle = '#cbd5e1';
     sctx.font = 'bold 18px Segoe UI, sans-serif';
     sctx.textAlign = 'center';
@@ -1935,14 +1917,13 @@ function playSlotUpgradeCelebration(onComplete) {
       phase === 'five'
         ? 1 + Math.max(0, 1 - (progress - 0.65) * 4) * 0.35
         : phase === 'white_four'
-        ? 1 + Math.sin(elapsed * 28) * 0.06
-        : 1;
+          ? 1 + Math.sin(elapsed * 28) * 0.06
+          : 1;
 
     sctx.save();
     sctx.translate(sc.width / 2, 84);
     sctx.scale(scale, scale);
     sctx.font = '900 46px Segoe UI, sans-serif';
-
     if (phase === 'four') {
       sctx.fillStyle = '#94a3b8';
       sctx.fillText('4', 0, 0);
@@ -1966,12 +1947,10 @@ function playSlotUpgradeCelebration(onComplete) {
     const list = unlockedUnits.length > 0 ? unlockedUnits : [{ color: '#FDFDFD' }];
     const spacing = Math.min(60, (sc.width - 50) / Math.max(1, list.length));
     const startX = sc.width / 2 - ((list.length - 1) * spacing) / 2;
-
     list.forEach((u, idx) => {
       const ux = startX + idx * spacing;
       const jump = Math.abs(Math.sin(elapsed * 6.0 + idx * 0.85)) * 28;
       const uy = groundY - jump;
-
       sctx.fillStyle = u.color || '#FDFDFD';
       sctx.strokeStyle = '#090d16';
       sctx.lineWidth = 2;
@@ -1979,7 +1958,6 @@ function playSlotUpgradeCelebration(onComplete) {
       sctx.roundRect(ux - 11, uy - 22, 22, 22, 6);
       sctx.fill();
       sctx.stroke();
-
       sctx.beginPath();
       sctx.moveTo(ux - 8, uy - 22);
       sctx.lineTo(ux - 4, uy - 30);
@@ -1989,17 +1967,14 @@ function playSlotUpgradeCelebration(onComplete) {
       sctx.lineTo(ux + 8, uy - 22);
       sctx.fill();
       sctx.stroke();
-
       sctx.fillStyle = '#0f172a';
       sctx.beginPath();
       sctx.arc(ux - 3.5, uy - 13, 1.8, 0, Math.PI * 2);
       sctx.arc(ux + 3.5, uy - 13, 1.8, 0, Math.PI * 2);
       sctx.fill();
     });
-
     sceneAnimId = requestAnimationFrame(renderFrame);
   }
-
   sceneAnimId = requestAnimationFrame(renderFrame);
 
   const btn = document.getElementById('btn-modal-close');
@@ -2012,11 +1987,9 @@ function playSlotUpgradeCelebration(onComplete) {
 
 function useNormalWhistle() {
   if (saveData.normalWhistles <= 0) return;
-
   saveData.normalWhistles -= 1;
   const wonUnit = rollNormalWhistleUnit();
   let extraText = '';
-
   if (!saveData.unlockedAllies.includes(wonUnit.id)) {
     saveData.unlockedAllies.push(wonUnit.id);
     if (saveData.loadout.length < saveData.maxLoadoutSlots) {
@@ -2033,7 +2006,6 @@ function useNormalWhistle() {
       extraText = 'Duplicado al nivel máximo: +750 Wolfichas.';
     }
   }
-
   persistSave();
   renderCampUnits();
   playWhistleSummonScene(wonUnit, extraText);
@@ -2062,9 +2034,7 @@ function renderShopPanel() {
   const container = document.getElementById('shop-upgrades-list');
   if (!container) return;
   container.innerHTML = '';
-
   const upg = saveData.shopUpgrades;
-
   const entries = [
     {
       cfg: SHOP_CATALOG.strongerGenerator,
@@ -2137,13 +2107,12 @@ function renderShopPanel() {
     const card = document.createElement('div');
     card.className = 'stage-card';
     card.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>${cfg.name}${isLeveled ? ` (Nv.${level}/${cfg.maxLevel})` : ''}</strong>
-        <span>${maxed ? '✅ Adquirido' : `${cost} ${unitLabel}`}</span>
-      </div>
-      <p style="font-size:0.85rem;color:#94a3b8;">${cfg.desc}</p>
-    `;
-
+<div style="display:flex;justify-content:space-between;align-items:center;">
+<strong>${cfg.name}${isLeveled ? ` (Nv.${level}/${cfg.maxLevel})` : ''}</strong>
+<span>${maxed ? '✅ Adquirido' : `${cost} ${unitLabel}`}</span>
+</div>
+<p style="font-size:0.85rem;color:#94a3b8;">${cfg.desc}</p>
+`;
     const btn = document.createElement('button');
     btn.className = maxed ? 'btn btn-secondary' : 'btn btn-success';
     btn.textContent = maxed ? (isLeveled ? 'Nivel Máximo' : 'Comprado') : `Comprar (${cost} ${unitLabel})`;
@@ -2154,7 +2123,6 @@ function renderShopPanel() {
       persistSave();
       renderShopPanel();
     };
-
     card.appendChild(btn);
     container.appendChild(card);
   });
@@ -2176,7 +2144,6 @@ function getStagesForChapter(chapterNum) {
 function refreshChapterButtonsUI() {
   const ch1Btn = document.getElementById('btn-enter-ch1');
   if (!ch1Btn) return;
-
   const unlocked = isChapter1Unlocked();
   ch1Btn.disabled = !unlocked;
   ch1Btn.className = unlocked ? 'btn btn-primary' : 'btn btn-disabled';
@@ -2193,7 +2160,6 @@ function enterChapter(chapterNum) {
     );
     return;
   }
-
   activeChapter = chapterNum;
   updateCurrencyUI();
   refreshChapterButtonsUI();
@@ -2204,22 +2170,21 @@ function enterChapter(chapterNum) {
 function renderStagesList() {
   const container = document.getElementById('stages-list');
   container.innerHTML = '';
-
   const stages = getStagesForChapter(activeChapter);
   const ch1Unlocked = isChapter1Unlocked();
 
   const header = document.createElement('div');
   header.style.cssText = 'display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;';
   header.innerHTML = `
-    <button id="btn-tab-ch0" class="btn ${activeChapter === 0 ? 'btn-primary' : 'btn-secondary'}">
-      Chapter 0
-    </button>
-    <button id="btn-tab-ch1" class="btn ${
-      !ch1Unlocked ? 'btn-disabled' : activeChapter === 1 ? 'btn-primary' : 'btn-secondary'
-    }" ${!ch1Unlocked ? 'disabled' : ''}>
-      ${ch1Unlocked ? 'Chapter 1: The Battle Begins' : '🔒 Chapter 1 (Vence 0-10)'}
-    </button>
-  `;
+<button id="btn-tab-ch0" class="btn ${activeChapter === 0 ? 'btn-primary' : 'btn-secondary'}">
+Chapter 0
+</button>
+<button id="btn-tab-ch1" class="btn ${
+    !ch1Unlocked ? 'btn-disabled' : activeChapter === 1 ? 'btn-primary' : 'btn-secondary'
+  }" ${!ch1Unlocked ? 'disabled' : ''}>
+${ch1Unlocked ? 'Chapter 1: The Battle Begins' : '🔒 Chapter 1 (Vence 0-10)'}
+</button>
+`;
   container.appendChild(header);
 
   const tabCh0 = header.querySelector('#btn-tab-ch0');
@@ -2241,9 +2206,9 @@ function renderStagesList() {
     const chNum = st.chapter ?? activeChapter;
     const stageKey = `${chNum}-${st.stage}`;
     const isCleared = saveData.clearedStages.includes(stageKey);
-
     let isUnlocked = false;
     let lockedReason = 'Completa la anterior';
+
     if (chNum === 0) {
       isUnlocked = st.stage === 1 || saveData.clearedStages.includes(`0-${st.stage - 1}`);
     } else if (chNum === 1) {
@@ -2294,23 +2259,21 @@ function renderStagesList() {
     const card = document.createElement('div');
     card.className = 'stage-card';
     card.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>Stage ${st.stage}: ${st.name}</strong>
-        <span>${isCleared ? '✅ Superada' : isUnlocked ? '⚔️ Disponible' : '🔒 Bloqueada'}</span>
-      </div>
-      <p style="font-size:0.86rem;color:#94a3b8;">${st.description}</p>
-      <div style="font-size:0.82rem;color:#cbd5e1;">
-        Arena: <strong>${st.arenaLengthStuds} studs</strong> • Max Enemies: <strong>${st.fieldLimits.maxEnemiesInField}</strong>${multBadge}<br />
-        1.ª Win: <strong>+${st.rewardCoins} ¢</strong>${extraRewardText} • Replay: <strong>+${st.replayCoins} ¢</strong>
-      </div>
-    `;
-
+<div style="display:flex;justify-content:space-between;align-items:center;">
+<strong>Stage ${st.stage}: ${st.name}</strong>
+<span>${isCleared ? '✅ Superada' : isUnlocked ? '⚔️ Disponible' : '🔒 Bloqueada'}</span>
+</div>
+<p style="font-size:0.86rem;color:#94a3b8;">${st.description}</p>
+<div style="font-size:0.82rem;color:#cbd5e1;">
+Arena: <strong>${st.arenaLengthStuds} studs</strong> • Max Enemies: <strong>${st.fieldLimits.maxEnemiesInField}</strong>${multBadge}<br />
+1.ª Win: <strong>+${st.rewardCoins} ¢</strong>${extraRewardText} • Replay: <strong>+${st.replayCoins} ¢</strong>
+</div>
+`;
     const btn = document.createElement('button');
     btn.className = isUnlocked ? 'btn btn-primary' : 'btn btn-disabled';
     btn.textContent = isUnlocked ? 'Jugar Etapa' : lockedReason;
     btn.disabled = !isUnlocked;
     btn.onclick = () => startBattle(st);
-
     card.appendChild(btn);
     container.appendChild(card);
   });
@@ -2353,28 +2316,27 @@ function renderCampUnits() {
 
     const card = document.createElement('div');
     card.className = `camp-unit-card ${isEquipped ? 'equipped' : ''} ${!isUnlocked ? 'locked-unit' : ''}`;
-
     card.innerHTML = `
-      <div class="unit-header-row">
-        <span class="unit-swatch" style="background:${unit.color}"></span>
-        <div>
-          <strong>${unit.name}</strong> <small>(Lv.${level}/10)</small>
-          <div style="font-size:0.78rem;color:#94a3b8;">${statusBadge}</div>
-        </div>
-      </div>
-      <p style="font-size:0.83rem;color:#cbd5e1;">${unit.description}</p>
-      <div class="stats-mini">
-        ${renderStatRow(unit, 'hp', 'HP', stats.hp)}
-        ${renderStatRow(unit, 'atk', 'ATK', stats.atk)}
-        ${renderStatRow(unit, 'speed', 'Speed', stats.speed)}
-        ${renderStatRow(unit, 'range', 'Rango', stats.range)}
-        ${renderStatRow(unit, 'reload', 'Reload', `${stats.reload}s`)}
-        ${renderStatRow(unit, 'dcd', 'DCD', `${stats.dcd}s`)}
-        ${renderStatRow(unit, 'cost', 'Coste', `${stats.cost} ¢`)}
-        ${renderStatRow(unit, 'armor', 'Armor', stats.armor)}
-        ${stats.resistance ? renderStatRow(unit, 'resistance', 'Res', resDisplay) : ''}
-      </div>
-    `;
+<div class="unit-header-row">
+<span class="unit-swatch" style="background:${unit.color}"></span>
+<div>
+<strong>${unit.name}</strong> <small>(Lv.${level}/10)</small>
+<div style="font-size:0.78rem;color:#94a3b8;">${statusBadge}</div>
+</div>
+</div>
+<p style="font-size:0.83rem;color:#cbd5e1;">${unit.description}</p>
+<div class="stats-mini">
+${renderStatRow(unit, 'hp', 'HP', stats.hp)}
+${renderStatRow(unit, 'atk', 'ATK', stats.atk)}
+${renderStatRow(unit, 'speed', 'Speed', stats.speed)}
+${renderStatRow(unit, 'range', 'Rango', stats.range)}
+${renderStatRow(unit, 'reload', 'Reload', `${stats.reload}s`)}
+${renderStatRow(unit, 'dcd', 'DCD', `${stats.dcd}s`)}
+${renderStatRow(unit, 'cost', 'Coste', `${stats.cost} ¢`)}
+${renderStatRow(unit, 'armor', 'Armor', stats.armor)}
+${stats.resistance ? renderStatRow(unit, 'resistance', 'Res', resDisplay) : ''}
+</div>
+`;
 
     const actions = document.createElement('div');
     actions.className = 'unit-actions-row';
@@ -2383,7 +2345,6 @@ function renderCampUnits() {
       if (unlockInfo.canPurchase && unlockInfo.cost > 0) {
         const isBills = unlockInfo.currency === 'wolfilletes';
         const balance = isBills ? saveData.wolfilletes : saveData.wolfichas;
-
         const buyBtn = document.createElement('button');
         buyBtn.className = 'btn btn-success';
         buyBtn.textContent = `Reclutar (${unlockInfo.cost} ${unlockInfo.currencyLabel})`;
@@ -2446,7 +2407,6 @@ function renderCampUnits() {
           }
         };
       }
-
       actions.appendChild(equipBtn);
       actions.appendChild(lvlBtn);
     }
@@ -2454,7 +2414,6 @@ function renderCampUnits() {
     if (actions.children.length > 0) {
       card.appendChild(actions);
     }
-
     grid.appendChild(card);
   });
 }
@@ -2464,14 +2423,12 @@ function renderCampUnits() {
 // =========================================================
 const canvas = document.getElementById('battle-canvas');
 const ctx = canvas.getContext('2d');
-
 const REFERENCE_STUDS = 100;
 const MIN_ZOOM = 0.78;
 const MAX_ZOOM = 1.35;
 const STUD_TO_PX = 8.0;
 const RANGE_TO_PX = STUD_TO_PX;
 const SPEED_TO_PX = 14;
-
 let battle = null;
 let animFrameId = null;
 
@@ -2497,7 +2454,6 @@ function getStageEnemyMultiplier(stageConfig, unitDef) {
 
 function startBattle(stageConfig) {
   if (animFrameId) cancelAnimationFrame(animFrameId);
-
   if (stageConfig.trackKey) {
     playStageTrack(stageConfig.trackKey);
   }
@@ -2507,7 +2463,6 @@ function startBattle(stageConfig) {
   const logicalWidth = canvas.width / zoom;
   const logicalHeight = canvas.height / zoom;
   const laneY = Math.round(logicalHeight * 0.69);
-
   const laneSpanPx = studs * STUD_TO_PX;
   const sideMargin = Math.max(65, (logicalWidth - laneSpanPx) / 2);
   const allyBaseX = sideMargin;
@@ -2591,17 +2546,16 @@ function startBattle(stageConfig) {
   const chapterNum = stageConfig.chapter ?? activeChapter ?? 0;
   document.getElementById('battle-stage-title').textContent =
     `Chapter ${chapterNum} • Stage ${stageConfig.stage}: ${stageConfig.name}`;
+
   buildDeployBar();
   showScreen('screen-battle');
   setBattleLog(`¡Comienza ${stageConfig.name}! Largo de arena: ${studs} studs.`);
-
   animFrameId = requestAnimationFrame(battleLoop);
 }
 
 function buildDeployBar() {
   const bar = document.getElementById('deploy-bar');
   bar.innerHTML = '';
-
   saveData.loadout.forEach((unitId) => {
     const unit = unitDB.allies[unitId];
     const lv = saveData.unitLevels[unitId] || 1;
@@ -2612,15 +2566,15 @@ function buildDeployBar() {
     btn.className = 'deploy-btn';
     btn.id = `deploy-btn-${unitId}`;
     btn.innerHTML = `
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span class="unit-swatch" style="background:${unit.color};width:14px;height:14px;"></span>
-        <strong>${unit.name}</strong>
-      </div>
-      <div style="font-size:0.82rem;color:#cbd5e1;margin-top:4px;">
-        Lv.${lv} • <strong>${stats.cost} ¢</strong> • DCD ${effectiveDcd}s
-      </div>
-      <div class="cooldown-bar" id="cd-bar-${unitId}"></div>
-    `;
+<div style="display:flex;align-items:center;gap:8px;">
+<span class="unit-swatch" style="background:${unit.color};width:14px;height:14px;"></span>
+<strong>${unit.name}</strong>
+</div>
+<div style="font-size:0.82rem;color:#cbd5e1;margin-top:4px;">
+Lv.${lv} • <strong>${stats.cost} ¢</strong> • DCD ${effectiveDcd}s
+</div>
+<div class="cooldown-bar" id="cd-bar-${unitId}"></div>
+`;
     btn.onclick = () => deployAlly(unitId);
     bar.appendChild(btn);
   });
@@ -2631,7 +2585,6 @@ function deployAlly(unitId) {
   const baseDef = unitDB.allies[unitId];
   const lv = saveData.unitLevels[unitId] || 1;
   const stats = getAllyStatsAtLevel(unitId, lv);
-
   if (battle.cooldowns[unitId] > 0) return;
   if (battle.energy < stats.cost) return;
 
@@ -2641,7 +2594,6 @@ function deployAlly(unitId) {
   if (isGachaCategory(getUnitCategory(baseDef)) && battle.challengeTracker) {
     battle.challengeTracker.usedGachaUnit = true;
   }
-
   if (unitId === 'lobito_katana' && battle.challengeTracker) {
     battle.challengeTracker.katanaSpawns += 1;
   }
@@ -2658,7 +2610,6 @@ function spawnEnemy(unitId, options = {}) {
   if (!bypassLimit && battle.enemies.length >= limits.maxEnemiesInField) {
     return false;
   }
-
   const typeLimit = limits.perUnitLimit?.[unitId];
   if (!bypassLimit && typeof typeLimit === 'number') {
     const currentOfType = battle.enemies.filter((e) => e.id === unitId && e.hp > 0).length;
@@ -2694,14 +2645,12 @@ function spawnEnemy(unitId, options = {}) {
   if (options.logMsg && !options.dialogue) {
     setBattleLog(options.logMsg);
   }
-
   return true;
 }
 
 function createUnitInstance(def, stats, faction, startX, unitLevel = 1) {
   const wallSkill = def.wallSkill || null;
   const initialCharge = wallSkill && wallSkill.startCharged ? wallSkill.everyAttacks - 1 : 0;
-
   const daggerDashSkill = def.daggerDashSkill || null;
   const initialDashCharge =
     daggerDashSkill && daggerDashSkill.startCharged ? daggerDashSkill.everyAttacks - 1 : 0;
@@ -2775,7 +2724,6 @@ function matchesAntiTrait(antiTraits, targetTraits) {
   if (!antiTraits?.length) return false;
   const traits = targetTraits || [];
   const isTraitless = traits.length === 0;
-
   return antiTraits.some((anti) => {
     if (anti === 'traitless') return isTraitless;
     if (anti === 'dark' || anti === 'black') {
@@ -2788,7 +2736,6 @@ function matchesAntiTrait(antiTraits, targetTraits) {
 function applyKnockback(target, attackerIsAlly, distancePx = 18) {
   if (!target || target.hp <= 0 || target.isStructure) return false;
   if (target.knockbackImmune || target.immunities?.knockback) return false;
-
   const pushDir = attackerIsAlly ? 1 : -1;
   const minX = battle.allyBaseX + 20;
   const maxX = battle.enemyBaseX - 20;
@@ -2812,7 +2759,6 @@ function computeDamageToTarget(attacker, target, baseDamage) {
   }
 
   let dmg = baseDamage;
-
   if (matchesAntiTrait(attacker?.antiTraits, target?.traits)) {
     dmg *= attacker?.antiTraitBonus?.dmgMultiplier ?? 1.5;
   }
@@ -2863,7 +2809,6 @@ function checkAndTriggerLowHpBurst(unit, opposingUnits, opposingBase, opposingBa
     color: '#EF4444',
     life: 0.45
   });
-
   addFloatingText(unit.x, unit.y - 44, `🔥 ATK x${atkMult}!`, '#FCA5A5', 1.1);
 
   for (const foe of opposingUnits) {
@@ -2884,7 +2829,6 @@ function checkAndTriggerLowHpBurst(unit, opposingUnits, opposingBase, opposingBa
 
 function applyDamageToUnit(attacker, target, rawDamage, textColor = '#38bdf8', suffix = '') {
   if (!target || target.hp <= 0) return 0;
-
   const wasAlive = target.hp > 0;
   recordMasteryDamage(attacker, rawDamage);
 
@@ -2955,7 +2899,6 @@ function triggerLilSteelfangThreeKatanaClashAndSummon(unit, isAlly) {
     color: '#60A5FA',
     life: 0.65
   });
-
   addFloatingText(unit.x, unit.y - 58, '⚔️ ¡CHOQUE DE 3 KATANAS!', '#93C5FD', 1.2);
 
   const pool = getEligibleLilSteelfangSummonPool(unit);
@@ -2968,8 +2911,8 @@ function triggerLilSteelfangThreeKatanaClashAndSummon(unit, isAlly) {
   const count = kit.summonCount || 2;
   const invokerLevel = unit.unitLevel || saveData.unitLevels[unit.id] || 1;
   const statsAtInvokerLevel = getAllyStatsAtLevel(pickedDef.id, invokerLevel);
-  const targetList = isAlly ? battle.allies : battle.enemies;
 
+  const targetList = isAlly ? battle.allies : battle.enemies;
   for (let i = 0; i < count; i++) {
     const offsetPx = (i === 0 ? -1 : 1) * 18;
     const minX = battle.allyBaseX + 20;
@@ -2985,7 +2928,6 @@ function triggerLilSteelfangThreeKatanaClashAndSummon(unit, isAlly) {
     );
     targetList.push(summoned);
   }
-
   setBattleLog(
     `¡${unit.name} choca sus 3 katanas e invoca ${count}x ${pickedDef.name} (Nv.${invokerLevel}) sin costo!`
   );
@@ -3002,7 +2944,6 @@ function executeSteelfangComboStep(boss, opposingUnits, opposingBase, opposingBa
     const rangePx = boss.range * RANGE_TO_PX;
     let target = null;
     let closestDist = Infinity;
-
     for (const foe of opposingUnits) {
       if (foe.hp <= 0) continue;
       const dist = isAlly ? foe.x - boss.x : boss.x - foe.x;
@@ -3011,7 +2952,6 @@ function executeSteelfangComboStep(boss, opposingUnits, opposingBase, opposingBa
         target = foe;
       }
     }
-
     if (target) {
       applyDamageToUnit(boss, target, rawDmg, '#f87171', ` (${slashName})`);
     } else if ((isAlly ? opposingBaseX - boss.x : boss.x - opposingBaseX) <= rangePx) {
@@ -3058,7 +2998,6 @@ function executeSteelfangComboStep(boss, opposingUnits, opposingBase, opposingBa
       hitIds: new Set(),
       hitBase: false
     });
-
     addFloatingText(boss.x, boss.y - 42, '🤸 Voltereta + Corte Aéreo!', '#e2e8f0', 1.0);
   }
 
@@ -3068,7 +3007,6 @@ function executeSteelfangComboStep(boss, opposingUnits, opposingBase, opposingBa
     boss.restTimer = boss.hasEnraged
       ? (kit.enrageRestSeconds ?? 2.0)
       : (kit.restSeconds ?? 5.0);
-
     if (boss.lilSteelfangKit && kit.combosPerSummon && boss.completedCombos % kit.combosPerSummon === 0) {
       triggerLilSteelfangThreeKatanaClashAndSummon(boss, isAlly);
     }
@@ -3077,13 +3015,12 @@ function executeSteelfangComboStep(boss, opposingUnits, opposingBase, opposingBa
 
 function updateAirSlashes(dt) {
   if (!battle.airSlashes?.length) return;
-
   for (const s of battle.airSlashes) {
     const prevX = s.x;
     s.x += s.dir * s.speedPx * dt;
-
     const minSeg = Math.min(prevX, s.x) - 14;
     const maxSeg = Math.max(prevX, s.x) + 14;
+
     const opposingList = s.isAlly ? battle.enemies : battle.allies;
     const opposingBase = s.isAlly ? battle.enemyBase : battle.allyBase;
     const opposingBaseX = s.isAlly ? battle.enemyBaseX : battle.allyBaseX;
@@ -3112,7 +3049,6 @@ function updateAirSlashes(dt) {
     const finished = s.dir === 1 ? s.x >= s.endX : s.x <= s.endX;
     if (finished) s.done = true;
   }
-
   battle.airSlashes = battle.airSlashes.filter((s) => !s.done);
 }
 
@@ -3124,7 +3060,6 @@ function updateShopTowers(dt) {
       fireBallistaTower();
     }
   }
-
   if (battle.hammerTower && battle.hammerTower.active && battle.hammerTower.hp > 0) {
     battle.hammerTimer -= dt;
     if (battle.hammerTimer <= 0) {
@@ -3143,7 +3078,6 @@ function fireBallistaTower() {
   if (boss) {
     chosen.push(boss);
   }
-
   const pool = aliveEnemies.filter((e) => !chosen.includes(e));
   while (chosen.length < 3 && pool.length > 0) {
     const idx = Math.floor(Math.random() * pool.length);
@@ -3154,7 +3088,6 @@ function fireBallistaTower() {
     foe.hp = Math.round((foe.hp - 50) * 10) / 10;
     addFloatingText(foe.x, foe.y - 34, '🏹 -50', '#FDE047', 0.9);
   });
-
   addFloatingText(battle.allyBaseX + 12, battle.laneY - 115, '🏹 Ballesta (3 tiros)', '#FDE047', 1.0);
 }
 
@@ -3162,7 +3095,6 @@ function fireHammerTower() {
   const maxDistPx = 20 * STUD_TO_PX;
   const pushPx = 20 * STUD_TO_PX;
   let hitCount = 0;
-
   for (const foe of battle.enemies) {
     if (foe.hp <= 0 || foe.isStructure) continue;
     const distFromAllyBase = foe.x - battle.allyBaseX;
@@ -3175,7 +3107,6 @@ function fireHammerTower() {
       hitCount += 1;
     }
   }
-
   battle.blastZones.push({
     x1: battle.allyBaseX,
     x2: battle.allyBaseX + maxDistPx,
@@ -3183,7 +3114,6 @@ function fireHammerTower() {
     color: '#F97316',
     life: 0.4
   });
-
   if (hitCount > 0) {
     setBattleLog(`¡Torreta Martillo golpea a ${hitCount} enemigo(s) cerca de la base!`);
   }
@@ -3196,12 +3126,11 @@ function performDaggerDash(unit, opposingUnits, opposingBase, opposingBaseX, isA
   const dir = isAlly ? 1 : -1;
   const jumpPx = (skill.jumpStuds || 10) * STUD_TO_PX;
   const startX = unit.x;
-
   const minX = battle.allyBaseX + 16;
   const maxX = battle.enemyBaseX - 16;
   const landX = Math.max(minX, Math.min(maxX, startX + dir * jumpPx));
-  unit.x = landX;
 
+  unit.x = landX;
   battle.dashTrails.push({
     x1: startX,
     x2: landX,
@@ -3213,7 +3142,6 @@ function performDaggerDash(unit, opposingUnits, opposingBase, opposingBaseX, isA
   const hitRadiusPx = Math.max(26, (unit.range || 4) * STUD_TO_PX * 0.75);
   let landedTarget = null;
   let bestDist = Infinity;
-
   for (const foe of opposingUnits) {
     if (foe.hp <= 0) continue;
     const distAtLanding = Math.abs(foe.x - landX);
@@ -3251,13 +3179,11 @@ function performDaggerDash(unit, opposingUnits, opposingBase, opposingBaseX, isA
   } else {
     addFloatingText(landX, unit.y - 34, '⚡ Salto 10 studs', '#C4B5FD', 0.7);
   }
-
   return true;
 }
 
 function handleSpawns(dt) {
   const sp = battle.stage.spawns;
-
   if (sp.mode === 'loop') {
     battle.loopTimer += dt;
     if (battle.loopTimer >= sp.interval) {
@@ -3287,7 +3213,6 @@ function handleSpawns(dt) {
         }
       }
     });
-
     if (sp.loop && battle.cycleTimer >= sp.cycleDuration) {
       battle.cycleTimer -= sp.cycleDuration;
       battle.triggeredInCycle.clear();
@@ -3297,10 +3222,8 @@ function handleSpawns(dt) {
 
 function tryConstructWall(builder) {
   if (!builder.wallSkill) return;
-
   const isEnemy = builder.faction === 'ENEMY';
   const sameSideList = isEnemy ? battle.enemies : battle.allies;
-
   const hasActiveWall = sameSideList.some(
     (u) => u.isStructure && u.ownerInstanceId === builder.instanceId && u.hp > 0
   );
@@ -3371,7 +3294,6 @@ function launchProjectile(shooter, target, opposingBaseX, isAlly) {
   const dir = isAlly ? 1 : -1;
   const targetX = target ? target.x : opposingBaseX;
   const projCfg = shooter.projectile;
-
   battle.projectiles.push({
     x: shooter.x + dir * 14,
     y: shooter.y - 16,
@@ -3394,7 +3316,6 @@ function queueProjectileBurst(shooter, target, opposingBaseX, isAlly) {
   const projCfg = shooter.projectile || {};
   const count = Math.max(1, projCfg.burstCount || 1);
   const interval = Math.max(0, projCfg.burstInterval || 0);
-
   for (let i = 0; i < count; i++) {
     battle.burstQueue.push({
       delay: i * interval,
@@ -3414,7 +3335,6 @@ function queueProjectileBurst(shooter, target, opposingBaseX, isAlly) {
 
 function updateBurstQueue(dt) {
   if (!battle.burstQueue?.length) return;
-
   const remaining = [];
   for (const item of battle.burstQueue) {
     item.delay -= dt;
@@ -3468,14 +3388,12 @@ function updateBurstQueue(dt) {
       hitsBase: !target && item.hitsBase
     });
   }
-
   battle.burstQueue = remaining;
 }
 
 function updateProjectiles(dt) {
   for (const p of battle.projectiles) {
     p.x += p.dir * p.speedPx * dt;
-
     const totalSpan = Math.max(20, Math.abs(p.targetX - p.startX));
     const traveled = Math.abs(p.x - p.startX);
     const progress = Math.min(1, traveled / totalSpan);
@@ -3484,7 +3402,6 @@ function updateProjectiles(dt) {
 
     const reachedTarget = p.dir === 1 ? p.x >= p.targetX : p.x <= p.targetX;
     if (!reachedTarget) continue;
-
     p.done = true;
 
     const shooterList = p.isAlly ? battle.allies : battle.enemies;
@@ -3506,7 +3423,6 @@ function updateProjectiles(dt) {
     } else {
       const opposingList = p.isAlly ? battle.enemies : battle.allies;
       let target = opposingList.find((u) => u.instanceId === p.targetInstanceId && u.hp > 0);
-
       if (!target) {
         let bestDist = 32;
         for (const candidate of opposingList) {
@@ -3518,10 +3434,8 @@ function updateProjectiles(dt) {
           }
         }
       }
-
       if (target) {
         applyDamageToUnit(attacker, target, p.damage, p.isAlly ? '#38bdf8' : '#67C8F5');
-
         if (p.knockbackOnHit?.enabled) {
           const pushed = applyKnockback(target, p.isAlly, p.knockbackOnHit.distancePx || 18);
           if (pushed) {
@@ -3531,16 +3445,13 @@ function updateProjectiles(dt) {
       }
     }
   }
-
   battle.projectiles = battle.projectiles.filter((p) => !p.done);
 }
 
 function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, isAlly, dt) {
   const dir = isAlly ? 1 : -1;
-
   for (const unit of units) {
     if (unit.hp <= 0) continue;
-
     if (typeof unit.ttl === 'number') {
       unit.ttl -= dt;
       if (unit.ttl <= 0) {
@@ -3549,7 +3460,6 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
         continue;
       }
     }
-
     if (unit.isStructure) continue;
 
     const comboKit = unit.steelfangKit || unit.lilSteelfangKit;
@@ -3566,17 +3476,14 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
       unit.restTimer = Math.max(0, unit.restTimer - dt);
       continue;
     }
-
     if ((unit.stunTimer || 0) > 0) {
       unit.stunTimer = Math.max(0, unit.stunTimer - dt);
       continue;
     }
 
     const rangePx = unit.range * RANGE_TO_PX;
-
     let target = null;
     let closestDist = Infinity;
-
     for (const foe of opposingUnits) {
       if (foe.hp <= 0) continue;
       const dist = isAlly ? foe.x - unit.x : unit.x - foe.x;
@@ -3606,7 +3513,6 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
         }
 
         let nextReload = unit.reload;
-
         let didDaggerDash = false;
         if (unit.daggerDashSkill) {
           unit.attackCountSinceDash += 1;
@@ -3628,7 +3534,6 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
             if (batCfg?.enabled && target && target.knockbackImmune) {
               unit.frenzyTargetId = target.instanceId;
             }
-
             let frenzyTarget = null;
             if (batCfg?.enabled && unit.frenzyTargetId) {
               frenzyTarget =
@@ -3659,20 +3564,17 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
                 triggeredAccidentalDropkick
                   ? '#FDE047'
                   : isAttackingKbImmune
-                  ? '#2dd4bf'
-                  : isAlly
-                  ? '#38bdf8'
-                  : '#f87171'
+                    ? '#2dd4bf'
+                    : isAlly
+                      ? '#38bdf8'
+                      : '#f87171'
               );
-
               if (triggeredAccidentalDropkick) {
                 applyKnockback(target, isAlly, dropkickCfg.knockbackForce ?? 18);
               }
-
               if (unit.stunOnHit?.enabled) {
                 applyStun(target, unit.stunOnHit.durationSeconds || 0.5);
               }
-
               if (unit.knockbackOnHit?.enabled) {
                 applyKnockback(target, isAlly, unit.knockbackOnHit.distancePx || 18);
               }
@@ -3680,7 +3582,6 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
               if (unit.aoeStuds) {
                 const halfSpanPx = ((unit.aoeStuds.width || 2) * STUD_TO_PX) * 0.5;
                 const splashMult = unit.aoeStuds.dmgMultiplier ?? 1.0;
-
                 for (const foe of opposingUnits) {
                   if (foe.hp <= 0 || foe.instanceId === target.instanceId) continue;
                   if (Math.abs(foe.x - target.x) <= halfSpanPx) {
@@ -3712,9 +3613,7 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
             }
           }
         }
-
         unit.attackTimer = nextReload;
-
         if (unit.wallSkill) {
           unit.attackCountSinceWall += 1;
           if (unit.attackCountSinceWall >= unit.wallSkill.everyAttacks) {
@@ -3749,12 +3648,10 @@ function updateBattleHUD() {
     const btn = document.getElementById(`deploy-btn-${unitId}`);
     const bar = document.getElementById(`cd-bar-${unitId}`);
     if (!btn || !bar) return;
-
     const lv = saveData.unitLevels[unitId] || 1;
     const stats = getAllyStatsAtLevel(unitId, lv);
     const totalCd = stats.dcd * (battle.deployCooldownMult || 1.0);
     const cd = battle.cooldowns[unitId] || 0;
-
     btn.disabled = cd > 0 || battle.energy < stats.cost;
     const pct = cd > 0 && totalCd > 0 ? Math.min(100, (cd / totalCd) * 100) : 0;
     bar.style.width = `${pct}%`;
@@ -4014,7 +3911,6 @@ function drawUnit(unit, isAlly) {
     ctx.beginPath();
     ctx.roundRect(-halfW, -h, w, h, 7 * s);
     ctx.fill();
-
   }
 
   let traitStroke = null;
@@ -4035,7 +3931,6 @@ function drawUnit(unit, isAlly) {
     ctx.fillStyle = unit.beltColor;
     ctx.fillRect(-halfW + 1, -h * 0.42, w - 2, 4 * s);
   }
-
   if (unit.spotsColor) {
     ctx.fillStyle = unit.spotsColor;
     ctx.beginPath();
@@ -4053,7 +3948,6 @@ function drawUnit(unit, isAlly) {
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillRect(dir === 1 ? 4 : -18, -h + 1, 14, 4);
-
     ctx.strokeStyle = '#D97706';
     ctx.lineWidth = 4;
     ctx.lineCap = 'round';
@@ -4088,7 +3982,6 @@ function drawUnit(unit, isAlly) {
     ctx.lineTo(-dir * 28, -14);
     ctx.stroke();
   }
-
   if (unit.id === 'lobito_espadachin' || unit.id === 'lobito_espadachin_dual') {
     ctx.strokeStyle = '#f8fafc';
     ctx.lineWidth = 2.5;
@@ -4096,7 +3989,6 @@ function drawUnit(unit, isAlly) {
     ctx.moveTo(dir * 10, -12);
     ctx.lineTo(dir * 24, -24);
     ctx.stroke();
-
     if (unit.id === 'lobito_espadachin_dual') {
       ctx.strokeStyle = '#f472b6';
       ctx.beginPath();
@@ -4105,7 +3997,6 @@ function drawUnit(unit, isAlly) {
       ctx.stroke();
     }
   }
-
   if (unit.id === 'lobito_katana') {
     ctx.strokeStyle = '#e2e8f0';
     ctx.lineWidth = 2.5;
@@ -4114,7 +4005,6 @@ function drawUnit(unit, isAlly) {
     ctx.lineTo(dir * 27, -25);
     ctx.stroke();
   }
-
   if (unit.id === 'lobita_daga_agil') {
     ctx.strokeStyle = '#E2E8F0';
     ctx.lineWidth = 2.5;
@@ -4129,7 +4019,6 @@ function drawUnit(unit, isAlly) {
     ctx.lineTo(dir * 12, -11);
     ctx.stroke();
   }
-
   if (unit.id === 'lobito_resortero') {
     ctx.strokeStyle = '#92400e';
     ctx.lineWidth = 2.5;
@@ -4138,7 +4027,6 @@ function drawUnit(unit, isAlly) {
     ctx.lineTo(dir * 14, -20);
     ctx.stroke();
   }
-
   if (unit.id === 'lobito_dodgeball') {
     ctx.fillStyle = '#FB7185';
     ctx.beginPath();
@@ -4212,7 +4100,6 @@ function finishBattle(victory) {
     const chNum = st.chapter ?? activeChapter ?? 0;
     const stageKey = `${chNum}-${st.stage}`;
     const firstClear = !saveData.clearedStages.includes(stageKey);
-
     if (firstClear) {
       saveData.clearedStages.push(stageKey);
     }
@@ -4237,14 +4124,12 @@ function finishBattle(victory) {
       const bCount = st.firstClearExtras.wolfilletes || 0;
       saveData.normalWhistles += wCount;
       saveData.wolfilletes += bCount;
-
       const addedParts = [];
       if (wCount > 0) addedParts.push(`+${wCount} Silbato${wCount === 1 ? '' : 's'} Normal${wCount === 1 ? '' : 'es'}`);
       if (bCount > 0) addedParts.push(`+${bCount} Wolfilletes`);
       if (addedParts.length > 0) {
         extraMsg += ` Además recibiste ${addedParts.join(' y ')}.`;
       }
-
       if (st.firstClearExtras.unlockFifthSlot && saveData.maxLoadoutSlots < 5) {
         saveData.maxLoadoutSlots = 5;
         unlockedFifthSlotNow = true;
@@ -4275,6 +4160,7 @@ function finishBattle(victory) {
 
     persistSave();
     refreshChapterButtonsUI();
+
     showModal(
       unlockedChapter1Now ? '¡Victoria y Chapter 1 Desbloqueado!' : '¡Victoria!',
       `Superaste ${st.name} y ganaste +${reward} Wolfichas.${extraMsg}`,
@@ -4331,7 +4217,6 @@ function battleLoop(now) {
   updateLobitoSurvivalMastery(dt);
   updateBurstQueue(dt);
   updateShopTowers(dt);
-
   updateFactionUnits(battle.allies, battle.enemies, battle.enemyBase, battle.enemyBaseX, true, dt);
   updateFactionUnits(battle.enemies, battle.allies, battle.allyBase, battle.allyBaseX, false, dt);
   updateProjectiles(dt);
@@ -4403,7 +4288,6 @@ function initEvents() {
 
   document.getElementById('btn-back-title').onclick = () => showScreen('screen-title');
   document.getElementById('btn-back-chapters').onclick = () => showScreen('screen-chapters');
-
   document.getElementById('btn-enter-ch0').onclick = () => enterChapter(0);
 
   const ch1Btn = document.getElementById('btn-enter-ch1');
