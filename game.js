@@ -1962,13 +1962,100 @@ function renderShopPanel() {
   });
 }
 
+// =========================================================
+// CONTROL DE CAPÍTULOS Y DESBLOQUEO AL VENCER 0-10
+// =========================================================
+let activeChapter = 0;
+
+function isChapter1Unlocked() {
+  return Array.isArray(saveData.clearedStages) && saveData.clearedStages.includes('0-10');
+}
+
+function getStagesForChapter(chapterNum) {
+  return chapterNum === 1 ? CHAPTER_1_STAGES : CHAPTER_0_STAGES;
+}
+
+function refreshChapterButtonsUI() {
+  const ch1Btn = document.getElementById('btn-enter-ch1');
+  if (!ch1Btn) return;
+
+  const unlocked = isChapter1Unlocked();
+  ch1Btn.disabled = !unlocked;
+  ch1Btn.className = unlocked ? 'btn btn-primary' : 'btn btn-disabled';
+  ch1Btn.textContent = unlocked
+    ? 'Chapter 1: The Battle Begins'
+    : 'Chapter 1 (Vence Stage 10 del Ch.0)';
+}
+
+function enterChapter(chapterNum) {
+  if (chapterNum === 1 && !isChapter1Unlocked()) {
+    showModal(
+      'Chapter 1 bloqueado',
+      'Debes vencer la Stage 10 (Initiation Woodhouse) del Chapter 0 para desbloquear Chapter 1: The Battle Begins.'
+    );
+    return;
+  }
+
+  activeChapter = chapterNum;
+  updateCurrencyUI();
+  refreshChapterButtonsUI();
+  showScreen('screen-hub');
+  showHubSubpanel('panel-map');
+}
+
 function renderStagesList() {
   const container = document.getElementById('stages-list');
   container.innerHTML = '';
 
-  CHAPTER_0_STAGES.forEach((st) => {
-    const isCleared = saveData.clearedStages.includes(`0-${st.stage}`);
-    const isUnlocked = st.stage === 1 || saveData.clearedStages.includes(`0-${st.stage - 1}`);
+  const stages = getStagesForChapter(activeChapter);
+  const ch1Unlocked = isChapter1Unlocked();
+
+  const header = document.createElement('div');
+  header.style.cssText = 'display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;';
+  header.innerHTML = `
+    <button id="btn-tab-ch0" class="btn ${activeChapter === 0 ? 'btn-primary' : 'btn-secondary'}">
+      Chapter 0
+    </button>
+    <button id="btn-tab-ch1" class="btn ${
+      !ch1Unlocked ? 'btn-disabled' : activeChapter === 1 ? 'btn-primary' : 'btn-secondary'
+    }" ${!ch1Unlocked ? 'disabled' : ''}>
+      ${ch1Unlocked ? 'Chapter 1: The Battle Begins' : '🔒 Chapter 1 (Vence 0-10)'}
+    </button>
+  `;
+  container.appendChild(header);
+
+  const tabCh0 = header.querySelector('#btn-tab-ch0');
+  const tabCh1 = header.querySelector('#btn-tab-ch1');
+  if (tabCh0) {
+    tabCh0.onclick = () => {
+      activeChapter = 0;
+      renderStagesList();
+    };
+  }
+  if (tabCh1 && ch1Unlocked) {
+    tabCh1.onclick = () => {
+      activeChapter = 1;
+      renderStagesList();
+    };
+  }
+
+  stages.forEach((st) => {
+    const chNum = st.chapter ?? activeChapter;
+    const stageKey = `${chNum}-${st.stage}`;
+    const isCleared = saveData.clearedStages.includes(stageKey);
+
+    let isUnlocked = false;
+    let lockedReason = 'Completa la anterior';
+    if (chNum === 0) {
+      isUnlocked = st.stage === 1 || saveData.clearedStages.includes(`0-${st.stage - 1}`);
+    } else if (chNum === 1) {
+      if (!ch1Unlocked) {
+        isUnlocked = false;
+        lockedReason = 'Vence la Stage 10 del Chapter 0';
+      } else {
+        isUnlocked = st.stage === 1 || saveData.clearedStages.includes(`1-${st.stage - 1}`);
+      }
+    }
 
     let extraRewardText = '';
     if (st.firstClearExtras) {
@@ -1999,9 +2086,11 @@ function renderStagesList() {
       extraRewardText += ' + <strong>Habilita Lobita Daga Ágil (50 Wolfilletes)</strong>';
     } else if (st.shopUnlockAvailable === 'lobito_katana') {
       extraRewardText += ' + <strong>Habilita Lobito Katana (100 Wolfilletes)</strong>';
+    } else if (st.shopUnlockAvailable === 'lobito_paintball') {
+      extraRewardText += ' + <strong>Habilita Lobito Paintball (400 ¢)</strong>';
     }
 
-    const multPct = Math.round((st.enemyMultiplier ?? 0.5) * 100);
+    const multPct = Math.round((st.enemyMultiplier ?? (chNum === 0 ? 0.5 : 1.0)) * 100);
     const multBadge = multPct > 50 ? ` • 🔥 ${multPct}% Stats` : '';
 
     const card = document.createElement('div');
@@ -2020,7 +2109,7 @@ function renderStagesList() {
 
     const btn = document.createElement('button');
     btn.className = isUnlocked ? 'btn btn-primary' : 'btn btn-disabled';
-    btn.textContent = isUnlocked ? 'Jugar Etapa' : 'Completa la anterior';
+    btn.textContent = isUnlocked ? 'Jugar Etapa' : lockedReason;
     btn.disabled = !isUnlocked;
     btn.onclick = () => startBattle(st);
 
@@ -2297,8 +2386,9 @@ function startBattle(stageConfig) {
     }
   };
 
+  const chapterNum = stageConfig.chapter ?? activeChapter ?? 0;
   document.getElementById('battle-stage-title').textContent =
-    `Chapter 0 • Stage ${stageConfig.stage}: ${stageConfig.name}`;
+    `Chapter ${chapterNum} • Stage ${stageConfig.stage}: ${stageConfig.name}`;
   buildDeployBar();
   showScreen('screen-battle');
   setBattleLog(`¡Comienza ${stageConfig.name}! Largo de arena: ${studs} studs.`);
@@ -3834,7 +3924,8 @@ function finishBattle(victory) {
 
   if (victory) {
     const st = battle.stage;
-    const stageKey = `${st.chapter}-${st.stage}`;
+    const chNum = st.chapter ?? activeChapter ?? 0;
+    const stageKey = `${chNum}-${st.stage}`;
     const firstClear = !saveData.clearedStages.includes(stageKey);
 
     if (firstClear) {
@@ -3846,6 +3937,15 @@ function finishBattle(victory) {
 
     let extraMsg = '';
     let unlockedFifthSlotNow = false;
+    let unlockedChapter1Now = false;
+
+    if (stageKey === '0-10') {
+      unlockedChapter1Now = true;
+      activeChapter = 1;
+      if (firstClear) {
+        extraMsg += ' ¡Desbloqueaste CHAPTER 1: THE BATTLE BEGINS!';
+      }
+    }
 
     if (firstClear && st.firstClearExtras) {
       const wCount = st.firstClearExtras.normalWhistles || 0;
@@ -3879,6 +3979,8 @@ function finishBattle(victory) {
       extraMsg += ' ¡Ya puedes reclutar a Lobita Daga Ágil en el Campamento por 50 Wolfilletes!';
     } else if (st.shopUnlockAvailable === 'lobito_katana' && !saveData.unlockedAllies.includes('lobito_katana')) {
       extraMsg += ' ¡Ya puedes reclutar a Lobito Katana en el Campamento por 100 Wolfilletes!';
+    } else if (st.shopUnlockAvailable === 'lobito_paintball' && !saveData.unlockedAllies.includes('lobito_paintball')) {
+      extraMsg += ' ¡Ya puedes reclutar a Lobito Paintball en el Campamento por 400 ¢!';
     }
 
     const unlockedLilSteelfang = evaluateLilSteelfangChallenge();
@@ -3887,8 +3989,9 @@ function finishBattle(victory) {
     }
 
     persistSave();
+    refreshChapterButtonsUI();
     showModal(
-      '¡Victoria!',
+      unlockedChapter1Now ? '¡Victoria y Chapter 1 Desbloqueado!' : '¡Victoria!',
       `Superaste ${st.name} y ganaste +${reward} Wolfichas.${extraMsg}`,
       () => {
         if (hadSpecialTrack) restoreMenuTrackIfEnabled();
@@ -3993,6 +4096,7 @@ function battleLoop(now) {
 function initEvents() {
   document.getElementById('btn-open-chapters').onclick = () => {
     updateCurrencyUI();
+    refreshChapterButtonsUI();
     showScreen('screen-chapters');
   };
 
@@ -4014,11 +4118,12 @@ function initEvents() {
   document.getElementById('btn-back-title').onclick = () => showScreen('screen-title');
   document.getElementById('btn-back-chapters').onclick = () => showScreen('screen-chapters');
 
-  document.getElementById('btn-enter-ch0').onclick = () => {
-    updateCurrencyUI();
-    showScreen('screen-hub');
-    showHubSubpanel('panel-map');
-  };
+  document.getElementById('btn-enter-ch0').onclick = () => enterChapter(0);
+
+  const ch1Btn = document.getElementById('btn-enter-ch1');
+  if (ch1Btn) {
+    ch1Btn.onclick = () => enterChapter(1);
+  }
 
   document.getElementById('hub-open-map').onclick = () => showHubSubpanel('panel-map');
   document.getElementById('hub-open-camp').onclick = () => showHubSubpanel('panel-camp');
@@ -4034,8 +4139,10 @@ function initEvents() {
   };
 
   document.getElementById('btn-reset-save').onclick = () => {
+    activeChapter = 0;
     saveData = defaultSave();
     persistSave();
+    refreshChapterButtonsUI();
     renderStagesList();
     renderCampUnits();
     renderShopPanel();
@@ -4066,5 +4173,6 @@ function initEvents() {
 window.addEventListener('DOMContentLoaded', async () => {
   initEvents();
   updateCurrencyUI();
+  refreshChapterButtonsUI();
   await loadAllUnits();
 });
