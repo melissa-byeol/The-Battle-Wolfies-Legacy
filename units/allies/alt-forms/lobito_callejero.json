@@ -1,0 +1,76 @@
+{
+  "id": "lobito_callejero",
+  "name": "Lobito Callejero",
+  "baseUnitId": "lobito",
+  "isAltForm": true,
+  "faction": "ALLY",
+  "color": "#5BC0EB",
+  "quote": "Eh?, ¿solo cabello? ¿NI SIQUIERA MUSCULATURA?",
+  "stats": {
+    "hp": 75,
+    "atk": 15,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 4,
+    "range": 3,
+    "reload": 1.5,
+    "dcd": 3.0,
+    "cost": 50
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  },
+  "canvasRender": {
+    "enabled": true,
+    "rendererKey": "lobito_callejero",
+    "palette": {
+      "baseColor": "#5BC0EB",
+      "furPrimary": "#8C96A6",
+      "furSecondary": "#646E7D",
+      "hairColor": "#3E4654",
+      "collarColor": "#5BC0EB",
+      "outline": "#1C2028"
+    },
+    "features": {
+      "messyHairOverEyes": true,
+      "lightBlueCollar": true
+    }
+  },
+  "unlock": {
+    "type": "mastery",
+    "targetUnitId": "lobito",
+    "missions": {
+      "survive20sStreak": {
+        "targetSeconds": 20,
+        "requiredCompletions": 2,
+        "doubleCompletionProgress": 200
+      },
+      "enemyLobitosDefeatedByLobito": {
+        "targetCount": 20,
+        "enemyUnitId": "lobito",
+        "attackerUnitId": "lobito"
+      },
+      "totalDamageDealt": {
+        "targetDamage": 20000,
+        "specialUnitId": "lobito",
+        "specialMultiplier": 10
+      }
+    }
+  },
+  "hiddenMechanics": {
+    "accidentalDropkick": {
+      "chance": 0.01,
+      "damageMultiplier": 10,
+      "knockbackForce": 18,
+      "announceInUi": false
+    }
+  }
+}
