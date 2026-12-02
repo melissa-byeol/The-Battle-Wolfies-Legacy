@@ -3,7 +3,7 @@
   "name": "Lobito Patinador",
   "faction": "ENEMY",
   "traits": [],
-  "color": "#A78BFA",
+  "color": "#38BDF8",
   "chapter0Multiplier": 0.5,
   "skaterRecoilSkill": {
     "selfPushStuds": 4,
