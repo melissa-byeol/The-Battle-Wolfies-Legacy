@@ -41,6 +41,10 @@ const STAGE_TRACKS = {
   steelfang_battle1: {
     src: 'menu-ost/come_and_bite_hard_(steelfang_battle1).mp3',
     forcePlay: true
+  },
+  on_the_streets: {
+    src: 'menu-ost/on_the_streets.mp3',
+    forcePlay: true
   }
 };
 const NORMAL_WHISTLE_POOL = [
@@ -1132,6 +1136,8 @@ const CHAPTER_1_STAGES = [
     chapter: 1,
     stage: 1,
     name: 'End Of Beginning',
+    theme: 'on_the_streets',
+    trackKey: 'on_the_streets',
     arenaLengthStuds: 90,
     description: 'Primera etapa de The Battle Begins: Lobitos, un Obrero y el debut del temible Lobito Paintball (Rango 30). Al vencerlo podrás reclutarlo por 400 ¢.',
     rewardCoins: 3000,
@@ -3678,6 +3684,7 @@ function renderBattle() {
     skyGrad.addColorStop(0.52, '#c2410c');
     skyGrad.addColorStop(1, '#fbbf24');
   } else {
+    // Cielo despejado (igual que en 0-1)
     skyGrad.addColorStop(0, '#0ea5e9');
     skyGrad.addColorStop(1, '#bae6fd');
   }
@@ -3689,7 +3696,56 @@ function renderBattle() {
     ctx.fillRect(0, 0, w, 22);
     ctx.fillRect(w * 0.25, 22, 14, ly - 22);
     ctx.fillRect(w * 0.75, 22, 14, ly - 22);
+  } else if (battle.stage?.theme === 'innocence_glitched') {
+    // Vecindario básico de día despejado (solo en etapas con este tema, como 1-1)
+    const houseColors = ['#fde68a', '#fed7aa', '#ddd6fe', '#bbf7d0'];
+    const roofColors = ['#b45309', '#991b1b', '#475569', '#1e40af'];
+    const houseW = 76;
+    const houseH = 54;
+    const gap = 36;
+    let idx = 0;
+
+    for (let hx = 40; hx < w - 90; hx += houseW + gap) {
+      const hy = ly - houseH - 8;
+      const bodyCol = houseColors[idx % houseColors.length];
+      const roofCol = roofColors[idx % roofColors.length];
+
+      ctx.fillStyle = bodyCol;
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.rect(hx, hy, houseW, houseH);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = roofCol;
+      ctx.beginPath();
+      ctx.moveTo(hx - 7, hy);
+      ctx.lineTo(hx + houseW / 2, hy - 22);
+      ctx.lineTo(hx + houseW + 7, hy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(hx + 14, hy + 14, 16, 14);
+      ctx.strokeRect(hx + 14, hy + 14, 16, 14);
+
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(hx + 44, hy + 22, 16, 32);
+      ctx.strokeRect(hx + 44, hy + 22, 16, 32);
+
+      idx += 1;
+    }
+
+    const pulse = Math.sin((battle.elapsed || 0) * 12);
+    if (pulse > 0.82) {
+      const glitchY = Math.max(24, ((Math.floor((battle.elapsed || 0) * 19) * 31) % Math.max(40, ly - 30)));
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.fillRect(0, glitchY, w, 3);
+    }
   } else {
+    // Pradera original (0-1 y etapas estándar)
     ctx.fillStyle = battle.stage?.theme === 'last_sunset' ? '#166534' : '#4ade80';
     ctx.beginPath();
     ctx.arc(w * 0.28, ly + 35, 190, Math.PI, 0);
@@ -3702,7 +3758,19 @@ function renderBattle() {
     ctx.fillRect(0, ly, w, h - ly);
     ctx.fillStyle = '#451a03';
     ctx.fillRect(0, ly + 26, w, h - (ly + 26));
+  } else if (battle.stage?.theme === 'on_the_streets') {
+    // Vereda y calle del vecindario
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(0, ly, w, 9);
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(0, ly + 9, w, h - (ly + 9));
+
+    ctx.fillStyle = '#facc15';
+    for (let sx = 16; sx < w - 16; sx += 36) {
+      ctx.fillRect(sx, ly + 22, 18, 3);
+    }
   } else {
+    // Suelo de pradera original
     ctx.fillStyle = '#15803d';
     ctx.fillRect(0, ly, w, h - ly);
     ctx.fillStyle = '#14532d';
