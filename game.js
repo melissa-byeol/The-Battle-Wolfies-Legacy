@@ -4027,6 +4027,73 @@ function drawUnit(unit, isAlly) {
   const earH = 10 * s;
   const dir = isAlly ? 1 : -1;
 
+  if (unit.id === 'lobito_patinador') {
+    const skateLift = 6 * s;
+    const wheelPulse = Math.sin((battle?.elapsed || 0) * 14) * 1.5 * s;
+    const accentColor = isAlly ? '#38BDF8' : '#EF4444';
+    const skaterColor = unit.color || '#38BDF8';
+
+    // Rayita negra bajo el cubito
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = Math.max(2, 2.4 * s);
+    ctx.beginPath();
+    ctx.moveTo(-halfW - 3 * s, -2 * s);
+    ctx.lineTo(halfW + 3 * s, -2 * s);
+    ctx.stroke();
+
+    // Círculos del color de Lobito Patinador bajo el cubito
+    ctx.fillStyle = skaterColor;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.6;
+    [-halfW * 0.45, halfW * 0.45].forEach((wx, idx) => {
+      const wy = -2 * s + (idx === 0 ? wheelPulse : -wheelPulse);
+      ctx.beginPath();
+      ctx.arc(wx, wy, 3.2 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Cuerpo elevado del Lobito Patinador
+    const bodyTop = -h - skateLift;
+    ctx.fillStyle = skaterColor;
+    ctx.beginPath();
+    ctx.roundRect(-halfW, bodyTop, w, h, 7 * s);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Casco simple negro con detalle rojo (enemigo) o azul (aliado)
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.roundRect(-halfW - 1 * s, bodyTop - 5 * s, w + 2 * s, 11 * s, [8 * s, 8 * s, 2 * s, 2 * s]);
+    ctx.fill();
+    ctx.strokeStyle = '#020617';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Detalle del casco (rojo para rival, azul para aliado)
+    ctx.fillStyle = accentColor;
+    ctx.fillRect(-halfW + 2 * s, bodyTop + 2 * s, w - 4 * s, 3 * s);
+    ctx.fillRect(dir === 1 ? 2 * s : -8 * s, bodyTop - 4 * s, 6 * s, 3 * s);
+
+    // Ojo
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(dir * 6 * s, bodyTop + h * 0.62, Math.max(1.8, 2.3 * s), 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    const barW = Math.max(22, 32 * s);
+    const pct = Math.max(0, unit.hp / unit.maxHp);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(ux - barW / 2, uy - h - skateLift - 12, barW, 5);
+    ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444';
+    ctx.fillRect(ux - barW / 2, uy - h - skateLift - 12, barW * pct, 5);
+    return;
+  }
+  
   let bobY = 0;
   let tilt = 0;
   if (unit.walkStyle === 'gorilla' && (unit.stunTimer || 0) <= 0) {
