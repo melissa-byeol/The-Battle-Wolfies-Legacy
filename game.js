@@ -4026,6 +4026,25 @@ function drawUnit(unit, isAlly) {
   const halfW = w / 2;
   const earH = 10 * s;
   const dir = isAlly ? 1 : -1;
+  
+  let bobY = 0;
+  let tilt = 0;
+  if (unit.walkStyle === 'gorilla' && (unit.stunTimer || 0) <= 0) {
+    const stride = (battle?.elapsed || 0) * Math.max(5, unit.speed * 0.9);
+    bobY = Math.abs(Math.sin(stride)) * 6 * s;
+    tilt = Math.sin(stride) * 0.1;
+  }
+
+  const ux = unit.x;
+  const uy = unit.y - bobY;
+
+  ctx.save();
+  ctx.translate(ux, uy);
+  ctx.rotate(tilt);
+
+  const hasZombieTrait = !isAlly && unit.traits?.includes('zombie');
+  const hasRedTrait = !isAlly && unit.traits?.includes('red');
+  const hasAngelTrait = !isAlly && unit.traits?.includes('angel');
 
   if (unit.id === 'lobito_patinador') {
     const skateLift = 6 * s;
@@ -4094,25 +4113,6 @@ function drawUnit(unit, isAlly) {
     return;
   }
   
-  let bobY = 0;
-  let tilt = 0;
-  if (unit.walkStyle === 'gorilla' && (unit.stunTimer || 0) <= 0) {
-    const stride = (battle?.elapsed || 0) * Math.max(5, unit.speed * 0.9);
-    bobY = Math.abs(Math.sin(stride)) * 6 * s;
-    tilt = Math.sin(stride) * 0.1;
-  }
-
-  const ux = unit.x;
-  const uy = unit.y - bobY;
-
-  ctx.save();
-  ctx.translate(ux, uy);
-  ctx.rotate(tilt);
-
-  const hasZombieTrait = !isAlly && unit.traits?.includes('zombie');
-  const hasRedTrait = !isAlly && unit.traits?.includes('red');
-  const hasAngelTrait = !isAlly && unit.traits?.includes('angel');
-
   if (unit.id === 'lobito_callejero') {
     const furPrimary = unit.canvasRender?.palette?.furPrimary || '#8C96A6';
     const hairColor = unit.canvasRender?.palette?.hairColor || '#3E4654';
