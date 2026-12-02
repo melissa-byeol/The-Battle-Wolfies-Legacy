@@ -4020,15 +4020,13 @@ function drawUnit(unit, isAlly) {
     return;
   }
 
-  const s = unit.scale || 1.0;
+const s = unit.scale || 1.0;
   const w = 28 * s;
   const h = 28 * s;
   const halfW = w / 2;
   const earH = 10 * s;
   const dir = isAlly ? 1 : -1;
-  const ux = unit.x;
-  const uy = unit.y - bobY;
-  
+
   let bobY = 0;
   let tilt = 0;
   if (unit.walkStyle === 'gorilla' && (unit.stunTimer || 0) <= 0) {
@@ -4036,6 +4034,9 @@ function drawUnit(unit, isAlly) {
     bobY = Math.abs(Math.sin(stride)) * 6 * s;
     tilt = Math.sin(stride) * 0.1;
   }
+
+  const ux = unit.x;
+  const uy = unit.y - bobY;
   
   ctx.save();
   ctx.translate(ux, uy);
