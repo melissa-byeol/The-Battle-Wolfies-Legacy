@@ -1171,6 +1171,53 @@ const CHAPTER_1_STAGES = [
         }
       ]
     }
+  },
+  {
+    chapter: 1,
+    stage: 2,
+    name: 'Painting Walls',
+    theme: 'on_the_streets',
+    trackKey: 'on_the_streets',
+    arenaLengthStuds: 105,
+    description: 'El vecindario se llena de trazos y paredes: Cachorritos Traviesos en ráfaga, Lobito Obrero con su Pared de Concreto y Lobito Paintball al 100% de stats.',
+    rewardCoins: 3600,
+    replayCoins: 1100,
+    enemyMultiplier: 1.0,
+    enemyBase: { hp: 1100, maxHp: 1100 },
+    allyBase: { hp: 700, maxHp: 700 },
+    fieldLimits: {
+      maxEnemiesInField: 12,
+      perUnitLimit: {
+        lobito_obrero: 2,
+        lobito_paintball: 2
+      }
+    },
+    spawns: {
+      mode: 'pattern',
+      loop: true,
+      cycleDuration: 18.0,
+      events: [
+        { at: 2.5, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 3.0, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 3.5, unitId: 'cachorrito_travieso', count: 1 },
+        {
+          at: 6.0,
+          unitId: 'lobito_obrero',
+          count: 1,
+          logMsg: '¡Lobito Obrero llega listo para levantar paredes!'
+        },
+        { at: 9.5, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 10.0, unitId: 'cachorrito_travieso', count: 1 },
+        {
+          at: 13.0,
+          unitId: 'lobito_paintball',
+          count: 1,
+          logMsg: '¡Lobito Paintball toma posición desde lejos!'
+        },
+        { at: 15.5, unitId: 'lobito_obrero', count: 1 },
+        { at: 18.0, unitId: 'lobito_paintball', count: 1 }
+      ]
+    }
   }
 ];
 const SAVE_KEY = 'battle_wolfies_save_v8';
