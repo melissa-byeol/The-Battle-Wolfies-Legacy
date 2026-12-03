@@ -174,6 +174,8 @@ const UNIT_PATHS = {
     kitsunito_ninja: 'units/enemies/kitsunito_ninja.json',
     lobito_espadachin_dual: 'units/enemies/lobito_espadachin_dual.json',
     lobito_patinador: 'units/enemies/lobito_patinador.json',
+    lobito_demoledor: 'units/enemies/lobito_demoledor.json',
+    lobito_ragefuel: 'units/enemies/lobito_ragefuel.json',
     steelfang: 'units/enemies/steelfang.json'
   }
 };
@@ -727,6 +729,37 @@ const FALLBACK_UNITS = {
       },
       stats: { hp: 70, atk: 20, armor: 10, resistance: 0, speed: 8, range: 2, reload: 2.0, dcd: 6.0, cost: 200 },
       icons: { ...DEFAULT_STAT_ICONS }
+    },
+    lobito_demoledor: {
+      id: 'lobito_demoledor',
+      name: 'Lobito Demoledor',
+      faction: 'ENEMY',
+      traits: [],
+      color: '#7C3AED',
+      scale: 1.15,
+      structureDamageMultiplier: 3,
+      baseDamageMultiplier: 3,
+      aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 },
+      stats: { hp: 100, atk: 10, armor: 5, resistance: 0, speed: 3, range: 5, reload: 2.0, dcd: 6.0, cost: 250 },
+      icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Tanque lento con martillo de trineo: x3 daño contra estructuras y base, plus AoE de 2x2 studs.'
+    },
+    lobito_ragefuel: {
+      id: 'lobito_ragefuel',
+      name: 'Lobito Ragefuel',
+      faction: 'ENEMY',
+      traits: [],
+      color: '#EA580C',
+      dynamicReload: {
+        baseReload: 0.75,
+        minReload: 0.3,
+        maxReload: 0.75,
+        hpStep: 15,
+        reloadChangePerStep: 0.05
+      },
+      stats: { hp: 300, atk: 15, armor: 10, resistance: 0, speed: 5, range: 3, reload: 0.75, dcd: 6.0, cost: 400 },
+      icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Tanque agresivo: su recarga se acelera (-0.05s) cada 15 HP perdidos y se ralentiza (+0.05s) cada 15 HP recuperados. Rango: 0.3s - 0.75s.'
     },
     kitsunito_ninja: {
       id: 'kitsunito_ninja',
@@ -1364,7 +1397,7 @@ const CHAPTER_1_STAGES = [
         },
         { at: 3.0, unitId: 'lobito_dodgeball', count: 1 },
         { at: 4.5, unitId: 'lobito_dodgeball', count: 1 },
-        { at: 6.0, unitId: 1 ? 'lobito_dodgeball' : 'lobito_dodgeball', count: 1 },
+        { at: 6.0, unitId: 'lobito_dodgeball', count: 1 },
         {
           at: 8.0,
           unitId: 'lobito_patinador',
@@ -1376,6 +1409,99 @@ const CHAPTER_1_STAGES = [
         { at: 11.0, unitId: 'lobito_resortero', count: 1 },
         { at: 12.0, unitId: 'lobito_dodgeball', count: 1 },
         { at: 13.0, unitId: 'lobito_resortero', count: 1 }
+      ]
+    }
+  },
+  {
+    chapter: 1,
+    stage: 4,
+    name: 'Crash, Slam & Slice',
+    acronym: 'CSS',
+    theme: 'on_the_streets',
+    trackKey: 'on_the_streets',
+    arenaLengthStuds: 130,
+    description: '¡Choque, martillazo y corte! Protege bien a tus backliners para frenar a los rápidos y aguanta el martillo AoE de Lobito Demoledor (x3 DMG vs estructuras y base). Al ganar podrás reclutarlo por 3000 ¢.',
+    rewardCoins: 4500,
+    replayCoins: 1400,
+    shopUnlockAvailable: 'lobito_demoledor',
+    enemyMultiplier: 1.0,
+    enemyBase: { hp: 1450, maxHp: 1450 },
+    allyBase: { hp: 800, maxHp: 800 },
+    fieldLimits: {
+      maxEnemiesInField: 14,
+      perUnitLimit: {
+        lobito_demoledor: 2,
+        lobito_ragefuel: 2,
+        lobito_dodgeball: 2,
+        kitsunito_ninja: 2
+      }
+    },
+    spawns: {
+      mode: 'pattern',
+      loop: true,
+      cycleDuration: 49.0,
+      events: [
+        // Apertura en ráfaga (3.0s): 2 Patinadores + 1 Ragefuel, uno tras otro
+        {
+          at: 3.0,
+          unitId: 'lobito_patinador',
+          count: 1,
+          logMsg: '¡Ráfaga inicial! Lobito Patinador arranca y llegan más detrás.'
+        },
+        { at: 3.5, unitId: 'lobito_patinador', count: 1 },
+        { at: 4.1, unitId: 'lobito_ragefuel', count: 1 },
+
+        // Presión a distancia + flanco rápido (9.0s): 2 Dodgeball + 1 Kitsunito Ninja en ráfaga
+        {
+          at: 9.0,
+          unitId: 'lobito_dodgeball',
+          count: 1,
+          logMsg: '¡2 Lobitos Dodgeball y 1 Kitsunito Ninja entran en ráfaga!'
+        },
+        { at: 9.6, unitId: 'lobito_dodgeball', count: 1 },
+        { at: 10.2, unitId: 'kitsunito_ninja', count: 1 },
+
+        // Empuje pesado con martillo (16.0s): 2 Espadachines + 1 Demoledor + 1 Ragefuel en ráfaga
+        {
+          at: 16.0,
+          unitId: 'lobito_espadachin',
+          count: 1,
+          logMsg: '¡Espadachines, Lobito Demoledor y Ragefuel avanzan en ráfaga!'
+        },
+        { at: 16.5, unitId: 'lobito_espadachin', count: 1 },
+        { at: 17.2, unitId: 'lobito_demoledor', count: 1 },
+        { at: 17.9, unitId: 'lobito_ragefuel', count: 1 },
+
+        // Giro 1 (25.0s): 2 Ragefuel + 1 Espadachín en ráfaga
+        {
+          at: 25.0,
+          unitId: 'lobito_ragefuel',
+          count: 1,
+          logMsg: '¡Giro de ritmo: doble Lobito Ragefuel y 1 Espadachín!'
+        },
+        { at: 25.6, unitId: 'lobito_ragefuel', count: 1 },
+        { at: 26.2, unitId: 'lobito_espadachin', count: 1 },
+
+        // Giro 2 (33.0s): 2 Patinadores + 1 Demoledor en ráfaga
+        {
+          at: 33.0,
+          unitId: 'lobito_patinador',
+          count: 1,
+          logMsg: '¡2 Patinadores y 1 Lobito Demoledor entran en ráfaga!'
+        },
+        { at: 33.5, unitId: 'lobito_patinador', count: 1 },
+        { at: 34.2, unitId: 'lobito_demoledor', count: 1 },
+
+        // Giro 3 (41.0s): 1 Kitsunito Ninja + 2 Dodgeball + 1 Espadachín en ráfaga
+        {
+          at: 41.0,
+          unitId: 'kitsunito_ninja',
+          count: 1,
+          logMsg: '¡Kitsunito Ninja, 2 Dodgeball y 1 Espadachín cierran la tanda!'
+        },
+        { at: 41.6, unitId: 'lobito_dodgeball', count: 1 },
+        { at: 42.2, unitId: 'lobito_dodgeball', count: 1 },
+        { at: 42.8, unitId: 'lobito_espadachin', count: 1 }
       ]
     }
   }
@@ -1403,6 +1529,8 @@ const defaultUnitLevels = () => ({
   lobito_dodgeball: 1,
   lobito_paintball: 1,
   lobito_patinador: 1,
+  lobito_demoledor: 1,
+  lobito_ragefuel: 1,
   lil_steelfang: 1,
   lobito_callejero: 1,
   lobita_volleyball: 1,
@@ -1435,7 +1563,6 @@ let audioEnabled = false;
 let currentTrackKey = null;
 let currentAudioObj = null;
 let sceneAnimId = null;
-
 const campState = {
   activeTab: 'All',
   sortBy: null,
@@ -1443,7 +1570,6 @@ const campState = {
   onlyUnlocked: false,
   specialties: new Set()
 };
-
 function loadSave() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
@@ -1530,11 +1656,9 @@ function getUnitSpecialties(unit) {
     const norm = normalizeSpecialtyKey(item);
     if (norm) specs.add(norm);
   });
-
   if (unit?.antiZombieMode === 'normal_damage_no_revive' || unit?.cannotBecomeZombie) {
     specs.add('zombie');
   }
-
   if (specs.size === 0) {
     specs.add('neutral');
   }
@@ -1551,7 +1675,6 @@ function unitMatchesSpecialtyFilter(unit, selectedSpecs) {
   const unitSpecs = getUnitSpecialties(unit);
   const nonNeutralCount = unitSpecs.filter((s) => s !== 'neutral').length;
   const isMulti = nonNeutralCount >= 2 || unitSpecs.length >= 2;
-
   return Array.from(selectedSpecs).some((filterKey) => {
     if (filterKey === 'multi') return isMulti;
     return unitSpecs.includes(filterKey);
@@ -1896,6 +2019,7 @@ async function loadAllUnits() {
   if (statusEl) statusEl.textContent = 'Cargando unidades a alta velocidad...';
 
   try {
+    // Creamos un array de promesas para cargar TODOS los JSONs en paralelo
     const loadPromises = [];
 
     for (const [faction, entries] of Object.entries(UNIT_PATHS)) {
@@ -1907,6 +2031,7 @@ async function loadAllUnits() {
               return res.json();
             })
             .then(loaded => {
+              // Fusionamos con fallbacks para seguridad
               const fallback = FALLBACK_UNITS[faction]?.[id] || {};
               unitDB[faction][id] = {
                 ...fallback,
@@ -1923,6 +2048,7 @@ async function loadAllUnits() {
       }
     }
 
+    // Esperamos a que TODAS las cargas terminen simultáneamente
     await Promise.all(loadPromises);
 
     if (statusEl) {
@@ -1933,6 +2059,7 @@ async function loadAllUnits() {
   } catch (err) {
     console.error('❌ Error crítico en carga:', err);
     if (statusEl) statusEl.textContent = 'Error en carga. Usando fallbacks.';
+    // Si falla todo, usamos los datos internos como red de seguridad
     unitDB = JSON.parse(JSON.stringify(FALLBACK_UNITS));
   }
 }
@@ -2528,6 +2655,8 @@ ${ch1Unlocked ? 'Chapter 1: The Battle Begins' : '🔒 Chapter 1 (Vence 0-10)'}
       extraRewardText += ' + <strong>Habilita Lobito Katana (100 Wolfilletes)</strong>';
     } else if (st.shopUnlockAvailable === 'lobito_paintball') {
       extraRewardText += ' + <strong>Habilita Lobito Paintball (400 ¢)</strong>';
+    } else if (st.shopUnlockAvailable === 'lobito_demoledor') {
+      extraRewardText += ' + <strong>Habilita Lobito Demoledor (3000 ¢)</strong>';
     }
 
     const multPct = Math.round((st.enemyMultiplier ?? (chNum === 0 ? 0.5 : 1.0)) * 100);
@@ -2567,65 +2696,58 @@ function ensureCampControls(panelCamp, grid) {
     controlsRoot.style.cssText = 'display:flex;flex-direction:column;gap:10px;margin-bottom:14px;';
     panelCamp.insertBefore(controlsRoot, grid);
   }
-
   const tabsHtml = CAMP_TABS.map((tab) => {
     const active = campState.activeTab === tab;
     return `<button type="button" class="btn ${active ? 'btn-primary' : 'btn-secondary'} camp-tab-btn" data-tab="${tab}" style="padding:6px 12px;font-size:0.85rem;">${tab}</button>`;
   }).join('');
-
   const sortChecksHtml = CAMP_SORT_OPTIONS.map((opt) => {
     const checked = campState.sortBy === opt.key ? 'checked' : '';
     return `<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:0.84rem;color:#e2e8f0;"><input type="checkbox" class="camp-sort-cb" data-sort="${opt.key}" ${checked} /> ${opt.label}</label>`;
   }).join('');
-
   const specChecksHtml = CAMP_SPECIALTY_OPTIONS.map((opt) => {
     const checked = campState.specialties.has(opt.key) ? 'checked' : '';
     return `<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:0.84rem;color:#e2e8f0;"><input type="checkbox" class="camp-spec-cb" data-spec="${opt.key}" ${checked} /> ${opt.label}</label>`;
   }).join('');
-
   const hasActiveFilter = campState.onlyUnlocked || campState.specialties.size > 0 || Boolean(campState.sortBy);
-
   controlsRoot.innerHTML = `
 <div id="camp-category-tabs" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-  ${tabsHtml}
+${tabsHtml}
 </div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;background:rgba(15,23,42,0.65);border:1px solid rgba(148,163,184,0.22);border-radius:10px;padding:10px;">
-  <div style="display:flex;flex-direction:column;gap:6px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong style="font-size:0.88rem;color:#f8fafc;">↓ Ordenar</strong>
-      <button type="button" id="camp-sort-dir-btn" class="btn btn-secondary" style="padding:2px 8px;font-size:0.76rem;">
-        ${campState.sortDir === 'desc' ? 'Mayor a menor ↓' : 'Menor a mayor ↑'}
-      </button>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px 12px;">
-      ${sortChecksHtml}
-    </div>
-  </div>
-  <div style="display:flex;flex-direction:column;gap:6px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong style="font-size:0.88rem;color:#f8fafc;">↓ Filtrar</strong>
-      <button type="button" id="camp-clear-filters-btn" class="btn btn-secondary" style="padding:2px 8px;font-size:0.76rem;" ${hasActiveFilter ? '' : 'disabled'}>
-        Limpiar
-      </button>
-    </div>
-    <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:0.84rem;color:#93c5fd;font-weight:600;">
-      <input type="checkbox" id="camp-only-unlocked-cb" ${campState.onlyUnlocked ? 'checked' : ''} /> Solo Desbloqueados
-    </label>
-    <div style="font-size:0.78rem;color:#94a3b8;margin-top:2px;">Especialidades</div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px 10px;">
-      ${specChecksHtml}
-    </div>
-  </div>
+<div style="display:flex;flex-direction:column;gap:6px;">
+<div style="display:flex;justify-content:space-between;align-items:center;">
+<strong style="font-size:0.88rem;color:#f8fafc;">↓ Ordenar</strong>
+<button type="button" id="camp-sort-dir-btn" class="btn btn-secondary" style="padding:2px 8px;font-size:0.76rem;">
+${campState.sortDir === 'desc' ? 'Mayor a menor ↓' : 'Menor a mayor ↑'}
+</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 12px;">
+${sortChecksHtml}
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;">
+<div style="display:flex;justify-content:space-between;align-items:center;">
+<strong style="font-size:0.88rem;color:#f8fafc;">↓ Filtrar</strong>
+<button type="button" id="camp-clear-filters-btn" class="btn btn-secondary" style="padding:2px 8px;font-size:0.76rem;" ${hasActiveFilter ? '' : 'disabled'}>
+Limpiar
+</button>
+</div>
+<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:0.84rem;color:#93c5fd;font-weight:600;">
+<input type="checkbox" id="camp-only-unlocked-cb" ${campState.onlyUnlocked ? 'checked' : ''} /> Solo Desbloqueados
+</label>
+<div style="font-size:0.78rem;color:#94a3b8;margin-top:2px;">Especialidades</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 10px;">
+${specChecksHtml}
+</div>
+</div>
 </div>
 `;
-
   controlsRoot.querySelectorAll('.camp-tab-btn').forEach((btn) => {
     btn.onclick = () => {
       campState.activeTab = btn.dataset.tab || 'All';
       renderCampUnits();
     };
   });
-
   controlsRoot.querySelectorAll('.camp-sort-cb').forEach((cb) => {
     cb.onchange = () => {
       const key = cb.dataset.sort;
@@ -2637,7 +2759,6 @@ function ensureCampControls(panelCamp, grid) {
       renderCampUnits();
     };
   });
-
   const dirBtn = controlsRoot.querySelector('#camp-sort-dir-btn');
   if (dirBtn) {
     dirBtn.onclick = () => {
@@ -2645,7 +2766,6 @@ function ensureCampControls(panelCamp, grid) {
       renderCampUnits();
     };
   }
-
   const unlockedCb = controlsRoot.querySelector('#camp-only-unlocked-cb');
   if (unlockedCb) {
     unlockedCb.onchange = () => {
@@ -2653,7 +2773,6 @@ function ensureCampControls(panelCamp, grid) {
       renderCampUnits();
     };
   }
-
   controlsRoot.querySelectorAll('.camp-spec-cb').forEach((cb) => {
     cb.onchange = () => {
       const spec = cb.dataset.spec;
@@ -2665,7 +2784,6 @@ function ensureCampControls(panelCamp, grid) {
       renderCampUnits();
     };
   });
-
   const clearBtn = controlsRoot.querySelector('#camp-clear-filters-btn');
   if (clearBtn) {
     clearBtn.onclick = () => {
@@ -2705,7 +2823,6 @@ function renderCampUnits() {
   if (panelCamp) {
     ensureCampControls(panelCamp, grid);
   }
-
   grid.innerHTML = '';
   updateCurrencyUI();
 
@@ -3158,6 +3275,9 @@ function createUnitInstance(def, stats, faction, startX, unitLevel = 1) {
     steelfangKit: def.steelfangKit || null,
     lilSteelfangKit: def.lilSteelfangKit || null,
     skaterRecoilSkill: def.skaterRecoilSkill || null,
+    dynamicReload: def.dynamicReload || null,
+    structureDamageMultiplier: def.structureDamageMultiplier || 1,
+    baseDamageMultiplier: def.baseDamageMultiplier || 1,
     comboStep: 0,
     completedCombos: 0,
     restTimer: 0,
@@ -3228,7 +3348,6 @@ function applyKnockback(target, attackerIsAlly, distancePx = 18) {
 function applySkaterCollisionPush(skater, target, isAlly) {
   const skill = skater?.skaterRecoilSkill;
   if (!skill || !skater || skater.hp <= 0 || skater.isStructure) return;
-
   const minX = battle.allyBaseX + 20;
   const maxX = battle.enemyBaseX - 20;
   const dir = isAlly ? 1 : -1;
@@ -3272,6 +3391,11 @@ function computeDamageToTarget(attacker, target, baseDamage) {
 
   if ((target?.weakenTimer || 0) > 0) {
     dmg *= 1.5;
+  }
+
+  // Bono de Demoledor vs Estructuras
+  if (target?.isStructure && typeof attacker?.structureDamageMultiplier === 'number') {
+    dmg *= attacker.structureDamageMultiplier;
   }
 
   const res = target?.resistance ?? 0;
@@ -3778,6 +3902,9 @@ function tryConstructWall(builder) {
     steelfangKit: null,
     lilSteelfangKit: null,
     skaterRecoilSkill: null,
+    dynamicReload: null,
+    structureDamageMultiplier: 1,
+    baseDamageMultiplier: 1,
     comboStep: 0,
     completedCombos: 0,
     restTimer: 0,
@@ -3934,8 +4061,9 @@ function updateProjectiles(dt) {
     if (p.hitsBase) {
       const baseObj = p.isAlly ? battle.enemyBase : battle.allyBase;
       const baseX = p.isAlly ? battle.enemyBaseX : battle.allyBaseX;
-      baseObj.hp = Math.max(0, Math.round((baseObj.hp - p.damage) * 10) / 10);
-      addFloatingText(baseX, battle.laneY - 75, `-${p.damage}`, '#fbbf24');
+      const baseMult = attacker.baseDamageMultiplier || 1;
+      baseObj.hp = Math.max(0, Math.round((baseObj.hp - p.damage * baseMult) * 10) / 10);
+      addFloatingText(baseX, battle.laneY - 75, `-${p.damage * baseMult}`, '#fbbf24');
       if (attacker?.id === 'lobito_katana' && battle?.challengeTracker) {
         battle.challengeTracker.katanaBaseHits += 1;
       }
@@ -3971,6 +4099,22 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
   const dir = isAlly ? 1 : -1;
   for (const unit of units) {
     if (unit.hp <= 0) continue;
+
+    // Actualizar recarga dinámica de Ragefuel
+    if (unit.dynamicReload && !unit.isStructure) {
+      const lostHp = unit.maxHp - unit.hp;
+      const stepsLost = Math.floor(lostHp / unit.dynamicReload.hpStep);
+      let newReload = unit.dynamicReload.baseReload - (stepsLost * unit.dynamicReload.reloadChangePerStep);
+      
+      // Aplicar límites
+      newReload = Math.max(unit.dynamicReload.minReload, Math.min(unit.dynamicReload.maxReload, newReload));
+      
+      // Solo actualizar si cambió significativamente para evitar fluctuaciones por daño decimal
+      if (Math.abs(unit.reload - newReload) > 0.01) {
+        unit.reload = newReload;
+      }
+    }
+
     if (typeof unit.ttl === 'number') {
       unit.ttl -= dt;
       if (unit.ttl <= 0) {
@@ -4103,9 +4247,11 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
             if (unit.reloadContraOscuros && target?.traits?.some((t) => t === 'dark' || t === 'black')) {
               nextReload = unit.reloadContraOscuros;
             }
+
             if (unit.id === 'gamma_w') {
               unit.biograftAnimTimer = 0.45;
             }
+
             let rawDmg = unit.atk;
             let triggeredAccidentalDropkick = false;
             const dropkickCfg = unit.hiddenMechanics?.accidentalDropkick;
@@ -4170,8 +4316,10 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
                 }
               }
             } else {
-              opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDmg) * 10) / 10);
-              addFloatingText(opposingBaseX, battle.laneY - 75, `-${rawDmg}`, '#fbbf24');
+              // Daño a base con multiplicador de Demoledor
+              const baseMult = unit.baseDamageMultiplier || 1;
+              opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDmg * baseMult) * 10) / 10);
+              addFloatingText(opposingBaseX, battle.laneY - 75, `-${rawDmg * baseMult}`, '#fbbf24');
               if (unit.id === 'lobito_katana' && battle?.challengeTracker) {
                 battle.challengeTracker.katanaBaseHits += 1;
               }
@@ -4261,12 +4409,10 @@ function renderBattle() {
     const houseH = 54;
     const gap = 36;
     let idx = 0;
-
     for (let hx = 40; hx < w - 90; hx += houseW + gap) {
       const hy = ly - houseH - 8;
       const bodyCol = houseColors[idx % houseColors.length];
       const roofCol = roofColors[idx % roofColors.length];
-
       ctx.fillStyle = bodyCol;
       ctx.strokeStyle = '#334155';
       ctx.lineWidth = 2;
@@ -4274,7 +4420,6 @@ function renderBattle() {
       ctx.rect(hx, hy, houseW, houseH);
       ctx.fill();
       ctx.stroke();
-
       ctx.fillStyle = roofCol;
       ctx.beginPath();
       ctx.moveTo(hx - 7, hy);
@@ -4283,18 +4428,14 @@ function renderBattle() {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-
       ctx.fillStyle = '#e0f2fe';
       ctx.fillRect(hx + 14, hy + 14, 16, 14);
       ctx.strokeRect(hx + 14, hy + 14, 16, 14);
-
       ctx.fillStyle = '#78350f';
       ctx.fillRect(hx + 44, hy + 22, 16, 32);
       ctx.strokeRect(hx + 44, hy + 22, 16, 32);
-
       idx += 1;
     }
-
     const pulse = Math.sin((battle.elapsed || 0) * 12);
     if (pulse > 0.82) {
       const glitchY = Math.max(24, ((Math.floor((battle.elapsed || 0) * 19) * 31) % Math.max(40, ly - 30)));
@@ -4319,7 +4460,6 @@ function renderBattle() {
     ctx.fillRect(0, ly, w, 9);
     ctx.fillStyle = '#475569';
     ctx.fillRect(0, ly + 9, w, h - (ly + 9));
-
     ctx.fillStyle = '#facc15';
     for (let sx = 16; sx < w - 16; sx += 36) {
       ctx.fillRect(sx, ly + 22, 18, 3);
@@ -4473,12 +4613,14 @@ function drawUnit(unit, isAlly) {
   const hasRedTrait = !isAlly && unit.traits?.includes('red');
   const hasAngelTrait = !isAlly && unit.traits?.includes('angel');
 
+  // Renderizado personalizado para Lobito Patinador
   if (unit.id === 'lobito_patinador') {
     const skateLift = 6 * s;
     const wheelPulse = Math.sin((battle?.elapsed || 0) * 14) * 1.5 * s;
     const accentColor = isAlly ? '#38BDF8' : '#EF4444';
     const skaterColor = unit.color || '#38BDF8';
 
+    // Tabla del patín
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = Math.max(2, 2.4 * s);
     ctx.beginPath();
@@ -4486,6 +4628,7 @@ function drawUnit(unit, isAlly) {
     ctx.lineTo(halfW + 3 * s, -2 * s);
     ctx.stroke();
 
+    // Ruedas animadas
     ctx.fillStyle = skaterColor;
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 1.6;
@@ -4497,6 +4640,7 @@ function drawUnit(unit, isAlly) {
       ctx.stroke();
     });
 
+    // Cuerpo elevado sobre patines
     const bodyTop = -h - skateLift;
     ctx.fillStyle = skaterColor;
     ctx.beginPath();
@@ -4506,6 +4650,7 @@ function drawUnit(unit, isAlly) {
     ctx.lineWidth = 2;
     ctx.stroke();
 
+    // Casco
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
     ctx.roundRect(-halfW - 1 * s, bodyTop - 5 * s, w + 2 * s, 11 * s, [8 * s, 8 * s, 2 * s, 2 * s]);
@@ -4514,10 +4659,12 @@ function drawUnit(unit, isAlly) {
     ctx.lineWidth = 1.8;
     ctx.stroke();
 
+    // Visor/Detalle del casco
     ctx.fillStyle = accentColor;
     ctx.fillRect(-halfW + 2 * s, bodyTop + 2 * s, w - 4 * s, 3 * s);
     ctx.fillRect(dir === 1 ? 2 * s : -8 * s, bodyTop - 4 * s, 6 * s, 3 * s);
 
+    // Ojo
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
     ctx.arc(dir * 6 * s, bodyTop + h * 0.62, Math.max(1.8, 2.3 * s), 0, Math.PI * 2);
@@ -4525,6 +4672,7 @@ function drawUnit(unit, isAlly) {
 
     ctx.restore();
 
+    // Barra de vida ajustada a la altura del patín
     const barW = Math.max(22, 32 * s);
     const pct = Math.max(0, unit.hp / unit.maxHp);
     ctx.fillStyle = '#0f172a';
@@ -4547,12 +4695,14 @@ function drawUnit(unit, isAlly) {
     ctx.lineWidth = 2;
     ctx.stroke();
 
+    // Collarcito celeste
     ctx.fillStyle = collarColor;
     ctx.fillRect(-halfW + 1, -h * 0.34, w - 2, 4.5 * s);
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(-halfW + 1, -h * 0.34, w - 2, 4.5 * s);
 
+    // Orejas de lobo
     ctx.fillStyle = furPrimary;
     ctx.strokeStyle = '#1C2028';
     ctx.lineWidth = 2;
@@ -4566,6 +4716,7 @@ function drawUnit(unit, isAlly) {
     ctx.fill();
     ctx.stroke();
 
+    // Ojo parcialmente cubierto por cabello desordenado
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
     ctx.arc(dir * 6 * s, -17 * s, 2.3 * s, 0, Math.PI * 2);
@@ -4898,6 +5049,8 @@ function finishBattle(victory) {
       extraMsg += ' ¡Ya puedes reclutar a Lobito Katana en el Campamento por 100 Wolfilletes!';
     } else if (st.shopUnlockAvailable === 'lobito_paintball' && !saveData.unlockedAllies.includes('lobito_paintball')) {
       extraMsg += ' ¡Ya puedes reclutar a Lobito Paintball en el Campamento por 400 ¢!';
+    } else if (st.shopUnlockAvailable === 'lobito_demoledor' && !saveData.unlockedAllies.includes('lobito_demoledor')) {
+      extraMsg += ' ¡Ya puedes reclutar a Lobito Demoledor en el Campamento por 3000 ¢!';
     }
 
     const unlockedLilSteelfang = evaluateLilSteelfangChallenge();
