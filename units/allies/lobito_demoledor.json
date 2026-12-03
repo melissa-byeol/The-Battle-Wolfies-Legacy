@@ -12,6 +12,10 @@
     "height": 2,
     "dmgMultiplier": 1.0
   },
+  "unlockRequirement": {
+    "stageCleared": "1-4",
+    "cost": 3000
+  },
   "stats": {
     "hp": 100,
     "atk": 10,
