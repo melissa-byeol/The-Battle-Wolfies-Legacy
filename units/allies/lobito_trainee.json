@@ -1,0 +1,48 @@
+{
+  "id": "lobito_trainee",
+  "name": "Lobito Trainee",
+  "subtitle": "¿Cómo se disparaba? T~T",
+  "faction": "ALLY",
+  "category": "Common",
+  "rarity": "Common",
+  "color": "#86A7B0",
+  "antiTraits": ["dark"],
+  "antiTraitBonus": {
+    "dmgMultiplier": 1.0,
+    "defenseMultiplier": 1.0
+  },
+  "projectile": {
+    "type": "bullet",
+    "speedPx": 540,
+    "radius": 3,
+    "color": "#86A7B0"
+  },
+  "stats": {
+    "hp": 30,
+    "atk": 5,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 4,
+    "range": 12,
+    "reload": 0.6,
+    "reloadContraOscuros": 0.45,
+    "dcd": 2.0,
+    "cost": 50
+  },
+  "level10": {
+    "hp": 125,
+    "atk": 20
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  },
+  "description": "\"¿Cómo se disparaba? T~T\". Económico y spameable. Su envidia competitiva frente a enemigos Oscuros reduce su recarga a 0.45s contra ellos."
+}
