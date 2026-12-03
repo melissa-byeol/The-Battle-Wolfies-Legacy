@@ -1,0 +1,37 @@
+{
+  "id": "lobito_demoledor",
+  "name": "Lobito Demoledor",
+  "faction": "ENEMY",
+  "traits": [],
+  "color": "#7C3AED",
+  "scale": 1.15,
+  "structureDamageMultiplier": 3,
+  "baseDamageMultiplier": 3,
+  "aoeStuds": {
+    "width": 2,
+    "height": 2,
+    "dmgMultiplier": 1.0
+  },
+  "stats": {
+    "hp": 100,
+    "atk": 10,
+    "armor": 5,
+    "resistance": 0,
+    "speed": 3,
+    "range": 5,
+    "reload": 2.0,
+    "dcd": 6.0,
+    "cost": 250
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  }
+}
