@@ -19,6 +19,33 @@ const UNIT_CATEGORIES = [
   'Legendary',
   'Mythic'
 ];
+const CAMP_TABS = [
+  'All',
+  'Adventure',
+  'Special',
+  'Common',
+  'Rare',
+  'Epic',
+  'Legendary',
+  'Mythic'
+];
+const CAMP_SORT_OPTIONS = [
+  { key: 'cost', label: 'Por Coste' },
+  { key: 'level', label: 'Por Nivel' },
+  { key: 'hp', label: 'Por HP' },
+  { key: 'atk', label: 'Por ATK' },
+  { key: 'speed', label: 'Por Velocidad' },
+  { key: 'dps', label: 'Por DPS' }
+];
+const CAMP_SPECIALTY_OPTIONS = [
+  { key: 'neutral', label: 'Neutro' },
+  { key: 'traitless', label: 'Traitless' },
+  { key: 'red', label: 'Rojos' },
+  { key: 'dark', label: 'Oscuros' },
+  { key: 'angel', label: 'Angeles' },
+  { key: 'zombie', label: 'Zombies' },
+  { key: 'multi', label: 'Multi-Especialidad' }
+];
 const GACHA_CATEGORY_WEIGHTS = {
   Common: 40,
   Rare: 20,
@@ -1336,6 +1363,14 @@ let currentTrackKey = null;
 let currentAudioObj = null;
 let sceneAnimId = null;
 
+const campState = {
+  activeTab: 'All',
+  sortBy: null,
+  sortDir: 'desc',
+  onlyUnlocked: false,
+  specialties: new Set()
+};
+
 function loadSave() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
@@ -1383,7 +1418,7 @@ function persistSave() {
 }
 
 // =========================================================
-// CATEGORÍAS Y GACHA
+// CATEGORÍAS, ESPECIALIDADES Y GACHA
 // =========================================================
 function getUnitCategory(unit) {
   if (!unit) return 'Adventure';
@@ -1397,6 +1432,62 @@ function getUnitCategory(unit) {
   if (unit.rarity === 'Mythic') return 'Mythic';
   if (unit.rarity === 'Special') return 'Special';
   return 'Adventure';
+}
+
+function normalizeSpecialtyKey(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  const k = raw.toLowerCase().trim();
+  if (k === 'neutral' || k === 'neutro') return 'neutral';
+  if (k === 'traitless' || k === 'sin rasgos') return 'traitless';
+  if (k === 'red' || k === 'rojos' || k === 'rojo') return 'red';
+  if (k === 'dark' || k === 'black' || k === 'oscuros' || k === 'oscuro') return 'dark';
+  if (k === 'angel' || k === 'angeles' || k === 'ángeles' || k === 'angelical') return 'angel';
+  if (k === 'zombie' || k === 'zombies' || k === 'zombi') return 'zombie';
+  return null;
+}
+
+function getUnitSpecialties(unit) {
+  const specs = new Set();
+  const rawList = [
+    ...(Array.isArray(unit?.specialties) ? unit.specialties : []),
+    ...(Array.isArray(unit?.antiTraits) ? unit.antiTraits : []),
+    ...(Array.isArray(unit?.traits) ? unit.traits : [])
+  ];
+  rawList.forEach((item) => {
+    const norm = normalizeSpecialtyKey(item);
+    if (norm) specs.add(norm);
+  });
+
+  if (unit?.antiZombieMode === 'normal_damage_no_revive' || unit?.cannotBecomeZombie) {
+    specs.add('zombie');
+  }
+
+  if (specs.size === 0) {
+    specs.add('neutral');
+  }
+  return Array.from(specs);
+}
+
+function getSpecialtyLabel(specKey) {
+  const found = CAMP_SPECIALTY_OPTIONS.find((opt) => opt.key === specKey);
+  return found ? found.label : specKey;
+}
+
+function unitMatchesSpecialtyFilter(unit, selectedSpecs) {
+  if (!selectedSpecs || selectedSpecs.size === 0) return true;
+  const unitSpecs = getUnitSpecialties(unit);
+  const nonNeutralCount = unitSpecs.filter((s) => s !== 'neutral').length;
+  const isMulti = nonNeutralCount >= 2 || unitSpecs.length >= 2;
+
+  return Array.from(selectedSpecs).some((filterKey) => {
+    if (filterKey === 'multi') return isMulti;
+    return unitSpecs.includes(filterKey);
+  });
+}
+
+function getUnitDps(stats) {
+  const reload = Math.max(0.05, Number(stats?.reload) || 1);
+  return Math.round(((Number(stats?.atk) || 0) / reload) * 10) / 10;
 }
 
 function isGachaCategory(category) {
@@ -2392,20 +2483,214 @@ Arena: <strong>${st.arenaLengthStuds} studs</strong> • Max Enemies: <strong>${
   });
 }
 
+// =========================================================
+// CAMPAMENTO: APARTADOS, ORDENAMIENTO Y FILTROS
+// =========================================================
+function ensureCampControls(panelCamp, grid) {
+  let controlsRoot = document.getElementById('camp-controls-root');
+  if (!controlsRoot) {
+    controlsRoot = document.createElement('div');
+    controlsRoot.id = 'camp-controls-root';
+    controlsRoot.style.cssText = 'display:flex;flex-direction:column;gap:10px;margin-bottom:14px;';
+    panelCamp.insertBefore(controlsRoot, grid);
+  }
+
+  const tabsHtml = CAMP_TABS.map((tab) => {
+    const active = campState.activeTab === tab;
+    return `<button type="button" class="btn ${active ? 'btn-primary' : 'btn-secondary'} camp-tab-btn" data-tab="${tab}" style="padding:6px 12px;font-size:0.85rem;">${tab}</button>`;
+  }).join('');
+
+  const sortChecksHtml = CAMP_SORT_OPTIONS.map((opt) => {
+    const checked = campState.sortBy === opt.key ? 'checked' : '';
+    return `<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:0.84rem;color:#e2e8f0;"><input type="checkbox" class="camp-sort-cb" data-sort="${opt.key}" ${checked} /> ${opt.label}</label>`;
+  }).join('');
+
+  const specChecksHtml = CAMP_SPECIALTY_OPTIONS.map((opt) => {
+    const checked = campState.specialties.has(opt.key) ? 'checked' : '';
+    return `<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:0.84rem;color:#e2e8f0;"><input type="checkbox" class="camp-spec-cb" data-spec="${opt.key}" ${checked} /> ${opt.label}</label>`;
+  }).join('');
+
+  const hasActiveFilter = campState.onlyUnlocked || campState.specialties.size > 0 || Boolean(campState.sortBy);
+
+  controlsRoot.innerHTML = `
+<div id="camp-category-tabs" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+  ${tabsHtml}
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;background:rgba(15,23,42,0.65);border:1px solid rgba(148,163,184,0.22);border-radius:10px;padding:10px;">
+  <div style="display:flex;flex-direction:column;gap:6px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:0.88rem;color:#f8fafc;">↓ Ordenar</strong>
+      <button type="button" id="camp-sort-dir-btn" class="btn btn-secondary" style="padding:2px 8px;font-size:0.76rem;">
+        ${campState.sortDir === 'desc' ? 'Mayor a menor ↓' : 'Menor a mayor ↑'}
+      </button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 12px;">
+      ${sortChecksHtml}
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:6px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:0.88rem;color:#f8fafc;">↓ Filtrar</strong>
+      <button type="button" id="camp-clear-filters-btn" class="btn btn-secondary" style="padding:2px 8px;font-size:0.76rem;" ${hasActiveFilter ? '' : 'disabled'}>
+        Limpiar
+      </button>
+    </div>
+    <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:0.84rem;color:#93c5fd;font-weight:600;">
+      <input type="checkbox" id="camp-only-unlocked-cb" ${campState.onlyUnlocked ? 'checked' : ''} /> Solo Desbloqueados
+    </label>
+    <div style="font-size:0.78rem;color:#94a3b8;margin-top:2px;">Especialidades</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px 10px;">
+      ${specChecksHtml}
+    </div>
+  </div>
+</div>
+`;
+
+  controlsRoot.querySelectorAll('.camp-tab-btn').forEach((btn) => {
+    btn.onclick = () => {
+      campState.activeTab = btn.dataset.tab || 'All';
+      renderCampUnits();
+    };
+  });
+
+  controlsRoot.querySelectorAll('.camp-sort-cb').forEach((cb) => {
+    cb.onchange = () => {
+      const key = cb.dataset.sort;
+      if (cb.checked) {
+        campState.sortBy = key;
+      } else if (campState.sortBy === key) {
+        campState.sortBy = null;
+      }
+      renderCampUnits();
+    };
+  });
+
+  const dirBtn = controlsRoot.querySelector('#camp-sort-dir-btn');
+  if (dirBtn) {
+    dirBtn.onclick = () => {
+      campState.sortDir = campState.sortDir === 'desc' ? 'asc' : 'desc';
+      renderCampUnits();
+    };
+  }
+
+  const unlockedCb = controlsRoot.querySelector('#camp-only-unlocked-cb');
+  if (unlockedCb) {
+    unlockedCb.onchange = () => {
+      campState.onlyUnlocked = Boolean(unlockedCb.checked);
+      renderCampUnits();
+    };
+  }
+
+  controlsRoot.querySelectorAll('.camp-spec-cb').forEach((cb) => {
+    cb.onchange = () => {
+      const spec = cb.dataset.spec;
+      if (cb.checked) {
+        campState.specialties.add(spec);
+      } else {
+        campState.specialties.delete(spec);
+      }
+      renderCampUnits();
+    };
+  });
+
+  const clearBtn = controlsRoot.querySelector('#camp-clear-filters-btn');
+  if (clearBtn) {
+    clearBtn.onclick = () => {
+      campState.sortBy = null;
+      campState.sortDir = 'desc';
+      campState.onlyUnlocked = false;
+      campState.specialties.clear();
+      renderCampUnits();
+    };
+  }
+}
+
+function getCampSortValue(entry, sortKey) {
+  const { unit, stats, level, dps } = entry;
+  switch (sortKey) {
+    case 'cost':
+      return Number(stats?.cost) || 0;
+    case 'level':
+      return Number(level) || 1;
+    case 'hp':
+      return Number(stats?.hp) || 0;
+    case 'atk':
+      return Number(stats?.atk) || 0;
+    case 'speed':
+      return Number(stats?.speed) || 0;
+    case 'dps':
+      return Number(dps) || 0;
+    default:
+      return 0;
+  }
+}
+
 function renderCampUnits() {
   const grid = document.getElementById('camp-units-grid');
+  if (!grid) return;
+  const panelCamp = document.getElementById('panel-camp');
+  if (panelCamp) {
+    ensureCampControls(panelCamp, grid);
+  }
+
   grid.innerHTML = '';
   updateCurrencyUI();
 
-  Object.values(unitDB.allies).forEach((unit) => {
+  const entries = Object.values(unitDB.allies).map((unit) => {
     const isUnlocked = saveData.unlockedAllies.includes(unit.id);
     const isEquipped = saveData.loadout.includes(unit.id);
     const level = saveData.unitLevels[unit.id] || 1;
     const stats = getAllyStatsAtLevel(unit.id, level);
+    const dps = getUnitDps(stats);
     const upgCost = getUpgradeCost(level);
     const unlockInfo = getUnlockInfo(unit);
     const category = getUnitCategory(unit);
+    const specialties = getUnitSpecialties(unit);
+    return {
+      unit,
+      isUnlocked,
+      isEquipped,
+      level,
+      stats,
+      dps,
+      upgCost,
+      unlockInfo,
+      category,
+      specialties
+    };
+  });
 
+  let filtered = entries.filter((entry) => {
+    if (campState.activeTab !== 'All' && entry.category !== campState.activeTab) {
+      return false;
+    }
+    if (campState.onlyUnlocked && !entry.isUnlocked) {
+      return false;
+    }
+    if (!unitMatchesSpecialtyFilter(entry.unit, campState.specialties)) {
+      return false;
+    }
+    return true;
+  });
+
+  if (campState.sortBy) {
+    const mult = campState.sortDir === 'asc' ? 1 : -1;
+    filtered = [...filtered].sort((a, b) => {
+      const diff = (getCampSortValue(a, campState.sortBy) - getCampSortValue(b, campState.sortBy)) * mult;
+      if (diff !== 0) return diff;
+      return String(a.unit.name).localeCompare(String(b.unit.name));
+    });
+  }
+
+  if (filtered.length === 0) {
+    const emptyMsg = document.createElement('p');
+    emptyMsg.style.cssText = 'color:#94a3b8;font-size:0.9rem;padding:12px 0;';
+    emptyMsg.textContent = `No hay unidades en "${campState.activeTab}" con los filtros actuales.`;
+    grid.appendChild(emptyMsg);
+    return;
+  }
+
+  filtered.forEach(({ unit, isUnlocked, isEquipped, level, stats, dps, upgCost, unlockInfo, category, specialties }) => {
     let statusBadge = `[${category}] Disponible`;
     if (isUnlocked) {
       statusBadge = isEquipped ? `[${category}] ✅ En Loadout` : `[${category}] Disponible`;
@@ -2422,6 +2707,7 @@ function renderCampUnits() {
       statusBadge = `[${category}] 🔒 Supera ${unlockInfo.stageLabel}`;
     }
 
+    const specText = specialties.map(getSpecialtyLabel).join(', ');
     const resDisplay =
       typeof stats.resistance === 'number' && stats.resistance !== 0
         ? `${Math.round(stats.resistance * 100)}%`
@@ -2435,6 +2721,7 @@ function renderCampUnits() {
 <div>
 <strong>${unit.name}</strong> <small>(Lv.${level}/10)</small>
 <div style="font-size:0.78rem;color:#94a3b8;">${statusBadge}</div>
+<div style="font-size:0.74rem;color:#64748b;">Esp: ${specText} • DPS: ${dps}</div>
 </div>
 </div>
 <p style="font-size:0.83rem;color:#cbd5e1;">${unit.description}</p>
@@ -4020,7 +4307,7 @@ function drawUnit(unit, isAlly) {
     return;
   }
 
-const s = unit.scale || 1.0;
+  const s = unit.scale || 1.0;
   const w = 28 * s;
   const h = 28 * s;
   const halfW = w / 2;
@@ -4037,7 +4324,7 @@ const s = unit.scale || 1.0;
 
   const ux = unit.x;
   const uy = unit.y - bobY;
-  
+
   ctx.save();
   ctx.translate(ux, uy);
   ctx.rotate(tilt);
@@ -4046,13 +4333,12 @@ const s = unit.scale || 1.0;
   const hasRedTrait = !isAlly && unit.traits?.includes('red');
   const hasAngelTrait = !isAlly && unit.traits?.includes('angel');
 
- if (unit.id === 'lobito_patinador') {
+  if (unit.id === 'lobito_patinador') {
     const skateLift = 6 * s;
     const wheelPulse = Math.sin((battle?.elapsed || 0) * 14) * 1.5 * s;
     const accentColor = isAlly ? '#38BDF8' : '#EF4444';
     const skaterColor = unit.color || '#38BDF8';
 
-    // Rayita negra bajo el cubito
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = Math.max(2, 2.4 * s);
     ctx.beginPath();
@@ -4060,7 +4346,6 @@ const s = unit.scale || 1.0;
     ctx.lineTo(halfW + 3 * s, -2 * s);
     ctx.stroke();
 
-    // Círculos del color de Lobito Patinador bajo el cubito
     ctx.fillStyle = skaterColor;
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 1.6;
@@ -4072,7 +4357,6 @@ const s = unit.scale || 1.0;
       ctx.stroke();
     });
 
-    // Cuerpo elevado del Lobito Patinador
     const bodyTop = -h - skateLift;
     ctx.fillStyle = skaterColor;
     ctx.beginPath();
@@ -4082,7 +4366,6 @@ const s = unit.scale || 1.0;
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Casco simple negro con detalle rojo (enemigo) o azul (aliado)
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
     ctx.roundRect(-halfW - 1 * s, bodyTop - 5 * s, w + 2 * s, 11 * s, [8 * s, 8 * s, 2 * s, 2 * s]);
@@ -4091,12 +4374,10 @@ const s = unit.scale || 1.0;
     ctx.lineWidth = 1.8;
     ctx.stroke();
 
-    // Detalle del casco (rojo para rival, azul para aliado)
     ctx.fillStyle = accentColor;
     ctx.fillRect(-halfW + 2 * s, bodyTop + 2 * s, w - 4 * s, 3 * s);
     ctx.fillRect(dir === 1 ? 2 * s : -8 * s, bodyTop - 4 * s, 6 * s, 3 * s);
 
-    // Ojo
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
     ctx.arc(dir * 6 * s, bodyTop + h * 0.62, Math.max(1.8, 2.3 * s), 0, Math.PI * 2);
