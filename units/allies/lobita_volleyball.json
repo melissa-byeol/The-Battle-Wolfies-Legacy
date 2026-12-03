@@ -1,0 +1,43 @@
+{
+  "id": "lobita_volleyball",
+  "name": "Lobita Volleyball",
+  "subtitle": "Precisión en la cancha",
+  "faction": "ALLY",
+  "category": "Common",
+  "rarity": "Common",
+  "color": "#4AFFFF",
+  "targeting": "furthest_or_boss",
+  "projectile": {
+    "type": "volleyball",
+    "speedPx": 450,
+    "radius": 6,
+    "color": "#4AFFFF"
+  },
+  "stats": {
+    "hp": 40,
+    "atk": 15,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 3,
+    "range": 32,
+    "reload": 2.0,
+    "dcd": 7.0,
+    "cost": 300
+  },
+  "level10": {
+    "hp": 165,
+    "atk": 55
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  },
+  "description": "Precisión Irregular: apunta al enemigo más retrasado dentro de su rango (32); si hay un jefe, prioriza automáticamente al jefe (Single Target)."
+}
