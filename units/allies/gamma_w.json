@@ -1,0 +1,46 @@
+{
+  "id": "gamma_w",
+  "name": "Gamma-W",
+  "subtitle": "Evan Morgan Walker - Gammalord Wolfbrid",
+  "faction": "ALLY",
+  "category": "Legendary",
+  "rarity": "Legendary",
+  "color": "#048724",
+  "weakenOnHit": {
+    "enabled": true,
+    "durationSeconds": 3.0
+  },
+  "offedefense": {
+    "enabled": true,
+    "healAmount": 15,
+    "counterMultiplier": 10,
+    "shieldCooldownSeconds": 5.0
+  },
+  "stats": {
+    "hp": 100,
+    "atk": 15,
+    "armor": 0,
+    "resistance": -0.2,
+    "speed": 6,
+    "range": 5,
+    "reload": 1.0,
+    "dcd": 10.0,
+    "cost": 400
+  },
+  "level10": {
+    "hp": 420,
+    "atk": 60
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  },
+  "description": "Evan Morgan Walker - Gammalord Wolfbrid. Híbrido experimental con espada Biograft verde: aplica Weaken (+50% daño recibido) y Offedefense (+15 HP tras el primer golpe y contraataque x10 ATK, apagando su escudo 5s)."
+}
