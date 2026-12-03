@@ -156,7 +156,10 @@ const UNIT_PATHS = {
     lobito_dodgeball: 'units/allies/lobito_dodgeball.json',
     lobito_paintball: 'units/allies/lobito_paintball.json',
     lobito_callejero: 'units/allies/alt-forms/lobito_callejero.json',
-    lil_steelfang: 'units/allies/lil_steelfang.json'
+    lil_steelfang: 'units/allies/lil_steelfang.json',
+    lobita_volleyball: 'units/allies/lobita_volleyball.json',
+    lobito_trainee: 'units/allies/lobito_trainee.json',
+    gamma_w: 'units/allies/gamma_w.json'
   },
   enemies: {
     lobito: 'units/enemies/lobito.json',
@@ -514,6 +517,73 @@ const FALLBACK_UNITS = {
       level10: { hp: 1650, atk: 78 },
       icons: { ...DEFAULT_STAT_ICONS },
       description: '"Ready For Anything, Master". Heredero azur con cinta marrón: Anti-Traitless (x2 DMG / 0.5x daño recibido de sin rasgos), combo irregular de 4 pasos, descanso 5s, furia permanente ≤40% HP y cada 3 combos choca sus 3 katanas e invoca 2 Lobitos desbloqueados al nivel de Lil´ Steelfang sin gastar dinero.'
+    },
+    lobita_volleyball: {
+      id: 'lobita_volleyball',
+      name: 'Lobita Volleyball',
+      subtitle: 'Precisión en la cancha',
+      faction: 'ALLY',
+      category: 'Common',
+      rarity: 'Common',
+      color: '#4AFFFF',
+      targeting: 'furthest_or_boss',
+      projectile: {
+        type: 'volleyball',
+        speedPx: 450,
+        radius: 6,
+        color: '#4AFFFF'
+      },
+      stats: { hp: 40, atk: 15, armor: 0, resistance: 0, speed: 3, range: 32, reload: 2.0, dcd: 7.0, cost: 300 },
+      level10: { hp: 165, atk: 55 },
+      icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Precisión Irregular: apunta al enemigo más retrasado dentro de su rango (32); si hay un jefe, prioriza automáticamente al jefe (Single Target).'
+    },
+    lobito_trainee: {
+      id: 'lobito_trainee',
+      name: 'Lobito Trainee',
+      subtitle: '¿Cómo se disparaba? T~T',
+      faction: 'ALLY',
+      category: 'Common',
+      rarity: 'Common',
+      color: '#86A7B0',
+      antiTraits: ['dark'],
+      antiTraitBonus: {
+        dmgMultiplier: 1.0,
+        defenseMultiplier: 1.0
+      },
+      projectile: {
+        type: 'bullet',
+        speedPx: 540,
+        radius: 3,
+        color: '#86A7B0'
+      },
+      stats: { hp: 30, atk: 5, armor: 0, resistance: 0, speed: 4, range: 12, reload: 0.6, reloadContraOscuros: 0.45, dcd: 2.0, cost: 50 },
+      level10: { hp: 125, atk: 20 },
+      icons: { ...DEFAULT_STAT_ICONS },
+      description: '"¿Cómo se disparaba? T~T". Económico y spameable. Su envidia competitiva frente a enemigos Oscuros reduce su recarga a 0.45s contra ellos.'
+    },
+    gamma_w: {
+      id: 'gamma_w',
+      name: 'Gamma-W',
+      subtitle: 'Evan Morgan Walker - Gammalord Wolfbrid',
+      faction: 'ALLY',
+      category: 'Legendary',
+      rarity: 'Legendary',
+      color: '#048724',
+      weakenOnHit: {
+        enabled: true,
+        durationSeconds: 3.0
+      },
+      offedefense: {
+        enabled: true,
+        healAmount: 15,
+        counterMultiplier: 10,
+        shieldCooldownSeconds: 5.0
+      },
+      stats: { hp: 100, atk: 15, armor: 0, resistance: -0.2, speed: 6, range: 5, reload: 1.0, dcd: 10.0, cost: 400 },
+      level10: { hp: 420, atk: 60 },
+      icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Evan Morgan Walker - Gammalord Wolfbrid. Híbrido experimental con espada Biograft verde: aplica Weaken (+50% daño recibido) y Offedefense (+15 HP tras el primer golpe y contraataque x10 ATK, apagando su escudo 5s).'
     }
   },
   enemies: {
@@ -1334,7 +1404,10 @@ const defaultUnitLevels = () => ({
   lobito_paintball: 1,
   lobito_patinador: 1,
   lil_steelfang: 1,
-  lobito_callejero: 1
+  lobito_callejero: 1,
+  lobita_volleyball: 1,
+  lobito_trainee: 1,
+  gamma_w: 1
 });
 const defaultSave = () => ({
   wolfichas: 200,
@@ -2719,7 +2792,7 @@ function renderCampUnits() {
 <div class="unit-header-row">
 <span class="unit-swatch" style="background:${unit.color}"></span>
 <div>
-<strong>${unit.name}</strong> <small>(Lv.${level}/10)</small>
+<strong>${unit.name}</strong> <small>(Lv.${level}/10)</small>${unit.subtitle ? `<div style="font-size:0.75rem;color:#cbd5e1;font-style:italic;">${unit.subtitle}</div>` : ''}
 <div style="font-size:0.78rem;color:#94a3b8;">${statusBadge}</div>
 <div style="font-size:0.74rem;color:#64748b;">Esp: ${specText} • DPS: ${dps}</div>
 </div>
@@ -3099,6 +3172,14 @@ function createUnitInstance(def, stats, faction, startX, unitLevel = 1) {
     batFrenzyVsKnockbackImmune: def.batFrenzyVsKnockbackImmune || null,
     frenzyTargetId: null,
     stunTimer: 0,
+    weakenTimer: 0,
+    biograftAnimTimer: 0,
+    targeting: def.targeting || null,
+    reloadContraOscuros: def.stats?.reloadContraOscuros || null,
+    weakenOnHit: def.weakenOnHit || null,
+    offedefense: def.offedefense || null,
+    offedefenseReady: Boolean(def.offedefense?.enabled),
+    offedefenseCooldown: 0,
     isStructure: false,
     x: startX,
     y: battle.laneY,
@@ -3189,6 +3270,10 @@ function computeDamageToTarget(attacker, target, baseDamage) {
     dmg *= target.traitlessIncomingDamageMultiplier;
   }
 
+  if ((target?.weakenTimer || 0) > 0) {
+    dmg *= 1.5;
+  }
+
   const res = target?.resistance ?? 0;
   dmg *= Math.max(0, 1 - res);
 
@@ -3256,6 +3341,18 @@ function applyDamageToUnit(attacker, target, rawDamage, textColor = '#38bdf8', s
   const finalDmg = computeDamageToTarget(attacker, target, rawDamage);
   target.hp = Math.round((target.hp - finalDmg) * 10) / 10;
   addFloatingText(target.x, target.y - 28, `-${finalDmg}${suffix}`, textColor);
+
+  if (target.offedefense?.enabled && target.offedefenseReady) {
+    const healAmt = target.offedefense.healAmount ?? 15;
+    target.hp = Math.min(target.maxHp, Math.round((target.hp + healAmt) * 10) / 10);
+    target.offedefenseReady = false;
+    target.offedefenseCooldown = target.offedefense.shieldCooldownSeconds ?? 5.0;
+    addFloatingText(target.x, target.y - 46, `🛡️ +${healAmt} HP!`, '#4ADE80', 1.1);
+    if (target.hp > 0 && attacker && attacker.hp > 0 && !attacker.isStructure) {
+      const counterDmg = target.atk * (target.offedefense.counterMultiplier ?? 10);
+      applyDamageToUnit(target, attacker, counterDmg, '#22C55E', ' OFFEDEFENSE x10');
+    }
+  }
 
   if (wasAlive && target.hp <= 0) {
     recordMasteryKill(attacker, target);
@@ -3898,6 +3995,18 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
       unit.restTimer = Math.max(0, unit.restTimer - dt);
       continue;
     }
+    if ((unit.weakenTimer || 0) > 0) {
+      unit.weakenTimer = Math.max(0, unit.weakenTimer - dt);
+    }
+    if ((unit.biograftAnimTimer || 0) > 0) {
+      unit.biograftAnimTimer = Math.max(0, unit.biograftAnimTimer - dt);
+    }
+    if (unit.offedefense?.enabled && !unit.offedefenseReady && unit.offedefenseCooldown > 0) {
+      unit.offedefenseCooldown = Math.max(0, unit.offedefenseCooldown - dt);
+      if (unit.offedefenseCooldown <= 0) {
+        unit.offedefenseReady = true;
+      }
+    }
     if ((unit.stunTimer || 0) > 0) {
       unit.stunTimer = Math.max(0, unit.stunTimer - dt);
       continue;
@@ -3905,13 +4014,34 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
 
     const rangePx = unit.range * RANGE_TO_PX;
     let target = null;
-    let closestDist = Infinity;
-    for (const foe of opposingUnits) {
-      if (foe.hp <= 0) continue;
-      const dist = isAlly ? foe.x - unit.x : unit.x - foe.x;
-      if (dist >= -12 && dist <= rangePx && dist < closestDist) {
-        closestDist = dist;
-        target = foe;
+    if (unit.targeting === 'furthest_or_boss') {
+      let bossTarget = null;
+      let furthestTarget = null;
+      let furthestX = isAlly ? -Infinity : Infinity;
+      for (const foe of opposingUnits) {
+        if (foe.hp <= 0) continue;
+        const dist = isAlly ? foe.x - unit.x : unit.x - foe.x;
+        if (dist >= -12 && dist <= rangePx) {
+          if (foe.isBoss) {
+            bossTarget = foe;
+            break;
+          }
+          if ((isAlly && foe.x > furthestX) || (!isAlly && foe.x < furthestX)) {
+            furthestX = foe.x;
+            furthestTarget = foe;
+          }
+        }
+      }
+      target = bossTarget || furthestTarget;
+    } else {
+      let closestDist = Infinity;
+      for (const foe of opposingUnits) {
+        if (foe.hp <= 0) continue;
+        const dist = isAlly ? foe.x - unit.x : unit.x - foe.x;
+        if (dist >= -12 && dist <= rangePx && dist < closestDist) {
+          closestDist = dist;
+          target = foe;
+        }
       }
     }
 
@@ -3970,6 +4100,12 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
               nextReload = batCfg.frenzyReload ?? 0.5;
             }
 
+            if (unit.reloadContraOscuros && target?.traits?.some((t) => t === 'dark' || t === 'black')) {
+              nextReload = unit.reloadContraOscuros;
+            }
+            if (unit.id === 'gamma_w') {
+              unit.biograftAnimTimer = 0.45;
+            }
             let rawDmg = unit.atk;
             let triggeredAccidentalDropkick = false;
             const dropkickCfg = unit.hiddenMechanics?.accidentalDropkick;
@@ -3996,6 +4132,10 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
               }
               if (triggeredAccidentalDropkick) {
                 applyKnockback(target, isAlly, dropkickCfg.knockbackForce ?? 18);
+              }
+              if (unit.weakenOnHit?.enabled) {
+                target.weakenTimer = Math.max(target.weakenTimer || 0, unit.weakenOnHit.durationSeconds || 3.0);
+                addFloatingText(target.x, target.y - 44, '☣️ WEAKEN', '#4ADE80', 0.8);
               }
               if (unit.stunOnHit?.enabled) {
                 applyStun(target, unit.stunOnHit.durationSeconds || 0.5);
@@ -4575,6 +4715,73 @@ function drawUnit(unit, isAlly) {
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 2;
     ctx.stroke();
+  }
+  if (unit.id === 'lobita_volleyball') {
+    ctx.fillStyle = '#4AFFFF';
+    ctx.beginPath();
+    ctx.arc(dir * 14, -12, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(dir * 14 - 4, -15);
+    ctx.quadraticCurveTo(dir * 14, -10, dir * 14 + 4, -15);
+    ctx.stroke();
+  }
+  if (unit.id === 'lobito_trainee') {
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(dir * 10, -13, dir * 4, 7);
+    ctx.fillStyle = '#86A7B0';
+    ctx.fillRect(dir * 10, -16, dir * 11, 4.5);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(dir * 10, -16, dir * 11, 4.5);
+  }
+  if (unit.id === 'gamma_w') {
+    const helmetColor = '#024d14';
+    ctx.fillStyle = helmetColor;
+    ctx.beginPath();
+    ctx.roundRect(-halfW - 1, -h - 4, w + 2, 13 * s, [8 * s, 8 * s, 2, 2]);
+    ctx.fill();
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    // Cuernos del mismo color del casco
+    ctx.fillStyle = helmetColor;
+    ctx.beginPath();
+    ctx.moveTo(-10 * s, -h - 3);
+    ctx.lineTo(-14 * s, -h - 14 * s);
+    ctx.lineTo(-5 * s, -h - 4);
+    ctx.moveTo(10 * s, -h - 3);
+    ctx.lineTo(14 * s, -h - 14 * s);
+    ctx.lineTo(5 * s, -h - 4);
+    ctx.fill();
+    ctx.stroke();
+    // Visor verde claro
+    ctx.fillStyle = '#4ADE80';
+    ctx.fillRect(dir === 1 ? 1 * s : -12 * s, -h + 2, 11 * s, 4.5 * s);
+    // Espada Biograft verde de 2 puntas
+    ctx.save();
+    ctx.translate(dir * 12, -14);
+    const slashProg = (unit.biograftAnimTimer || 0) / 0.45;
+    const rot = slashProg > 0 ? dir * (slashProg > 0.5 ? 0.9 : -0.45) : dir * -0.35;
+    ctx.rotate(rot);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(-4, -2, 8, 5);
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-4, 0);
+    ctx.lineTo(-7, -11);
+    ctx.lineTo(-3, -24);
+    ctx.lineTo(-1, -10);
+    ctx.lineTo(1, -10);
+    ctx.lineTo(3, -24);
+    ctx.lineTo(7, -11);
+    ctx.lineTo(4, 0);
+    ctx.stroke();
+    ctx.restore();
   }
 
   ctx.fillStyle = '#0f172a';
