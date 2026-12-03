@@ -52,7 +52,7 @@
           <div class="chapter-tag">CHAPTER 2</div>
           <h3>Whispering Woods</h3>
           <p class="locked-msg">see you soon...</p>
-          <button class="btn btn-disabled" disabled>Bloqueado</button>
+          <button id="btn-enter-ch2" class="btn btn-disabled" disabled>Bloqueado</button>
         </article>
       </div>
     </section>
@@ -111,6 +111,55 @@
           <h3>Campamento • Loadout Activo (Máx. <span id="max-slots-label">4</span>)</h3>
           <span class="hint">Desbloquea, equipa o sube el nivel de tus Lobitos</span>
         </div>
+
+        <!-- PESTAÑAS DE CATEGORÍA Y RAREZA -->
+        <div id="camp-tabs" class="camp-tabs" role="tablist" aria-label="Categorías y rarezas de unidades">
+          <button type="button" class="camp-tab active" data-camp-tab="All">All</button>
+          <button type="button" class="camp-tab" data-camp-tab="Adventure">Adventure</button>
+          <button type="button" class="camp-tab" data-camp-tab="Special">Special</button>
+          <button type="button" class="camp-tab" data-camp-tab="Common">Common</button>
+          <button type="button" class="camp-tab" data-camp-tab="Rare">Rare</button>
+          <button type="button" class="camp-tab" data-camp-tab="Epic">Epic</button>
+          <button type="button" class="camp-tab" data-camp-tab="Legendary">Legendary</button>
+          <button type="button" class="camp-tab" data-camp-tab="Mythic">Mythic</button>
+        </div>
+
+        <!-- CONTROLES DE FILTRO Y ORDENAMIENTO -->
+        <div class="camp-toolbar">
+          <div class="camp-filters">
+            <label for="camp-specialty-filter">Especialidad:</label>
+            <select id="camp-specialty-filter" class="camp-select">
+              <option value="all">Todas</option>
+            </select>
+
+            <label class="camp-checkbox">
+              <input type="checkbox" id="camp-only-unlocked" />
+              <span>Solo Desbloqueados</span>
+            </label>
+          </div>
+
+          <div class="camp-sort">
+            <label for="camp-sort-by">Ordenar por:</label>
+            <select id="camp-sort-by" class="camp-select">
+              <option value="default">Por defecto</option>
+              <option value="cost">Coste</option>
+              <option value="level">Nivel</option>
+              <option value="hp">HP</option>
+              <option value="atk">ATK</option>
+              <option value="speed">Velocidad</option>
+              <option value="dps">DPS</option>
+            </select>
+
+            <button type="button" id="camp-sort-dir" class="btn btn-ghost" title="Cambiar orden ascendente/descendente" data-dir="asc">
+              ↑ Asc
+            </button>
+
+            <button type="button" id="camp-reset-filters" class="btn btn-ghost">
+              Limpiar
+            </button>
+          </div>
+        </div>
+
         <div id="camp-units-grid" class="camp-grid"></div>
       </div>
 
