@@ -86,6 +86,12 @@ body {
   border: 1px solid var(--border);
 }
 
+.btn-ghost:hover:not(:disabled) {
+  color: var(--text-main);
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+}
+
 .btn-danger {
   background: var(--danger);
   color: #fff;
@@ -302,6 +308,143 @@ body {
 .hint {
   font-size: 0.85rem;
   color: var(--text-muted);
+}
+
+/* Campamento: Pestañas, Filtros y Ordenamiento */
+.camp-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.camp-tab {
+  background: #0f172a;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.camp-tab:hover {
+  color: var(--text-main);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.camp-tab.active {
+  background: var(--accent);
+  color: #082f49;
+  border-color: var(--accent);
+}
+
+.camp-tab[data-camp-tab="Common"].active {
+  background: #94a3b8;
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+
+.camp-tab[data-camp-tab="Rare"].active {
+  background: #38bdf8;
+  color: #082f49;
+  border-color: #38bdf8;
+}
+
+.camp-tab[data-camp-tab="Epic"].active {
+  background: #a855f7;
+  color: #ffffff;
+  border-color: #a855f7;
+}
+
+.camp-tab[data-camp-tab="Legendary"].active {
+  background: var(--accent-warm);
+  color: #1c1917;
+  border-color: var(--accent-warm);
+}
+
+.camp-tab[data-camp-tab="Mythic"].active {
+  background: var(--accent-pink);
+  color: #ffffff;
+  border-color: var(--accent-pink);
+}
+
+.camp-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.camp-filters,
+.camp-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.camp-filters label,
+.camp-sort label {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.camp-select {
+  background: #1e293b;
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.camp-select:focus {
+  border-color: var(--accent);
+}
+
+.camp-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #1e293b;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.camp-checkbox input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.camp-checkbox span {
+  color: var(--text-main) !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+}
+
+.camp-toolbar .btn {
+  padding: 6px 12px;
+  font-size: 0.82rem;
 }
 
 .stages-grid,
