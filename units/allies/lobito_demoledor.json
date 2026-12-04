@@ -27,6 +27,11 @@
     "dcd": 6.0,
     "cost": 250
   },
+  "level10": {
+    "hp": 375,
+    "atk": 60,
+    "armor": 30
+  }
   "icons": {
     "hp": "health-icon.png",
     "atk": "damage-icon.png",
