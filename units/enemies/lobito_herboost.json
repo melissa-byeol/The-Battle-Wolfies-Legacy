@@ -1,0 +1,37 @@
+{
+  "id": "lobito_herboost",
+  "name": "Lobito Herboost",
+  "faction": "ENEMY",
+  "traits": [],
+  "color": "#84CC16",
+  "subtitle": "\"We are together and bulletproof\"",
+  "burstHealSkill": {
+    "maxTicks": 60,
+    "tickInterval": 0.2,
+    "healPerTickMultiplier": 1.0,
+    "forcedRestSeconds": 5.0,
+    "restDurationPerTickUsed": 0.5
+  },
+  "stats": {
+    "hp": 150,
+    "atk": 5,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 8,
+    "range": 15,
+    "reload": 0.2,
+    "dcd": 15.0,
+    "cost": 400
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  }
+}
