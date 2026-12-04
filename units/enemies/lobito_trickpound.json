@@ -1,0 +1,37 @@
+{
+  "id": "lobito_trickpound",
+  "name": "Lobito Trickpound",
+  "faction": "ENEMY",
+  "traits": [],
+  "color": "#F97316",
+  "subtitle": "\"¿Me ves? ¡JAJA!\"",
+  "trickJumpSkill": {
+    "airTimeSeconds": 2.0,
+    "dodgeChance": 0.5,
+    "landingDamage": 10,
+    "aoeRadiusStuds": 2,
+    "postLandRest": 1.0
+  },
+  "stats": {
+    "hp": 225,
+    "atk": 10,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 6,
+    "range": 2,
+    "reload": 3.0,
+    "dcd": 8.0,
+    "cost": 300
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  }
+}
