@@ -588,6 +588,23 @@ const FALLBACK_UNITS = {
       icons: { ...DEFAULT_STAT_ICONS },
       description: 'Evan Morgan Walker - Gammalord Wolfbrid. Híbrido experimental con espada Biograft verde: aplica Weaken (+50% daño recibido) y Offedefense (+15 HP tras el primer golpe y contraataque x10 ATK, apagando su escudo 5s).'
     },
+      lobito_demoledor: {
+        id: 'lobito_demoledor',
+        name: 'Lobito Demoledor',
+        faction: 'ALLY',
+        category: 'Adventure',
+        color: '#7C3AED',
+        scale: 1.15,
+        structureDamageMultiplier: 3,
+        baseDamageMultiplier: 3,
+        aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 },
+        unlockRequirement: { stageCleared: '1-4', cost: 3000 },
+        stats: { hp: 100, atk: 10, armor: 5, resistance: 0, speed: 3, range: 5, reload: 2.0, dcd: 6.0, cost: 250 },
+        level10: { hp: 400, atk: 40 },
+        icons: { ...DEFAULT_STAT_ICONS },
+        description: 'Tanque lento con martillo de trineo: x3 daño contra estructuras y base, plus AoE de 2x2 studs.'
+      }
+    }
   },
   enemies: {
     lobito: {
