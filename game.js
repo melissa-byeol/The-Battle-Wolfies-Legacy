@@ -72,6 +72,10 @@ const STAGE_TRACKS = {
   on_the_streets: {
     src: 'menu-ost/on_the_streets.mp3',
     forcePlay: true
+  },
+  its_challenge_time: { // <--- NUEVO TEMA PARA LA STAGE 1-5
+    src: 'menu-ost/its_challenge_time.mp3',
+    forcePlay: true
   }
 };
 const NORMAL_WHISTLE_POOL = [
@@ -177,6 +181,7 @@ const UNIT_PATHS = {
     lobito_patinador: 'units/enemies/lobito_patinador.json',
     lobito_demoledor: 'units/enemies/lobito_demoledor.json',
     lobito_ragefuel: 'units/enemies/lobito_ragefuel.json',
+    lobito_herboost: 'units/enemies/lobito_herboost.json',
     steelfang: 'units/enemies/steelfang.json'
   }
 };
@@ -604,8 +609,7 @@ const FALLBACK_UNITS = {
         icons: { ...DEFAULT_STAT_ICONS },
         description: 'Tanque lento con martillo de trineo: x3 daño contra estructuras y base, plus AoE de 2x2 studs.'
       }
-    }
-  },
+    },
   enemies: {
     lobito: {
       id: 'lobito',
@@ -779,6 +783,24 @@ const FALLBACK_UNITS = {
       icons: { ...DEFAULT_STAT_ICONS },
       description: 'Tanque agresivo: su recarga se acelera (-0.05s) cada 15 HP perdidos y se ralentiza (+0.05s) cada 15 HP recuperados. Rango: 0.3s - 0.75s.'
     },
+    lobito_herboost: {
+  id: 'lobito_herboost',
+  name: 'Lobito Herboost',
+  faction: 'ENEMY',
+  traits: [],
+  color: '#84CC16',
+  subtitle: '"We are together and bulletproof"',
+  burstHealSkill: {
+    maxTicks: 60,
+    tickInterval: 0.2,
+    healPerTickMultiplier: 1.0,
+    forcedRestSeconds: 5.0,
+    restDurationPerTickUsed: 0.5
+  },
+  stats: { hp: 150, atk: 5, armor: 0, resistance: 0, speed: 8, range: 15, reload: 0.2, dcd: 15.0, cost: 400 },
+  icons: { ...DEFAULT_STAT_ICONS },
+  description: 'Soporte enemigo: cura aliados cercanos cada 0.2s. Si agota sus 60 ticks, se desmaya 5s + 0.5s por tick usado.'
+},
     kitsunito_ninja: {
       id: 'kitsunito_ninja',
       name: 'Kitsunito Ninja',
