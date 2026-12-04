@@ -3,7 +3,7 @@
   "name": "Lobito Trickpound",
   "faction": "ENEMY",
   "traits": [],
-  "color": "#F97316",
+  "color": "#0655D4",
   "subtitle": "\"¿Me ves? ¡JAJA!\"",
   "trickJumpSkill": {
     "airTimeSeconds": 2.0,
