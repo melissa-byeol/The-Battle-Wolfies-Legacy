@@ -137,7 +137,7 @@ const FALLBACK_UNITS = {
     lobito_demoledor: { id: 'lobito_demoledor', name: 'Lobito Demoledor', faction: 'ENEMY', traits: [], color: '#7C3AED', scale: 1.15, structureDamageMultiplier: 3, baseDamageMultiplier: 3, aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 }, stats: { hp: 100, atk: 10, armor: 5, resistance: 0, speed: 3, range: 5, reload: 2.0, dcd: 6.0, cost: 250 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Tanque lento con martillo de trineo: x3 daño contra estructuras y base, plus AoE de 2x2 studs.' },
     lobito_ragefuel: { id: 'lobito_ragefuel', name: 'Lobito Ragefuel', faction: 'ENEMY', traits: [], color: '#EA580C', dynamicReload: { baseReload: 0.75, minReload: 0.3, maxReload: 0.75, hpStep: 15, reloadChangePerStep: 0.05 }, stats: { hp: 300, atk: 15, armor: 10, resistance: 0, speed: 5, range: 3, reload: 0.75, dcd: 6.0, cost: 400 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Tanque agresivo: su recarga se acelera (-0.05s) cada 15 HP perdidos y se ralentiza (+0.05s) cada 15 HP recuperados. Rango: 0.3s - 0.75s.' },
     lobito_herboost: { id: 'lobito_herboost', name: 'Lobito Herboost', faction: 'ENEMY', traits: [], color: '#84CC16', subtitle: '"We are together and bulletproof"', burstHealSkill: { maxTicks: 60, tickInterval: 0.2, healPerTickMultiplier: 1.0, forcedRestSeconds: 5.0, restDurationPerTickUsed: 0.5 }, stats: { hp: 150, atk: 5, armor: 0, resistance: 0, speed: 8, range: 15, reload: 0.2, dcd: 15.0, cost: 400 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Soporte enemigo: cura aliados cercanos cada 0.2s. Si agota sus 60 ticks, se desmaya 5s + 0.5s por tick usado.' },
-    lobito_trickpound: { id: 'lobito_trickpound', name: 'Lobito Trickpound', faction: 'ENEMY', traits: [], color: '#F97316', subtitle: '"¿Me ves? ¡JAJA!"', trickJumpSkill: { airTimeSeconds: 2.0, dodgeChance: 0.5, landingDamage: 10, aoeRadiusStuds: 2, postLandRest: 1.0 }, stats: { hp: 225, atk: 10, armor: 0, resistance: 0, speed: 6, range: 2, reload: 3.0, dcd: 8.0, cost: 300 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Saltador evasivo: permanece en el aire 2s con 50% dodge. Al aterrizar hace 10 DMG fijo + AoE de 2 studs. Ciclo: 2s aire + 1s descanso.' },
+    lobito_trickpound: { id: 'lobito_trickpound', name: 'Lobito Trickpound', faction: 'ENEMY', traits: [], color: '#0655D4', subtitle: '"¿Me ves? ¡JAJA!"', trickJumpSkill: { airTimeSeconds: 2.0, dodgeChance: 0.5, landingDamage: 10, aoeRadiusStuds: 2, postLandRest: 1.0 }, stats: { hp: 225, atk: 10, armor: 0, resistance: 0, speed: 6, range: 2, reload: 3.0, dcd: 8.0, cost: 300 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Saltador evasivo: permanece en el aire 2s con 50% dodge. Al aterrizar hace 10 DMG fijo + AoE de 2 studs. Ciclo: 2s aire + 1s descanso.' },
     kitsunito_ninja: { id: 'kitsunito_ninja', name: 'Kitsunito Ninja', faction: 'ENEMY', traits: ['red'], color: '#EF4444', chapter0Multiplier: 0.5, projectile: { type: 'shuriken', speedPx: 520, radius: 5, color: '#F87171', burstCount: 3, burstInterval: 0.1 }, lowHpBurstSkill: { hpThresholdRatio: 0.5, atkMultiplier: 1.5, blastForwardStuds: 5, blastBackwardStuds: 5, blastDamageMultiplier: 3.0 }, stats: { hp: 100, atk: 5, armor: 0, resistance: 0, speed: 6, range: 9, reload: 1.0 }, icons: { ...DEFAULT_STAT_ICONS } },
     lobito_espadachin_dual: { id: 'lobito_espadachin_dual', name: 'Lobito Espadachín Dual', faction: 'ENEMY', enemyExclusive: true, traits: [], color: '#EC4899', chapter0Multiplier: 0.5, immunities: { stun: true, knockback: true, freeze: false }, knockbackImmune: true, stats: { hp: 300, atk: 20, armor: 0, resistance: 0, speed: 2, range: 5, reload: 0.75 }, icons: { ...DEFAULT_STAT_ICONS } },
     steelfang: { id: 'steelfang', name: 'Steelfang', faction: 'ENEMY', isBoss: true, traits: [], color: '#64748B', scale: 1.35, chapter0Multiplier: 1.0, immunities: { stun: true, knockback: true, freeze: false }, knockbackImmune: true, steelfangKit: { restSeconds: 5.0, backflipStuds: 10, airSlashTravelStuds: 30, airSlashDamageMultiplier: 0.45, airSlashKnockbackStuds: 4, enrageHpThresholdRatio: 0.2, enrageReload: 0.5, enrageRestSeconds: 2.0, enrageSummons: [{ unitId: 'lobito_espadachin_dual', count: 2 }, { unitId: 'kitsunito_ninja', count: 2 }] }, stats: { hp: 1000, atk: 50, armor: 0, resistance: 0, speed: 2, range: 5, reload: 1.0 }, icons: { ...DEFAULT_STAT_ICONS } }
@@ -689,41 +689,150 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
   const dir = isAlly ? 1 : -1;
   for (const unit of units) {
     if (unit.hp <= 0) continue;
-    // === MECÁNICA TRICKPOUND ===
-    if (unit.id === 'lobito_trickpound' && unit.trickJumpSkill && !unit.isStructure) {
-      const skill = unit.trickJumpSkill;
-      if (unit.isAirborne) {
-        unit.airTimer -= dt;
-        if (Math.random() < 0.05) addFloatingText(unit.x, unit.y - 44, '💨 Esquivando...', '#F97316', 0.4);
-        if (unit.airTimer <= 0) {
-          unit.isAirborne = false; unit.airTimer = 0;
-          const landingRangePx = (skill.aoeRadiusStuds || 2) * STUD_TO_PX; let hitCount = 0;
-          for (const ally of opposingUnits) { if (ally.hp > 0 && !ally.isStructure && Math.abs(ally.x - unit.x) <= landingRangePx) { ally.hp = Math.max(0, Math.round((ally.hp - skill.landingDamage) * 10) / 10); addFloatingText(ally.x, ally.y - 28, `💥 -${skill.landingDamage}`, '#EF4444', 0.8); hitCount++; } }
-          if (hitCount === 0) { const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX; if (distToBase <= landingRangePx) { opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - skill.landingDamage) * 10) / 10); addFloatingText(opposingBaseX, battle.laneY - 75, `💥 -${skill.landingDamage}`, '#FBBF24', 0.8); } }
-          unit.postLandTimer = skill.postLandRest || 1.0; setBattleLog(`¡Lobito Trickpound aterrizó causando ${skill.landingDamage} DMG!`);
-        }
-        continue;
-      }
-      if (unit.postLandTimer > 0) { unit.postLandTimer -= dt; if (unit.postLandTimer <= 0) unit.postLandTimer = 0; continue; }
-      if (!unit.isAirborne && unit.postLandTimer === 0) { unit.isAirborne = true; unit.airTimer = skill.airTimeSeconds || 2.0; addFloatingText(unit.x, unit.y - 44, '⬆️ ¡Salto!', '#F97316', 0.8); continue; }
-    }
-    // === MECÁNICA HERBOOST ===
+   // --- LOBITO HERBOOST (Soporte con facción estricta) ---
     if (unit.id === 'lobito_herboost' && unit.burstHealSkill && !unit.isStructure) {
-      const skill = unit.burstHealSkill;
-      if (unit.faintTimer > 0) { unit.faintTimer -= dt; if (Math.random() < 0.05) addFloatingText(unit.x, unit.y - 44, '💤 Recargando...', '#84CC16', 0.3); if (unit.faintTimer <= 0) { unit.faintTimer = 0; unit.healTicksUsed = 0; unit.lastTickTime = battle.elapsed; addFloatingText(unit.x, unit.y - 50, '✅ ¡Despierto!', '#84CC16', 1.0); setBattleLog(`Lobito Herboost (${unit.faction === 'ALLY' ? 'Aliado' : 'Enemigo'}) se ha recuperado completamente.`); } continue; }
-      const targetsToHeal = unit.faction === 'ALLY' ? battle.allies : battle.enemies;
-      const alliesInRange = targetsToHeal.filter(ally => ally.hp > 0 && !ally.isStructure && Math.abs(ally.x - unit.x) <= unit.range * RANGE_TO_PX && ally.hp < ally.maxHp);
-      const timeSinceLastTick = battle.elapsed - unit.lastTickTime;
-      if (alliesInRange.length > 0 && unit.healTicksUsed < skill.maxTicks && timeSinceLastTick >= skill.tickInterval) {
-        const healAmount = Math.round(unit.atk * skill.healPerTickMultiplier * 10) / 10; let healedCount = 0;
-        for (const target of alliesInRange) { target.hp = Math.min(target.maxHp, Math.round((target.hp + healAmount) * 10) / 10); healedCount++; }
-        unit.healTicksUsed += 1; unit.lastTickTime = battle.elapsed;
-        if (healedCount > 0) addFloatingText(unit.x, unit.y - 38, `💚 +${healAmount} (${skill.maxTicks - unit.healTicksUsed} restantes)`, '#84CC16', 0.6);
-        if (unit.healTicksUsed >= skill.maxTicks) { unit.faintTimer = skill.forcedRestSeconds || 5.0; addFloatingText(unit.x, unit.y - 50, `😴 AGOTADO ${skill.forcedRestSeconds}s`, '#EF4444', 1.2); setBattleLog(`Lobito Herboost (${unit.faction === 'ALLY' ? 'Aliado' : 'Enemigo'}) agotó su ráfaga. Desmayado ${skill.forcedRestSeconds}s.`); }
-        continue;
-      }
-      if (alliesInRange.length === 0 && unit.healTicksUsed > 0 && timeSinceLastTick >= 0.5) { unit.healTicksUsed = Math.max(0, unit.healTicksUsed - 1); unit.lastTickTime = battle.elapsed; if (Math.random() < 0.1) addFloatingText(unit.x, unit.y - 44, '🔄 -1 Tick', '#94A3B8', 0.4); continue; }
+        const skill = unit.burstHealSkill;
+        
+        // Inicializar contadores si no existen
+        if (typeof unit.healTicksUsed === 'undefined') unit.healTicksUsed = 0;
+        if (typeof unit.faintTimer === 'undefined') unit.faintTimer = 0;
+        if (typeof unit.lastTickTime === 'undefined') unit.lastTickTime = battle.elapsed;
+
+        // FASE 1: DESMAYO TOTAL
+        if (unit.faintTimer > 0) {
+            unit.faintTimer -= dt;
+            if (Math.random() < 0.05) addFloatingText(unit.x, unit.y - 44, '💤 Recargando...', '#84CC16', 0.3);
+            
+            if (unit.faintTimer <= 0) {
+                unit.faintTimer = 0;
+                unit.healTicksUsed = 0;
+                unit.lastTickTime = battle.elapsed;
+                addFloatingText(unit.x, unit.y - 50, '✅ ¡Despierto!', '#84CC16', 1.0);
+            }
+            continue; // NO SE MUEVE NI HACE NADA DURANTE EL DESMAYO
+        }
+
+        // 🔑 CLAVE: Filtrar SOLO unidades de la MISMA facción
+        const targetsToHeal = unit.faction === 'ALLY' ? battle.allies : battle.enemies;
+        const alliesInRange = targetsToHeal.filter(ally => 
+            ally.hp > 0 && 
+            !ally.isStructure && 
+            Math.abs(ally.x - unit.x) <= unit.range * RANGE_TO_PX && 
+            ally.hp < ally.maxHp
+        );
+        
+        const timeSinceLastTick = battle.elapsed - unit.lastTickTime;
+
+        // CASO A: Hay aliados/enemigos heridos EN RANGO → Cura activa
+        if (alliesInRange.length > 0 && unit.healTicksUsed < skill.maxTicks && timeSinceLastTick >= skill.tickInterval) {
+            const healAmount = Math.round(unit.atk * skill.healPerTickMultiplier * 10) / 10;
+            let healedCount = 0;
+            
+            for (const target of alliesInRange) {
+                target.hp = Math.min(target.maxHp, Math.round((target.hp + healAmount) * 10) / 10);
+                healedCount++;
+            }
+            
+            unit.healTicksUsed += 1;
+            unit.lastTickTime = battle.elapsed;
+            
+            if (healedCount > 0) addFloatingText(unit.x, unit.y - 38, `💚 +${healAmount} (${skill.maxTicks - unit.healTicksUsed} restantes)`, '#84CC16', 0.6);
+            
+            if (unit.healTicksUsed >= skill.maxTicks) {
+                unit.faintTimer = skill.forcedRestSeconds || 5.0;
+                addFloatingText(unit.x, unit.y - 50, `😴 AGOTADO ${skill.forcedRestSeconds}s`, '#EF4444', 1.2);
+            }
+            continue; // NO SE MUEVE MIENTRAS CURA
+        }
+
+        // CASO B: No hay objetivos heridos pero tiene ticks → Regen pasiva lenta
+        if (alliesInRange.length === 0 && unit.healTicksUsed > 0 && timeSinceLastTick >= 0.5) {
+            unit.healTicksUsed = Math.max(0, unit.healTicksUsed - 1);
+            unit.lastTickTime = battle.elapsed;
+            if (Math.random() < 0.1) addFloatingText(unit.x, unit.y - 44, '🔄 -1 Tick', '#94A3B8', 0.4);
+            continue; // TAMPOCO SE MUEVE
+        }
+        
+        // CASO C: Tiene todos los ticks disponibles → Se mueve normal
     }
+
+    // --- LOBITO TRICKPOUND (Salto proactivo al detectar enemigos) ---
+    if (unit.id === 'lobito_trickpound' && unit.trickJumpSkill && !unit.isStructure) {
+        const skill = unit.trickJumpSkill;
+        
+        if (typeof unit.isAirborne === 'undefined') unit.isAirborne = false;
+        if (typeof unit.airTimer === 'undefined') unit.airTimer = 0;
+        if (typeof unit.postLandTimer === 'undefined') unit.postLandTimer = 0;
+        if (typeof unit.jumpCooldown === 'undefined') unit.jumpCooldown = 0;
+
+        // FASE 1: EN EL AIRE
+        if (unit.isAirborne) {
+            unit.airTimer -= dt;
+            if (Math.random() < 0.05) addFloatingText(unit.x, unit.y - 44, '💨 Esquivando...', '#0655D4', 0.4);
+            
+            if (unit.airTimer <= 0) {
+                unit.isAirborne = false;
+                unit.airTimer = 0;
+                
+                // Daño de aterrizaje AoE
+                const landingRangePx = (skill.aoeRadiusStuds || 2) * STUD_TO_PX;
+                let hitCount = 0;
+                for (const ally of opposingUnits) {
+                    if (ally.hp > 0 && !ally.isStructure && Math.abs(ally.x - unit.x) <= landingRangePx) {
+                        ally.hp = Math.max(0, Math.round((ally.hp - skill.landingDamage) * 10) / 10);
+                        addFloatingText(ally.x, ally.y - 28, `💥 -${skill.landingDamage}`, '#EF4444', 0.8);
+                        hitCount++;
+                    }
+                }
+                if (hitCount === 0) {
+                    const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+                    if (distToBase <= landingRangePx) {
+                        opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - skill.landingDamage) * 10) / 10);
+                        addFloatingText(opposingBaseX, battle.laneY - 75, `💥 -${skill.landingDamage}`, '#FBBF24', 0.8);
+                    }
+                }
+                
+                unit.postLandTimer = skill.postLandRest || 1.0;
+                setBattleLog(`¡Lobito Trickpound aterrizó causando ${skill.landingDamage} DMG!`);
+            }
+            continue; // NO SE MUEVE EN EL AIRE
+        }
+
+        // FASE 2: RECARGA POST-ATERRIZAJE
+        if (unit.postLandTimer > 0) {
+            unit.postLandTimer -= dt;
+            if (unit.postLandTimer <= 0) unit.postLandTimer = 0;
+            continue;
+        }
+
+        // FASE 3: COOLDOWN DE SALTO
+        if (unit.jumpCooldown > 0) {
+            unit.jumpCooldown -= dt;
+        }
+
+        // FASE 4: INICIAR SALTO PROACTIVO
+        const jumpDetectionRangePx = (unit.range + 4) * RANGE_TO_PX;
+        let enemyNearby = false;
+        for (const foe of opposingUnits) {
+            if (foe.hp > 0 && !foe.isStructure) {
+                const dist = Math.abs(foe.x - unit.x);
+                if (dist <= jumpDetectionRangePx) {
+                    enemyNearby = true;
+                    break;
+                }
+            }
+        }
+        
+        const distToEnemyBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+        if (!enemyNearby && distToEnemyBase <= jumpDetectionRangePx) enemyNearby = true;
+
+        if (enemyNearby && unit.jumpCooldown <= 0 && !unit.isAirborne && unit.postLandTimer === 0) {
+            unit.isAirborne = true;
+            unit.airTimer = skill.airTimeSeconds || 2.0;
+            unit.jumpCooldown = (skill.airTimeSeconds || 2.0) + (skill.postLandRest || 1.0) + 0.5;
+            addFloatingText(unit.x, unit.y - 44, '⬆️ ¡Salto!', '#0655D4', 0.8);
+            continue; // Skip movimiento normal al saltar
+        }
     // Actualizar recarga dinámica de Ragefuel
     if (unit.dynamicReload && !unit.isStructure) { const lostHp = unit.maxHp - unit.hp; const stepsLost = Math.floor(lostHp / unit.dynamicReload.hpStep); let newReload = unit.dynamicReload.baseReload - (stepsLost * unit.dynamicReload.reloadChangePerStep); newReload = Math.max(unit.dynamicReload.minReload, Math.min(unit.dynamicReload.maxReload, newReload)); if (Math.abs(unit.reload - newReload) > 0.01) unit.reload = newReload; }
     if (typeof unit.ttl === 'number') { unit.ttl -= dt; if (unit.ttl <= 0) { unit.hp = 0; addFloatingText(unit.x, unit.y - 32, '💥 Pared expirada', '#94a3b8'); continue; } }
