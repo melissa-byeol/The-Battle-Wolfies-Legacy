@@ -159,7 +159,8 @@ const UNIT_PATHS = {
     lil_steelfang: 'units/allies/lil_steelfang.json',
     lobita_volleyball: 'units/allies/lobita_volleyball.json',
     lobito_trainee: 'units/allies/lobito_trainee.json',
-    gamma_w: 'units/allies/gamma_w.json'
+    gamma_w: 'units/allies/gamma_w.json',
+    lobito_demoledor: 'units/allies/lobito_demoledor.json' // <--- AÑADIR ESTA LÍNEA
   },
   enemies: {
     lobito: 'units/enemies/lobito.json',
@@ -586,7 +587,7 @@ const FALLBACK_UNITS = {
       level10: { hp: 420, atk: 60 },
       icons: { ...DEFAULT_STAT_ICONS },
       description: 'Evan Morgan Walker - Gammalord Wolfbrid. Híbrido experimental con espada Biograft verde: aplica Weaken (+50% daño recibido) y Offedefense (+15 HP tras el primer golpe y contraataque x10 ATK, apagando su escudo 5s).'
-    }
+    },
   },
   enemies: {
     lobito: {
@@ -1535,7 +1536,8 @@ const defaultUnitLevels = () => ({
   lobito_callejero: 1,
   lobita_volleyball: 1,
   lobito_trainee: 1,
-  gamma_w: 1
+  gamma_w: 1,
+  lobito_demoledor: 1, // <--- AÑADIR ESTA LÍNEA
 });
 const defaultSave = () => ({
   wolfichas: 200,
