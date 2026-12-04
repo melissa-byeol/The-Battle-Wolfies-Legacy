@@ -31,7 +31,7 @@
     "hp": 375,
     "atk": 60,
     "armor": 30
-  }
+  },
   "icons": {
     "hp": "health-icon.png",
     "atk": "damage-icon.png",
