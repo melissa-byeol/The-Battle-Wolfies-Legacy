@@ -81,6 +81,7 @@ const UNIT_PATHS = {
     lobita_volleyball: 'units/allies/lobita_volleyball.json',
     lobito_trainee: 'units/allies/lobito_trainee.json',
     gamma_w: 'units/allies/gamma_w.json',
+    lobito_medico: 'units/allies/lobito_medico.json',
     lobito_demoledor: 'units/allies/lobito_demoledor.json'
   },
   enemies: {
@@ -121,6 +122,41 @@ const FALLBACK_UNITS = {
     lobita_volleyball: { id: 'lobita_volleyball', name: 'Lobita Volleyball', subtitle: 'Precisión en la cancha', faction: 'ALLY', category: 'Common', rarity: 'Common', color: '#4AFFFF', targeting: 'furthest_or_boss', projectile: { type: 'volleyball', speedPx: 450, radius: 6, color: '#4AFFFF' }, stats: { hp: 40, atk: 15, armor: 0, resistance: 0, speed: 3, range: 32, reload: 2.0, dcd: 7.0, cost: 300 }, level10: { hp: 165, atk: 55 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Precisión Irregular: apunta al enemigo más retrasado dentro de su rango (32); si hay un jefe, prioriza automáticamente al jefe (Single Target).' },
     lobito_trainee: { id: 'lobito_trainee', name: 'Lobito Trainee', subtitle: '¿Cómo se disparaba? T~T', faction: 'ALLY', category: 'Common', rarity: 'Common', color: '#86A7B0', antiTraits: ['dark'], antiTraitBonus: { dmgMultiplier: 1.0, defenseMultiplier: 1.0 }, projectile: { type: 'bullet', speedPx: 540, radius: 3, color: '#86A7B0' }, stats: { hp: 30, atk: 5, armor: 0, resistance: 0, speed: 4, range: 12, reload: 0.6, reloadContraOscuros: 0.45, dcd: 2.0, cost: 50 }, level10: { hp: 125, atk: 20 }, icons: { ...DEFAULT_STAT_ICONS }, description: '"¿Cómo se disparaba? T~T". Económico y spameable. Su envidia competitiva frente a enemigos Oscuros reduce su recarga a 0.45s contra ellos.' },
     gamma_w: { id: 'gamma_w', name: 'Gamma-W', subtitle: 'Evan Morgan Walker - Gammalord Wolfbrid', faction: 'ALLY', category: 'Legendary', rarity: 'Legendary', color: '#048724', weakenOnHit: { enabled: true, durationSeconds: 3.0 }, offedefense: { enabled: true, healAmount: 15, counterMultiplier: 10, shieldCooldownSeconds: 5.0 }, stats: { hp: 100, atk: 15, armor: 0, resistance: -0.2, speed: 6, range: 5, reload: 1.0, dcd: 10.0, cost: 400 }, level10: { hp: 420, atk: 60 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Evan Morgan Walker - Gammalord Wolfbrid. Híbrido experimental con espada Biograft verde: aplica Weaken (+50% daño recibido) y Offedefense (+15 HP tras el primer golpe y contraataque x10 ATK, apagando su escudo 5s).' },
+    lobito_medico: {
+  id: 'lobito_medico',
+  name: 'Lobito Medico',
+  subtitle: '"¡Toma tu jarabe!"',
+  faction: 'ALLY',
+  category: 'Common',
+  rarity: 'Common',
+  color: '#EC4899', // Rosa médico
+  
+  unlockRequirement: { stageCleared: '1-2', currency: 'wolfichas', cost: 600 },
+  
+  // Mecánica única: Curación manual por clic
+  manualHealSkill: {
+    healAmountMultiplier: 1.0, // Cura equivalente a su ATK actual
+    rangeStuds: 15,            // Rango masivo (15 adelante y atrás)
+    cooldownSeconds: 2.0,      // Recarga entre curas manuales
+    projectileSpeedPx: 400,    // Velocidad del frasquito
+    projectileColor: '#F472B6' // Color del jarabe
+  },
+  
+  stats: { 
+    hp: 30, 
+    atk: 6, 
+    armor: 0, 
+    resistance: 0, 
+    speed: 6, 
+    range: 15, 
+    reload: 2.0, 
+    dcd: 4.0, 
+    cost: 90 
+  },
+  level10: { hp: 120, atk: 24 }, // Escala bien para curas más potentes
+  icons: { ...DEFAULT_STAT_ICONS },
+  description: 'Soporte táctico: no ataca. Lanza frascos de jarabe a aliados clickeados dentro de 15 studs. Cura cantidad igual a su ATK.'
+},
     lobito_demoledor: { id: 'lobito_demoledor', name: 'Lobito Demoledor', faction: 'ALLY', category: 'Adventure', color: '#7C3AED', scale: 1.15, structureDamageMultiplier: 3, baseDamageMultiplier: 3, aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 }, unlockRequirement: { stageCleared: '1-4', cost: 3000 }, stats: { hp: 100, atk: 10, armor: 5, resistance: 0, speed: 3, range: 5, reload: 2.0, dcd: 6.0, cost: 250 }, level10: { hp: 375, atk: 60, armor: 30}, icons: { ...DEFAULT_STAT_ICONS }, description: 'Tanque lento con martillo de trineo: x3 daño contra estructuras y base, plus AoE de 2x2 studs.' }
   },
   enemies: {
@@ -165,7 +201,7 @@ const CHAPTER_1_STAGES = [
 ];
 const SAVE_KEY = 'battle_wolfies_save_v8';
 const defaultShopUpgrades = () => ({ strongerGeneratorLevel: 0, bagCapacityLevel: 0, budgetBoostLevel: 0, ballistaTower: false, investorGenerator: false, hammerTower: false, nextGenGenerator: false });
-const defaultUnitLevels = () => ({ lobito: 1, lobito_obrero: 1, lobito_espadachin: 1, lobito_resortero: 1, lobito_bateador: 1, lobito_vagabundo: 1, lobito_primitivo: 1, lobita_daga_agil: 1, lobito_katana: 1, lobito_dodgeball: 1, lobito_paintball: 1, lobito_patinador: 1, lobito_demoledor: 1, lobito_ragefuel: 1, lobito_herboost: 1, lobito_trickpound: 1, lil_steelfang: 1, lobito_callejero: 1, lobita_volleyball: 1, lobito_trainee: 1, gamma_w: 1 });
+const defaultUnitLevels = () => ({ lobito: 1, lobito_obrero: 1, lobito_espadachin: 1, lobito_resortero: 1, lobito_bateador: 1, lobito_vagabundo: 1, lobito_primitivo: 1, lobita_daga_agil: 1, lobito_katana: 1, lobito_dodgeball: 1, lobito_paintball: 1, lobito_patinador: 1, lobito_demoledor: 1, lobito_ragefuel: 1, lobito_herboost: 1, lobito_trickpound: 1, lil_steelfang: 1, lobito_callejero: 1, lobita_volleyball: 1, lobito_trainee: 1, gamma_w: 1, lobito_medico: 1 });
 const defaultSave = () => ({ wolfichas: 200, normalWhistles: 0, wolfilletes: 0, maxLoadoutSlots: 4, unlockedAllies: ['lobito'], loadout: ['lobito'], unitLevels: defaultUnitLevels(), shopUpgrades: defaultShopUpgrades(), clearedStages: [], dailyStreak: 0, masteryProgress: { lobito_callejero: { surviveCompletions: 0, enemyLobitosDefeatedByLobito: 0, totalDamageDealt: 0 } }, lastDailyClaimDate: null });
 let saveData = loadSave();
 let unitDB = { allies: {}, enemies: {} };
@@ -299,7 +335,58 @@ function getAllyStatsAtLevel(unitId, level) {
   const lv10Hp = baseUnit.level10?.hp ?? baseUnit.stats.hp * 4; const lv10Atk = baseUnit.level10?.atk ?? baseUnit.stats.atk * 3.5;
   return { ...baseUnit.stats, hp: Math.round(baseUnit.stats.hp + (lv10Hp - baseUnit.stats.hp) * t), atk: Math.round(baseUnit.stats.atk + (lv10Atk - baseUnit.stats.atk) * t) };
 }
-function getUpgradeCost(currentLevel) { return 100 + currentLevel * 75; }
+function getUpgradeCost(unitId, currentLevel) {
+  // Obtener definición de la unidad para verificar rareza y nombre
+  const def = unitDB.allies[unitId] || FALLBACK_UNITS.allies[unitId];
+  if (!def) return 100 + currentLevel * 75; // Fallback seguro por defecto
+
+  const rarity = def.rarity || 'Common';
+  const isLilBoss = def.isLilBoss || false;
+  const name = def.id || '';
+
+  // --- GRUPO 1: Básicos / Adventure iniciales ---
+  // Lobito, Lobito Callejero, Lobito Obrero
+  if (['lobito', 'lobito_callejero', 'lobito_obrero'].includes(name)) {
+    return 100 + currentLevel * 75;
+  }
+
+  // --- GRUPO 2: Espadachín, Resortero, Paintball y Common ---
+  if (['lobito_espadachin', 'lobito_resortero', 'lobito_paintball'].includes(name) || rarity === 'Common') {
+    return 300 + (300 * (currentLevel - 1));
+  }
+
+  // --- GRUPO 3: Dodgeball, Daga Ágil, Katana, Demoledor y Rare ---
+  if (['lobito_dodgeball', 'lobita_daga_agil', 'lobito_katana', 'lobito_demoledor'].includes(name) || rarity === 'Rare') {
+    return 300 + (300 * ((currentLevel + 1) * 0.5));
+  }
+
+  // --- GRUPO 4: Épicos + Lil Bosses Tier 1 ---
+  const epicTierNames = ['lil_steelfang', 'lil_miss_pain_tress', 'lil_jetblast', 'lil_captain_blazester'];
+  if (rarity === 'Epic' || (isLilBoss && epicTierNames.includes(name))) {
+    return 1000 + (500 * currentLevel);
+  }
+
+  // --- GRUPO 5: Legendarios + Lil Bosses Tier 2 ---
+  const legendaryTierNames = ['lil_doomharbinger', 'lil_dj_raffdical', 'lil_doctor_blinding', 'lil_shadician'];
+  if (rarity === 'Legendary' || (isLilBoss && legendaryTierNames.includes(name))) {
+    return 1000 + (1000 * currentLevel);
+  }
+
+  // --- GRUPO 6: Lil Bosses Premium (Turkprince, Hawxker) ---
+  const premiumTierNames = ['lil_turkprince', 'lil_hawxker_exec'];
+  if (isLilBoss && premiumTierNames.includes(name)) {
+    return 2000 + (500 * (currentLevel + 1));
+  }
+
+  // Fallback genérico por rareza si no coincide con ningún grupo específico
+  switch (rarity) {
+    case 'Common': return 300 + (300 * (currentLevel - 1));
+    case 'Rare': return 300 + (300 * ((currentLevel + 1) * 0.5));
+    case 'Epic': return 1000 + (500 * currentLevel);
+    case 'Legendary': return 1000 + (1000 * currentLevel);
+    default: return 100 + currentLevel * 75;
+  }
+}
 function getUnlockInfo(unit) {
   if (unit.id === 'lobito_callejero' || unit.unlock?.type === 'mastery') { const mState = getCallejeroMasteryState(); return { canPurchase: false, cost: 0, currency: 'wolfichas', currencyLabel: '¢', stageLabel: `Maestría Lobito (20s: ${mState.survivePct}% | Bajas: ${mState.killsCount}/20 | Daño: ${mState.dmgCount}/20000)` }; }
   if (unit.unlockChallenge) return { canPurchase: false, cost: 0, currency: 'wolfichas', currencyLabel: '¢', stageLabel: 'Revancha vs Steelfang (Reto Special)' };
@@ -490,7 +577,7 @@ function ensureCampControls(panelCamp, grid) {
 function getCampSortValue(entry, sortKey) { const { unit, stats, level, dps } = entry; switch (sortKey) { case 'cost': return Number(stats?.cost) || 0; case 'level': return Number(level) || 1; case 'hp': return Number(stats?.hp) || 0; case 'atk': return Number(stats?.atk) || 0; case 'speed': return Number(stats?.speed) || 0; case 'dps': return Number(dps) || 0; default: return 0; } }
 function renderCampUnits() {
   const grid = document.getElementById('camp-units-grid'); if (!grid) return; const panelCamp = document.getElementById('panel-camp'); if (panelCamp) ensureCampControls(panelCamp, grid); grid.innerHTML = ''; updateCurrencyUI();
-  const entries = Object.values(unitDB.allies).map((unit) => { const isUnlocked = saveData.unlockedAllies.includes(unit.id); const isEquipped = saveData.loadout.includes(unit.id); const level = saveData.unitLevels[unit.id] || 1; const stats = getAllyStatsAtLevel(unit.id, level); const dps = getUnitDps(stats); const upgCost = getUpgradeCost(level); const unlockInfo = getUnlockInfo(unit); const category = getUnitCategory(unit); const specialties = getUnitSpecialties(unit); return { unit, isUnlocked, isEquipped, level, stats, dps, upgCost, unlockInfo, category, specialties }; });
+  const entries = Object.values(unitDB.allies).map((unit) => { const isUnlocked = saveData.unlockedAllies.includes(unit.id); const isEquipped = saveData.loadout.includes(unit.id); const level = saveData.unitLevels[unit.id] || 1; const stats = getAllyStatsAtLevel(unit.id, level); const dps = getUnitDps(stats);const upgCost = getUpgradeCost(unit.id, level); const unlockInfo = getUnlockInfo(unit); const category = getUnitCategory(unit); const specialties = getUnitSpecialties(unit); return { unit, isUnlocked, isEquipped, level, stats, dps, upgCost, unlockInfo, category, specialties }; });
   let filtered = entries.filter((entry) => { if (campState.activeTab !== 'All' && entry.category !== campState.activeTab) return false; if (campState.onlyUnlocked && !entry.isUnlocked) return false; if (!unitMatchesSpecialtyFilter(entry.unit, campState.specialties)) return false; return true; });
   if (campState.sortBy) { const mult = campState.sortDir === 'asc' ? 1 : -1; filtered = [...filtered].sort((a, b) => { const diff = (getCampSortValue(a, campState.sortBy) - getCampSortValue(b, campState.sortBy)) * mult; if (diff !== 0) return diff; return String(a.unit.name).localeCompare(String(b.unit.name)); }); }
   if (filtered.length === 0) { const emptyMsg = document.createElement('p'); emptyMsg.style.cssText = 'color:#94a3b8;font-size:0.9rem;padding:12px 0;'; emptyMsg.textContent = `No hay unidades en "${campState.activeTab}" con los filtros actuales.`; grid.appendChild(emptyMsg); return; }
@@ -682,8 +769,8 @@ function updateBurstQueue(dt) {
   battle.burstQueue = remaining;
 }
 function updateProjectiles(dt) {
-  for (const p of battle.projectiles) { p.x += p.dir * p.speedPx * dt; const totalSpan = Math.max(20, Math.abs(p.targetX - p.startX)); const traveled = Math.abs(p.x - p.startX); const progress = Math.min(1, traveled / totalSpan); const arcLift = Math.sin(progress * Math.PI) * 18; p.renderY = p.y - arcLift; const reachedTarget = p.dir === 1 ? p.x >= p.targetX : p.x <= p.targetX; if (!reachedTarget) continue; p.done = true; const shooterList = p.isAlly ? battle.allies : battle.enemies; const attacker = shooterList.find((u) => u.instanceId === p.attackerInstanceId) || { faction: p.isAlly ? 'ALLY' : 'ENEMY', traits: [], antiTraits: [], antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 } }; if (p.hitsBase) { const baseObj = p.isAlly ? battle.enemyBase : battle.allyBase; const baseX = p.isAlly ? battle.enemyBaseX : battle.allyBaseX; const baseMult = attacker.baseDamageMultiplier || 1; baseObj.hp = Math.max(0, Math.round((baseObj.hp - p.damage * baseMult) * 10) / 10); addFloatingText(baseX, battle.laneY - 75, `-${p.damage * baseMult}`, '#fbbf24'); if (attacker?.id === 'lobito_katana' && battle?.challengeTracker) battle.challengeTracker.katanaBaseHits += 1; } else { const opposingList = p.isAlly ? battle.enemies : battle.allies; let target = opposingList.find((u) => u.instanceId === p.targetInstanceId && u.hp > 0); if (!target) { let bestDist = 32; for (const candidate of opposingList) { if (candidate.hp <= 0) continue; const d = Math.abs(candidate.x - p.x); if (d <= bestDist) { bestDist = d; target = candidate; } } } if (target) { applyDamageToUnit(attacker, target, p.damage, p.isAlly ? '#38bdf8' : '#67C8F5'); if (p.knockbackOnHit?.enabled) { const pushed = applyKnockback(target, p.isAlly, p.knockbackOnHit.distancePx || 18); if (pushed) addFloatingText(target.x, target.y - 44, '↩', '#FB7185', 0.65); } } } }
-  battle.projectiles = battle.projectiles.filter((p) => !p.done);
+  for (const p of battle.projectiles) { p.x += p.dir * p.speedPx * dt; const totalSpan = Math.max(20, Math.abs(p.targetX - p.startX)); const traveled = Math.abs(p.x - p.startX); const progress = Mathntinue; p.done = true; const shooterList = p.isAlly ? battle.allies : battle.enemies; const attacker = shooterList.find((u) => u.instanceId === p.attackerInstanceId) || { faction: p.isAlly ? 'ALLY' : 'ENEMY', traits: [], antiTraits: [], antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 } }; if (p.hitsBase) { const baseObj = p.isAlly ? battle.enemyBase : battle.allyBase; const baseX = p.isAlly ? battle.enemyBaseX : battle.allyBaseX; const baseMult = attacker.baseDamageMultiplier || 1; baseObj.hp = Math.max(0, Math.round((baseObj.hp - p.damage * baseMult) * 10) / 10); addFloatingText(baseX, battle.laneY - 75, `-${p.damage * baseMult}`, '#fbbf24'); if (attacker?.id === 'lobito_katana' && battle?.challengeTracker) battle.challengeTracker.katanaBaseHits += 1; } else { const opposingList = p.isAlly ? battle.enemies : battle.allies; let target = opposingList.find((u) => u.instanceId === p.targetInstanceId && u.hp > 0); if (!target) { let bestDist = 32; for (const candidate of opposingList) { if (candidate.hp <= 0) continue; const d = Math.abs(candidate.x - p.x); if (d <= bestDist) { bestDist = d; target = candidate; } } } if (target) { applyDamageToUnit(attacker, target, p.damage, p.isAlly ? '#38bdf8' : '#67C8F5'); if (p.knockbackOnHit?.enabled) { const pushed = applyKnockback(target, p.isAlly, p.knockbackOnHit.distancePx || 18); if (pushed) addFloatingText(target.x, target.y - 44, '↩', '#FB7185', 0.65); } } } }
+  
 }
 function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, isAlly, dt) {
     const dir = isAlly ? 1 : -1;
@@ -840,6 +927,66 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
             }
         }
 
+        // --- LOBITO MEDICO (Curación Manual por Clic) ---
+if (unit.id === 'lobito_medico' && unit.manualHealSkill && !unit.isStructure) {
+    const skill = unit.manualHealSkill;
+    
+    // Inicializar contadores si no existen
+    if (typeof unit.lastManualHealTime === 'undefined') unit.lastManualHealTime = -999;
+    if (typeof unit.pendingHealTargetId === 'undefined') unit.pendingHealTargetId = null;
+
+    // Verificar si hay una orden de cura pendiente (gestionada por interfaz)
+    if (unit.pendingHealTargetId) {
+        const now = battle.elapsed;
+        const timeSinceLastHeal = now - unit.lastManualHealTime;
+        
+        // Buscar al objetivo aliado
+        const targetAlly = battle.allies.find(a => a.instanceId === unit.pendingHealTargetId && a.hp > 0);
+        
+        // Si existe, está en rango y pasó el cooldown
+        if (targetAlly && timeSinceLastHeal >= skill.cooldownSeconds) {
+            const dist = Math.abs(targetAlly.x - unit.x);
+            const rangePx = skill.rangeStuds * RANGE_TO_PX;
+            
+            if (dist <= rangePx) {
+                // LANZAR FRASCO DE JARABE
+                const healAmount = Math.round(unit.atk * skill.healAmountMultiplier * 10) / 10;
+                
+                // Crear proyectil visual de cura
+                battle.projectiles.push({
+                    x: unit.x,
+                    y: unit.y - 16,
+                    startX: unit.x,
+                    targetX: targetAlly.x,
+                    dir: targetAlly.x > unit.x ? 1 : -1,
+                    speedPx: skill.projectileSpeedPx,
+                    radius: 5,
+                    color: skill.projectileColor,
+                    damage: 0, // No hace daño
+                    isHeal: true, // Bandera especial
+                    healAmount: healAmount,
+                    targetInstanceId: targetAlly.instanceId,
+                    isAlly: true,
+                    attackerInstanceId: unit.instanceId,
+                    hitsBase: false
+                });
+                
+                unit.lastManualHealTime = now;
+                unit.pendingHealTargetId = null; // Limpiar orden tras lanzar
+                
+                addFloatingText(unit.x, unit.y - 44, '💊 ¡Jarabe!', '#EC4899', 0.8);
+            } else {
+                // Si se salió de rango, cancelar orden
+                unit.pendingHealTargetId = null;
+            }
+        }
+    }
+    
+    // El Lobito Médico NUNCA ataca ni se mueve hacia enemigos. 
+    // Solo se mueve si no tiene orden de cura y quiere reposicionarse (opcional)
+    // Por ahora, lo dejamos estático o con movimiento básico si no tiene target.
+    continue; // Saltar lógica de ataque normal
+}
         // =========================================================
         // LÓGICA GENERAL DE UNIDADES (RAGEFUEL, ESTRUCTURAS, COMBATE)
         // =========================================================
