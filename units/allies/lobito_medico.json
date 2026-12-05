@@ -6,7 +6,6 @@
   "category": "Common",
   "rarity": "Common",
   "color": "#EC4899",
-  "isCubic": true,
   
   "unlockRequirement": { 
     "stageCleared": "1-2", 
@@ -39,6 +38,16 @@
     "atk": 24 
   },
   
-  "icons": { ...DEFAULT_STAT_ICONS },
+"icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  },
   "description": "Soporte táctico cúbico: no ataca. Lanza frascos de jarabe a aliados clickeados dentro de 15 studs. Cura cantidad igual a su ATK."
 }
