@@ -806,20 +806,87 @@ function updateProjectiles(dt) {
     const reachedTarget = p.dir === 1 ? p.x >= p.targetX : p.x <= p.targetX; 
     if (!reachedTarget) continue; 
     
-    // ✅ AQUÍ PEGAS EL NUEVO BLOQUE PARA CURAS DEL MÉDICO
-    if (p.isHeal) {
-        p.done = true;
-        const targetList = p.isAlly ? battle.allies : battle.enemies;
-        const target = targetList.find(u => u.instanceId === p.targetInstanceId);
-        
-        if (target && target.hp > 0) {
-            target.hp = Math.min(target.maxHp, Math.round((target.hp + p.healAmount) * 10) / 10);
-            addFloatingText(target.x, target.y - 38, `💚 +${p.healAmount}`, '#4ADE80', 0.8);
-        }
-        continue; // Saltar lógica de daño normal
-    }
-    // ✅ FIN DEL BLOQUE NUEVO
+   // --- LOBITO MEDICO (Curación Manual + Movimiento de Vigilancia) ---
+if (unit.id === 'lobito_medico' && unit.manualHealSkill && !unit.isStructure) {
+    const skill = unit.manualHealSkill;
+    
+    // Inicializar contadores si no existen
+    if (typeof unit.lastManualHealTime === 'undefined') unit.lastManualHealTime = -999;
+    if (typeof unit.pendingHealTargetId === 'undefined') unit.pendingHealTargetId = null;
 
+    let isBusy = false; // Bandera para saber si debe quedarse quieto curando
+
+    // Verificar si hay una orden de cura pendiente
+    if (unit.pendingHealTargetId) {
+        const now = battle.elapsed;
+        const timeSinceLastHeal = now - unit.lastManualHealTime;
+        
+        // Buscar al objetivo aliado
+        const targetAlly = battle.allies.find(a => a.instanceId === unit.pendingHealTargetId && a.hp > 0);
+        
+        // Si existe, está en rango y pasó el cooldown
+        if (targetAlly && timeSinceLastHeal >= skill.cooldownSeconds) {
+            const dist = Math.abs(targetAlly.x - unit.x);
+            const rangePx = skill.rangeStuds * RANGE_TO_PX;
+            
+            if (dist <= rangePx) {
+                // LANZAR FRASCO DE JARABE
+                const healAmount = Math.round(unit.atk * skill.healAmountMultiplier * 10) / 10;
+                
+                battle.projectiles.push({
+                    x: unit.x,
+                    y: unit.y - 16,
+                    startX: unit.x,
+                    targetX: targetAlly.x,
+                    dir: targetAlly.x > unit.x ? 1 : -1,
+                    speedPx: skill.projectileSpeedPx,
+                    radius: 5,
+                    color: skill.projectileColor,
+                    damage: 0,
+                    isHeal: true,
+                    healAmount: healAmount,
+                    targetInstanceId: targetAlly.instanceId,
+                    isAlly: true,
+                    attackerInstanceId: unit.instanceId,
+                    hitsBase: false
+                });
+                
+                unit.lastManualHealTime = now;
+                unit.pendingHealTargetId = null;
+                addFloatingText(unit.x, unit.y - 44, '💊 ¡Jarabe!', '#EC4899', 0.8);
+                isBusy = true; // Se queda quieto un momento tras lanzar
+            } else {
+                // Si se salió de rango, cancelar orden
+                unit.pendingHealTargetId = null;
+            }
+        } else if (targetAlly) {
+             isBusy = true; // Esperando cooldown, se queda mirando al aliado
+        }
+    }
+
+    // Si NO está ocupado curando, hace su movimiento de vigilancia
+    if (!isBusy) {
+        // Zona segura: entre 80 y 120 studs de la base aliada
+        const centerZone = battle.allyBaseX + 100; 
+        const patrolRange = 20 * STUD_TO_PX; // Rango de movimiento de 20 studs
+        
+        // Usar seno del tiempo para crear un movimiento oscilatorio suave
+        // Cambia el '2' para ajustar la velocidad del patrullaje
+        const wave = Math.sin(battle.elapsed * 2) * patrolRange;
+        
+        // Objetivo de posición actual
+        const targetX = centerZone + wave;
+        
+        // Moverse suavemente hacia ese punto (lerp simple)
+        const diff = targetX - unit.x;
+        if (Math.abs(diff) > 1) {
+            // *0.5 para que sea más tranquilo, como vigilando
+            unit.x += Math.sign(diff) * unit.speed * SPEED_TO_PX * dt * 0.5; 
+        }
+    }
+    
+    continue; // Saltar lógica de ataque normal (el médico nunca ataca)
+}
     p.done = true; 
     const shooterList = p.isAlly ? battle.allies : battle.enemies; 
     const attacker = shooterList.find((u) => u.instanceId === p.attackerInstanceId) || { faction: p.isAlly ? 'ALLY' : 'ENEMY', traits: [], antiTraits: [], antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 } }; 
