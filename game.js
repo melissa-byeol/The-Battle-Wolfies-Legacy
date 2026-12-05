@@ -123,37 +123,40 @@ const FALLBACK_UNITS = {
     lobito_trainee: { id: 'lobito_trainee', name: 'Lobito Trainee', subtitle: '¿Cómo se disparaba? T~T', faction: 'ALLY', category: 'Common', rarity: 'Common', color: '#86A7B0', antiTraits: ['dark'], antiTraitBonus: { dmgMultiplier: 1.0, defenseMultiplier: 1.0 }, projectile: { type: 'bullet', speedPx: 540, radius: 3, color: '#86A7B0' }, stats: { hp: 30, atk: 5, armor: 0, resistance: 0, speed: 4, range: 12, reload: 0.6, reloadContraOscuros: 0.45, dcd: 2.0, cost: 50 }, level10: { hp: 125, atk: 20 }, icons: { ...DEFAULT_STAT_ICONS }, description: '"¿Cómo se disparaba? T~T". Económico y spameable. Su envidia competitiva frente a enemigos Oscuros reduce su recarga a 0.45s contra ellos.' },
     gamma_w: { id: 'gamma_w', name: 'Gamma-W', subtitle: 'Evan Morgan Walker - Gammalord Wolfbrid', faction: 'ALLY', category: 'Legendary', rarity: 'Legendary', color: '#048724', weakenOnHit: { enabled: true, durationSeconds: 3.0 }, offedefense: { enabled: true, healAmount: 15, counterMultiplier: 10, shieldCooldownSeconds: 5.0 }, stats: { hp: 100, atk: 15, armor: 0, resistance: -0.2, speed: 6, range: 5, reload: 1.0, dcd: 10.0, cost: 400 }, level10: { hp: 420, atk: 60 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Evan Morgan Walker - Gammalord Wolfbrid. Híbrido experimental con espada Biograft verde: aplica Weaken (+50% daño recibido) y Offedefense (+15 HP tras el primer golpe y contraataque x10 ATK, apagando su escudo 5s).' },
     lobito_medico: {
-      id: 'lobito_medico',
-      name: 'Lobito Medico',
-      subtitle: '"¡Toma tu jarabe!"',
-      faction: 'ALLY',
-      category: 'Common',
-      rarity: 'Common',
-      color: '#EC4899', // Rosa médico
-      unlockRequirement: { stageCleared: '1-2', currency: 'wolfichas', cost: 600 },
-      // Mecánica única: Curación manual por clic
-      manualHealSkill: {
-        healAmountMultiplier: 1.0, // Cura equivalente a su ATK actual
-        rangeStuds: 15,            // Rango masivo (15 adelante y atrás)
-        cooldownSeconds: 2.0,      // Recarga entre curas manuales
-        projectileSpeedPx: 400,    // Velocidad del frasquito
-        projectileColor: '#F472B6' // Color del jarabe
-      },
-      stats: { 
-        hp: 30, 
-        atk: 6, 
-        armor: 0, 
-        resistance: 0, 
-        speed: 6, 
-        range: 15, 
-        reload: 2.0, 
-        dcd: 4.0, 
-        cost: 90 
-      },
-      level10: { hp: 120, atk: 24 }, // Escala bien para curas más potentes
-      icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Soporte táctico: no ataca. Lanza frascos de jarabe a aliados clickeados dentro de 15 studs. Cura cantidad igual a su ATK.'
-    },
+  id: 'lobito_medico',
+  name: 'Lobito Medico',
+  subtitle: '"¡Toma tu jarabe!"',
+  faction: 'ALLY',
+  category: 'Common',
+  rarity: 'Common',
+  color: '#EC4899', // Rosa médico
+  
+  unlockRequirement: { stageCleared: '1-2', currency: 'wolfichas', cost: 600 },
+  
+  // Mecánica única: Curación manual por clic
+  manualHealSkill: {
+    healAmountMultiplier: 1.0,
+    rangeStuds: 15,
+    cooldownSeconds: 2.0,
+    projectileSpeedPx: 400,
+    projectileColor: '#F472B6'
+  },
+  
+  stats: { 
+    hp: 30, 
+    atk: 6, 
+    armor: 0, 
+    resistance: 0, 
+    speed: 6, 
+    range: 15, 
+    reload: 2.0, 
+    dcd: 4.0, 
+    cost: 90 
+  },
+  level10: { hp: 120, atk: 24 },
+  icons: { ...DEFAULT_STAT_ICONS },
+  description: 'Soporte táctico: no ataca. Lanza frascos de jarabe a aliados clickeados dentro de 15 studs. Cura cantidad igual a su ATK.'
+},
     lobito_demoledor: { 
       id: 'lobito_demoledor', 
       name: 'Lobito Demoledor', 
