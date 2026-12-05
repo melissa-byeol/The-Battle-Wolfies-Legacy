@@ -38,7 +38,7 @@ const STAGE_TRACKS = {
   outside_the_woodhouse: { src: 'menu-ost/outside_the_woodhouse.mp3', forcePlay: true },
   steelfang_battle1: { src: 'menu-ost/come_and_bite_hard_(steelfang_battle1).mp3', forcePlay: true },
   on_the_streets: { src: 'menu-ost/on_the_streets.mp3', forcePlay: true },
-  its_challenge_time: { src: 'menu-ost/its_challenge_time.mp3', forcePlay: true }
+  its_challenge_time: { src: 'menu-ost/star_frenzy.mp3', forcePlay: true }
 };
 const NORMAL_WHISTLE_POOL = [
   { unitId: 'lobito_vagabundo', weight: 60 },
