@@ -217,7 +217,9 @@ const CHAPTER_1_STAGES = [
 ];
 const SAVE_KEY = 'battle_wolfies_save_v8';
 const defaultShopUpgrades = () => ({ strongerGeneratorLevel: 0, bagCapacityLevel: 0, budgetBoostLevel: 0, ballistaTower: false, investorGenerator: false, hammerTower: false, nextGenGenerator: false });
-const defaultUnitLevels = () => ({ lobito: 1, lobito_obrero: 1, lobito_espadachin: 1, lobito_resortero: 1, lobito_bateador: 1, lobito_vagabundo: 1, lobito_primitivo: 1, lobita_daga_agil: 1, lobito_katana: 1, lobito_dodgeball: 1, lobito_paintball: 1, lobito_patinador: 1, lobito_demoledor: 1, lobito_ragefuel: 1, lobito_herboost: 1, lobito_trickpound: 1, lil_steelfang: 1, lobito_callejero: 1, lobita_volleyball: 1, lobito_trainee: 1, gamma_w: 1, lobito_medico: 1 });
+const defaultUnitLevels = () => ({ lobito: 1, lobito_obrero: 1, lobito_espadachin: 1, lobito_resortero: 1, lobito_bateador: 1, lobito_vagabundo: 1, lobito_primitivo: 1, lobita_daga_agil: 1, lobito_katana: 1, lobito_dodgeball: 1, lobito_paintball: 1, lobito_patinador: 1, lobito_demoledor: 1, lobito_ragefuel: 1, lobito_herboost: 1, lobito_trickpound: 1, lil_steelfang: 1, lobito_callejero: 1, lobita_volleyball: 1, lobito_trainee: 1, gamma_w: 1, lobito_medico: 1, cachorrito_elfo: 1,
+    lobito_regalo_sorpresa: 1
+   });
 const defaultSave = () => ({ wolfichas: 200, normalWhistles: 0, wolfilletes: 0, maxLoadoutSlots: 4, unlockedAllies: ['lobito'], loadout: ['lobito'], unitLevels: defaultUnitLevels(), shopUpgrades: defaultShopUpgrades(), clearedStages: [], dailyStreak: 0, masteryProgress: { lobito_callejero: { surviveCompletions: 0, enemyLobitosDefeatedByLobito: 0, totalDamageDealt: 0 } }, lastDailyClaimDate: null });
 let saveData = loadSave();
 let unitDB = { allies: {}, enemies: {} };
@@ -1607,15 +1609,6 @@ FALLBACK_UNITS.allies.lobito_regalo_sorpresa = {
   icons: { ...DEFAULT_STAT_ICONS },
   description: 'Unidad especial del Calendario de Adviento con espíritu navideño combativo.'
 };
-
-const _origDefaultUnitLevels = defaultUnitLevels;
-function defaultUnitLevels() {
-  return {
-    ..._origDefaultUnitLevels(),
-    cachorrito_elfo: 1,
-    lobito_regalo_sorpresa: 1
-  };
-}
 
 let activeMailboxTab = 'wolfy';
 
