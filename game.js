@@ -795,7 +795,23 @@ function renderCampUnits() {
 const canvas = document.getElementById('battle-canvas'); const ctx = canvas.getContext('2d');
 const REFERENCE_STUDS = 100; const MIN_ZOOM = 0.78; const MAX_ZOOM = 1.35; const STUD_TO_PX = 8.0; const RANGE_TO_PX = STUD_TO_PX; const SPEED_TO_PX = 14;
 let battle = null; let animFrameId = null;
-function getArenaZoom(stageConfig) { const studs = stageConfig.arenaLengthStuds || 60; const rawZoom = REFERENCE_STUDS / studs; return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, rawZoom)); }
+function getArenaZoom(stageConfig) { 
+    const studs = stageConfig.arenaLengthStuds || 60; 
+    let rawZoom = REFERENCE_STUDS / studs; 
+    
+    // ✅ DETECTAR UNIDADES GIGANTES EN EL LOADOUT
+    const hasLargeUnit = saveData.loadout.some(id => {
+        const def = unitDB.allies[id] || FALLBACK_UNITS.allies[id];
+        return def && (def.scale || 1.0) >= 1.4; // Umbral seguro para Mythic/Epic grandes
+    });
+    
+    // Si hay unidad grande, limitar el zoom máximo a 1.05x para evitar que se salga
+    if (hasLargeUnit && rawZoom > 1.05) {
+        rawZoom = 1.05; 
+    }
+    
+    return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, rawZoom)); 
+}
 function setBattleLog(msg) { document.getElementById('battle-log').textContent = msg; }
 function getStageEnemyMultiplier(stageConfig, unitDef) { if (typeof stageConfig.enemyMultiplier === 'number') return stageConfig.enemyMultiplier; if (stageConfig.chapter === 0) return unitDef.chapter0Multiplier ?? 0.5; return 1.0; }
 function startBattle(stageConfig) {
