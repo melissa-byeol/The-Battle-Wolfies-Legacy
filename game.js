@@ -1511,87 +1511,494 @@ function renderBattle() {
 }
 function drawBase(x, y, baseObj, color, label) { ctx.fillStyle = '#334155'; ctx.fillRect(x - 28, y - 95, 56, 95); ctx.fillStyle = color; ctx.fillRect(x - 32, y - 105, 64, 14); const pct = Math.max(0, baseObj.hp / baseObj.maxHp); ctx.fillStyle = '#0f172a'; ctx.fillRect(x - 42, y - 128, 84, 10); ctx.fillStyle = color; ctx.fillRect(x - 42, y - 128, 84 * pct, 10); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${label}: ${Math.ceil(baseObj.hp)}/${baseObj.maxHp}`, x, y - 134); }
 function drawUnit(unit, isAlly) {
-  if (unit.isStructure) { ctx.fillStyle = '#64748b'; ctx.fillRect(unit.x - 10, unit.y - 44, 20, 44); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.strokeRect(unit.x - 10, unit.y - 44, 20, 44); const pct = Math.max(0, unit.hp / unit.maxHp); ctx.fillStyle = '#0f172a'; ctx.fillRect(unit.x - 18, unit.y - 56, 36, 5); ctx.fillStyle = '#f59e0b'; ctx.fillRect(unit.x - 18, unit.y - 56, 36 * pct, 5); ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${Math.ceil(unit.ttl)}s`, unit.x, unit.y - 60); return; }
-  const s = unit.scale || 1.0; const w = 28 * s; const h = 28 * s; const halfW = w / 2; const earH = 10 * s; const dir = isAlly ? 1 : -1;
-  let bobY = 0; let tilt = 0; if (unit.walkStyle === 'gorilla' && (unit.stunTimer || 0) <= 0) { const stride = (battle?.elapsed || 0) * Math.max(5, unit.speed * 0.9); bobY = Math.abs(Math.sin(stride)) * 6 * s; tilt = Math.sin(stride) * 0.1; }
-  const ux = unit.x; const uy = unit.y - bobY; ctx.save(); ctx.translate(ux, uy); ctx.rotate(tilt);
-  const hasZombieTrait = !isAlly && unit.traits?.includes('zombie'); const hasRedTrait = !isAlly && unit.traits?.includes('red'); const hasAngelTrait = !isAlly && unit.traits?.includes('angel');
-  // Renderizado personalizado para Lobito Patinador
-  if (unit.id === 'lobito_patinador') {
-    const skateLift = 6 * s; const wheelPulse = Math.sin((battle?.elapsed || 0) * 14) * 1.5 * s; const accentColor = isAlly ? '#38BDF8' : '#EF4444'; const skaterColor = unit.color || '#38BDF8';
-    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(2, 2.4 * s); ctx.beginPath(); ctx.moveTo(-halfW - 3 * s, -2 * s); ctx.lineTo(halfW + 3 * s, -2 * s); ctx.stroke();
-    ctx.fillStyle = skaterColor; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6; [-halfW * 0.45, halfW * 0.45].forEach((wx, idx) => { const wy = -2 * s + (idx === 0 ? wheelPulse : -wheelPulse); ctx.beginPath(); ctx.arc(wx, wy, 3.2 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
-    const bodyTop = -h - skateLift; ctx.fillStyle = skaterColor; ctx.beginPath(); ctx.roundRect(-halfW, bodyTop, w, h, 7 * s); ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(-halfW - 1 * s, bodyTop - 5 * s, w + 2 * s, 11 * s, [8 * s, 8 * s, 2 * s, 2 * s]); ctx.fill(); ctx.strokeStyle = '#020617'; ctx.lineWidth = 1.8; ctx.stroke();
-    ctx.fillStyle = accentColor; ctx.fillRect(-halfW + 2 * s, bodyTop + 2 * s, w - 4 * s, 3 * s); ctx.fillRect(dir === 1 ? 2 * s : -8 * s, bodyTop - 4 * s, 6 * s, 3 * s);
-    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(dir * 6 * s, bodyTop + h * 0.62, Math.max(1.8, 2.3 * s), 0, Math.PI * 2); ctx.fill();
-    ctx.restore(); const barW = Math.max(22, 32 * s); const pct = Math.max(0, unit.hp / unit.maxHp); ctx.fillStyle = '#0f172a'; ctx.fillRect(ux - barW / 2, uy - h - skateLift - 12, barW, 5); ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; ctx.fillRect(ux - barW / 2, uy - h - skateLift - 12, barW * pct, 5); return;
+  // Renderizado de estructuras (Paredes)
+  if (unit.isStructure) { 
+    ctx.fillStyle = '#64748b'; 
+    ctx.fillRect(unit.x - 10, unit.y - 44, 20, 44); 
+    ctx.strokeStyle = '#cbd5e1'; 
+    ctx.lineWidth = 2; 
+    ctx.strokeRect(unit.x - 10, unit.y - 44, 20, 44); 
+    const pct = Math.max(0, unit.hp / unit.maxHp); 
+    ctx.fillStyle = '#0f172a'; 
+    ctx.fillRect(unit.x - 18, unit.y - 56, 36, 5); 
+    ctx.fillStyle = '#f59e0b'; 
+    ctx.fillRect(unit.x - 18, unit.y - 56, 36 * pct, 5); 
+    ctx.fillStyle = '#fef3c7'; 
+    ctx.font = 'bold 10px Segoe UI, sans-serif'; 
+    ctx.textAlign = 'center'; 
+    ctx.fillText(`${Math.ceil(unit.ttl)}s`, unit.x, unit.y - 60); 
+    return; 
   }
-  // Renderizado personalizado para Trickpound (efecto visual cuando está en el aire)
-  if (unit.id === 'lobito_trickpound' && unit.isAirborne) {
-    const jumpHeight = Math.sin((unit.airTimer / (unit.trickJumpSkill?.airTimeSeconds || 2.0)) * Math.PI) * 20 * s;
-    ctx.fillStyle = unit.color || '#0655D4'; ctx.beginPath(); ctx.roundRect(-halfW, -h - jumpHeight, w, h, 7 * s); ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(dir * 6 * s, -h - jumpHeight + h * 0.4, Math.max(1.8, 2.5 * s), 0, Math.PI * 2); ctx.fill();
-    ctx.restore(); const barW = Math.max(22, 32 * s); const pct = Math.max(0, unit.hp / unit.maxHp); ctx.fillStyle = '#0f172a'; ctx.fillRect(ux - barW / 2, uy - h - jumpHeight - earH - 8, barW, 5); ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; ctx.fillRect(ux - barW / 2, uy - h - jumpHeight - earH - 8, barW * pct, 5); return;
+
+  const s = unit.scale || 1.0; 
+  const w = 28 * s; 
+  const h = 28 * s; 
+  const halfW = w / 2; 
+  const earH = 10 * s; 
+  const dir = isAlly ? 1 : -1;
+  
+  let bobY = 0; 
+  let tilt = 0; 
+  if (unit.walkStyle === 'gorilla' && (unit.stunTimer || 0) <= 0) { 
+    const stride = (battle?.elapsed || 0) * Math.max(5, unit.speed * 0.9); 
+    bobY = Math.abs(Math.sin(stride)) * 6 * s; 
+    tilt = Math.sin(stride) * 0.1; 
   }
-  if (unit.id === 'lobito_callejero') {
-    const furPrimary = unit.canvasRender?.palette?.furPrimary || '#8C96A6'; const hairColor = unit.canvasRender?.palette?.hairColor || '#3E4654'; const collarColor = unit.canvasRender?.palette?.collarColor || '#5BC0EB';
-    ctx.fillStyle = furPrimary; ctx.beginPath(); ctx.roundRect(-halfW, -h, w, h, 7 * s); ctx.fill(); ctx.strokeStyle = '#1C2028'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = collarColor; ctx.fillRect(-halfW + 1, -h * 0.34, w - 2, 4.5 * s); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.strokeRect(-halfW + 1, -h * 0.34, w - 2, 4.5 * s);
-    ctx.fillStyle = furPrimary; ctx.strokeStyle = '#1C2028'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-10 * s, -h); ctx.lineTo(-5 * s, -h - earH); ctx.lineTo(-1 * s, -h); ctx.moveTo(1 * s, -h); ctx.lineTo(5 * s, -h - earH); ctx.lineTo(10 * s, -h); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(dir * 6 * s, -17 * s, 2.3 * s, 0, Math.PI * 2); ctx.fill();
-    const sway = Math.sin((battle?.elapsed || 0) * 7) * 2 * s; ctx.fillStyle = hairColor; ctx.beginPath(); ctx.moveTo(-halfW - 1, -h + 1); ctx.lineTo(halfW + 1, -h + 1); ctx.lineTo(halfW + sway, -h * 0.56); ctx.lineTo(dir * 5 * s + sway, -h * 0.44); ctx.lineTo(0 + sway, -h * 0.62); ctx.lineTo(-dir * 6 * s + sway, -h * 0.48); ctx.lineTo(-halfW - sway, -h * 0.58); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#1C2028'; ctx.lineWidth = 1.5; ctx.stroke();
-  } else { ctx.fillStyle = unit.color; ctx.beginPath(); ctx.roundRect(-halfW, -h, w, h, 7 * s); ctx.fill(); }
-  let traitStroke = null; if (hasZombieTrait) traitStroke = '#22c55e'; else if (hasRedTrait) traitStroke = '#ef4444'; else if (hasAngelTrait) traitStroke = '#facc15';
-  if (traitStroke) { ctx.strokeStyle = traitStroke; ctx.lineWidth = 3.5; } else { ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; } ctx.stroke();
-  if (unit.beltColor) { ctx.fillStyle = unit.beltColor; ctx.fillRect(-halfW + 1, -h * 0.42, w - 2, 4 * s); }
-  if (unit.spotsColor) { ctx.fillStyle = unit.spotsColor; ctx.beginPath(); ctx.arc(-w * 0.18, -h * 0.48, 3.8 * s, 0, Math.PI * 2); ctx.arc(w * 0.14, -h * 0.25, 3 * s, 0, Math.PI * 2); ctx.fill(); }
-  if (unit.id === 'lobito_bateador') { ctx.fillStyle = '#0D9488'; ctx.beginPath(); ctx.roundRect(-halfW, -h - 5, w, 9, [6, 6, 0, 0]); ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillRect(dir === 1 ? 4 : -18, -h + 1, 14, 4); ctx.strokeStyle = '#D97706'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(dir * 11, -10); ctx.lineTo(dir * 25, -28); ctx.stroke(); }
-  else { ctx.fillStyle = unit.color; ctx.strokeStyle = traitStroke || '#0f172a'; ctx.lineWidth = traitStroke ? 2.5 : 2; ctx.beginPath(); ctx.moveTo(-10 * s, -h); ctx.lineTo(-5 * s, -h - earH); ctx.lineTo(-1 * s, -h); ctx.moveTo(1 * s, -h); ctx.lineTo(5 * s, -h - earH); ctx.lineTo(10 * s, -h); ctx.fill(); ctx.stroke(); }
-  if (unit.id === 'steelfang' || unit.id === 'lil_steelfang') { ctx.strokeStyle = unit.id === 'lil_steelfang' ? '#93C5FD' : '#f8fafc'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(dir * 12, -14); ctx.lineTo(dir * 32, -32); ctx.moveTo(-dir * 12, -14); ctx.lineTo(-dir * 32, -32); ctx.moveTo(-dir * 10, -6); ctx.lineTo(-dir * 28, -14); ctx.stroke(); }
-  if (unit.id === 'lobito_espadachin' || unit.id === 'lobito_espadachin_dual') { ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(dir * 10, -12); ctx.lineTo(dir * 24, -24); ctx.stroke(); if (unit.id === 'lobito_espadachin_dual') { ctx.strokeStyle = '#f472b6'; ctx.beginPath(); ctx.moveTo(-dir * 10, -12); ctx.lineTo(-dir * 24, -24); ctx.stroke(); } }
-  if (unit.id === 'lobito_katana') { ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(dir * 10, -11); ctx.lineTo(dir * 27, -25); ctx.stroke(); }
-  if (unit.id === 'lobita_daga_agil') { ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(dir * 11, -10); ctx.lineTo(dir * 20, -15); ctx.stroke(); ctx.strokeStyle = '#4C1D95'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(dir * 9, -9); ctx.lineTo(dir * 12, -11); ctx.stroke(); }
-  if (unit.id === 'lobito_resortero') { ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(dir * 11, -8); ctx.lineTo(dir * 14, -20); ctx.stroke(); }
-  if (unit.id === 'lobito_dodgeball') { ctx.fillStyle = '#FB7185'; ctx.beginPath(); ctx.arc(dir * 14, -12, 6, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke(); }
-  if (unit.id === 'lobita_volleyball') { ctx.fillStyle = '#4AFFFF'; ctx.beginPath(); ctx.arc(dir * 14, -12, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8; ctx.stroke(); ctx.beginPath(); ctx.moveTo(dir * 14 - 4, -15); ctx.quadraticCurveTo(dir * 14, -10, dir * 14 + 4, -15); ctx.stroke(); }
-  if (unit.id === 'lobito_trainee') { ctx.fillStyle = '#334155'; ctx.fillRect(dir * 10, -13, dir * 4, 7); ctx.fillStyle = '#86A7B0'; ctx.fillRect(dir * 10, -16, dir * 11, 4.5); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4; ctx.strokeRect(dir * 10, -16, dir * 11, 4.5); }
-  if (unit.id === 'gamma_w') {
-    const helmetColor = '#024d14'; ctx.fillStyle = helmetColor; ctx.beginPath(); ctx.roundRect(-halfW - 1, -h - 4, w + 2, 13 * s, [8 * s, 8 * s, 2, 2]); ctx.fill(); ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.8; ctx.stroke();
-    ctx.fillStyle = helmetColor; ctx.beginPath(); ctx.moveTo(-10 * s, -h - 3); ctx.lineTo(-14 * s, -h - 14 * s); ctx.lineTo(-5 * s, -h - 4); ctx.moveTo(10 * s, -h - 3); ctx.lineTo(14 * s, -h - 14 * s); ctx.lineTo(5 * s, -h - 4); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#4ADE80'; ctx.fillRect(dir === 1 ? 1 * s : -12 * s, -h + 2, 11 * s, 4.5 * s);
-    ctx.save(); ctx.translate(dir * 12, -14); const slashProg = (unit.biograftAnimTimer || 0) / 0.45; const rot = slashProg > 0 ? dir * (slashProg > 0.5 ? 0.9 : -0.45) : dir * -0.35; ctx.rotate(rot); ctx.fillStyle = '#1e293b'; ctx.fillRect(-4, -2, 8, 5); ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(-7, -11); ctx.lineTo(-3, -24); ctx.lineTo(-1, -10); ctx.lineTo(1, -10); ctx.lineTo(3, -24); ctx.lineTo(7, -11); ctx.lineTo(4, 0); ctx.stroke(); ctx.restore();
-  }
-    if (unit.id === 'mini_tanque_dextroyer') {
-    const tankW = 46 * s; const tankH = 26 * s; const towerW = 24 * s; const towerH = 22 * s;
+  
+  const ux = unit.x; 
+  const uy = unit.y - bobY; 
+  ctx.save(); 
+  ctx.translate(ux, uy); 
+  ctx.rotate(tilt);
+  
+  const hasZombieTrait = !isAlly && unit.traits?.includes('zombie'); 
+  const hasRedTrait = !isAlly && unit.traits?.includes('red'); 
+  const hasAngelTrait = !isAlly && unit.traits?.includes('angel');
+
+  // ✅ RENDERIZADO PERSONALIZADO: MINI-TANQUE DEXTROYER
+  if (unit.id === 'mini_tanque_dextroyer') {
+    const tankW = 46 * s; 
+    const tankH = 26 * s; 
+    const towerW = 24 * s; 
+    const towerH = 22 * s;
+    
+    // Efecto de tambaleo cuando está crítico (<25% HP)
     const isCritical = (unit.hp / unit.maxHp) <= 0.25;
     const wobble = isCritical ? Math.sin((battle?.elapsed || 0) * 28) * 0.08 : 0;
     
-    ctx.save(); ctx.translate(ux, uy); ctx.rotate(wobble);
-    // Base-tanque de madera, bambú y hierro
-    ctx.fillStyle = '#78350F'; ctx.beginPath(); ctx.roundRect(-tankW / 2, -tankH, tankW, tankH, 5 * s); ctx.fill();
-    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
-    // Franja de bambú y refuerzos
-    ctx.fillStyle = '#65A30D'; ctx.fillRect(-tankW / 2 + 2, -tankH * 0.55, tankW - 4, 4 * s);
-    ctx.strokeStyle = '#334155'; ctx.strokeRect(-tankW / 2, -tankH, tankW, tankH);
-    // Torre superior con cañón
-    ctx.fillStyle = '#92400E'; ctx.beginPath(); ctx.roundRect(-towerW / 2, -tankH - towerH + 4, towerW, towerH, 4 * s); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#1e293b'; ctx.fillRect(dir === 1 ? towerW * 0.25 : -towerW * 0.25 - 16 * s, -tankH - towerH * 0.65, 16 * s, 6 * s);
-    // Cachorrito constructor asomado
-    ctx.fillStyle = '#F8FAFC'; ctx.beginPath(); ctx.arc(0, -tankH - towerH, 6.5 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.arc(0, -tankH - towerH - 2*s, 6.5 * s, Math.PI, 0); ctx.fill();
-    ctx.restore();
+    ctx.save(); 
+    ctx.translate(0, 0); // Ya estamos en ux, uy por el translate anterior
+    ctx.rotate(wobble);
     
-    // Barra de vida grande para Mythic
-    const barW = Math.max(36, 48 * s); const pct = Math.max(0, unit.hp / unit.maxHp);
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(ux - barW / 2, uy - tankH - towerH - 18, barW, 6);
-    ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; ctx.fillRect(ux - barW / 2, uy - tankH - towerH - 18, barW * pct, 6);
-    return; // ✅ Importante: return para no dibujar encima
+    // Base-tanque de madera, bambú y hierro
+    ctx.fillStyle = '#78350F'; 
+    ctx.beginPath(); 
+    ctx.roundRect(-tankW / 2, -tankH, tankW, tankH, 5 * s); 
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a'; 
+    ctx.lineWidth = 2; 
+    ctx.stroke();
+    
+    // Franja de bambú y refuerzos de hierro
+    ctx.fillStyle = '#65A30D'; 
+    ctx.fillRect(-tankW / 2 + 2, -tankH * 0.55, tankW - 4, 4 * s);
+    ctx.strokeStyle = '#334155'; 
+    ctx.strokeRect(-tankW / 2, -tankH, tankW, tankH);
+    
+    // Torre superior con cañón
+    ctx.fillStyle = '#92400E'; 
+    ctx.beginPath(); 
+    ctx.roundRect(-towerW / 2, -tankH - towerH + 4, towerW, towerH, 4 * s); 
+    ctx.fill(); 
+    ctx.stroke();
+    
+    // Cañón principal apuntando hacia adelante
+    ctx.fillStyle = '#1e293b'; 
+    ctx.fillRect(dir === 1 ? towerW * 0.25 : -towerW * 0.25 - 16 * s, -tankH - towerH * 0.65, 16 * s, 6 * s);
+    
+    // Cachorrito constructor asomado en la torre
+    ctx.fillStyle = '#F8FAFC'; 
+    ctx.beginPath(); 
+    ctx.arc(0, -tankH - towerH, 6.5 * s, 0, Math.PI * 2); 
+    ctx.fill(); 
+    ctx.stroke();
+    
+    // Casco amarillo de constructor
+    ctx.fillStyle = '#FACC15'; 
+    ctx.beginPath(); 
+    ctx.arc(0, -tankH - towerH - 2*s, 6.5 * s, Math.PI, 0); 
+    ctx.fill();
+    
+    ctx.restore(); // Restaurar tras el wobble
+    
+    // Barra de vida grande para Mythic (siempre visible fuera del rotate)
+    const barW = Math.max(36, 48 * s); 
+    const pct = Math.max(0, unit.hp / unit.maxHp);
+    ctx.fillStyle = '#0f172a'; 
+    ctx.fillRect(-barW / 2, -tankH - towerH - 18, barW, 6);
+    ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; 
+    ctx.fillRect(-barW / 2, -tankH - towerH - 18, barW * pct, 6);
+    
+    ctx.restore(); // Restaurar el contexto principal de la unidad
+    return; // ⚠️ IMPORTANTE: Salir aquí para no dibujar ojos/nariz genéricos encima
   }
-  ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(dir * 6 * s, -17 * s, Math.max(1.8, 2.5 * s), 0, Math.PI * 2); ctx.fill(); ctx.restore();
-  const barW = Math.max(22, 32 * s); const pct = Math.max(0, unit.hp / unit.maxHp); ctx.fillStyle = '#0f172a'; ctx.fillRect(ux - barW / 2, uy - h - earH - 8, barW, 5); ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; ctx.fillRect(ux - barW / 2, uy - h - earH - 8, barW * pct, 5);
-  if ((unit.restTimer || 0) > 0) { ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`💤 ${unit.restTimer.toFixed(1)}s`, ux, uy - h - earH - 13); }
-  else if ((unit.stunTimer || 0) > 0) { ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💫 STUN', ux, uy - h - earH - 13); }
+
+  // Renderizado personalizado para Lobito Patinador
+  if (unit.id === 'lobito_patinador') {
+    const skateLift = 6 * s; 
+    const wheelPulse = Math.sin((battle?.elapsed || 0) * 14) * 1.5 * s; 
+    const accentColor = isAlly ? '#38BDF8' : '#EF4444'; 
+    const skaterColor = unit.color || '#38BDF8';
+    
+    ctx.strokeStyle = '#0f172a'; 
+    ctx.lineWidth = Math.max(2, 2.4 * s); 
+    ctx.beginPath(); 
+    ctx.moveTo(-halfW - 3 * s, -2 * s); 
+    ctx.lineTo(halfW + 3 * s, -2 * s); 
+    ctx.stroke();
+    
+    ctx.fillStyle = skaterColor; 
+    ctx.strokeStyle = '#0f172a'; 
+    ctx.lineWidth = 1.6; 
+    [-halfW * 0.45, halfW * 0.45].forEach((wx, idx) => { 
+      const wy = -2 * s + (idx === 0 ? wheelPulse : -wheelPulse); 
+      ctx.beginPath(); 
+      ctx.arc(wx, wy, 3.2 * s, 0, Math.PI * 2); 
+      ctx.fill(); 
+      ctx.stroke(); 
+    });
+    
+    const bodyTop = -h - skateLift; 
+    ctx.fillStyle = skaterColor; 
+    ctx.beginPath(); 
+    ctx.roundRect(-halfW, bodyTop, w, h, 7 * s); 
+    ctx.fill(); 
+    ctx.strokeStyle = '#0f172a'; 
+    ctx.lineWidth = 2; 
+    ctx.stroke();
+    
+    ctx.fillStyle = '#0f172a'; 
+    ctx.beginPath(); 
+    ctx.roundRect(-halfW - 1 * s, bodyTop - 5 * s, w + 2 * s, 11 * s, [8 * s, 8 * s, 2 * s, 2 * s]); 
+    ctx.fill(); 
+    ctx.strokeStyle = '#020617'; 
+    ctx.lineWidth = 1.8; 
+    ctx.stroke();
+    
+    ctx.fillStyle = accentColor; 
+    ctx.fillRect(-halfW + 2 * s, bodyTop + 2 * s, w - 4 * s, 3 * s); 
+    ctx.fillRect(dir === 1 ? 2 * s : -8 * s, bodyTop - 4 * s, 6 * s, 3 * s);
+    
+    ctx.fillStyle = '#0f172a'; 
+    ctx.beginPath(); 
+    ctx.arc(dir * 6 * s, bodyTop + h * 0.62, Math.max(1.8, 2.3 * s), 0, Math.PI * 2); 
+    ctx.fill();
+    
+    ctx.restore(); 
+    const barW = Math.max(22, 32 * s); 
+    const pct = Math.max(0, unit.hp / unit.maxHp); 
+    ctx.fillStyle = '#0f172a'; 
+    ctx.fillRect(ux - barW / 2, uy - h - skateLift - 12, barW, 5); 
+    ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; 
+    ctx.fillRect(ux - barW / 2, uy - h - skateLift - 12, barW * pct, 5); 
+    return;
+  }
+
+  // Renderizado personalizado para Trickpound (efecto visual cuando está en el aire)
+  if (unit.id === 'lobito_trickpound' && unit.isAirborne) {
+    const jumpHeight = Math.sin((unit.airTimer / (unit.trickJumpSkill?.airTimeSeconds || 2.0)) * Math.PI) * 20 * s;
+    ctx.fillStyle = unit.color || '#0655D4'; 
+    ctx.beginPath(); 
+    ctx.roundRect(-halfW, -h - jumpHeight, w, h, 7 * s); 
+    ctx.fill(); 
+    ctx.strokeStyle = '#0f172a'; 
+    ctx.lineWidth = 2; 
+    ctx.stroke();
+    
+    ctx.fillStyle = '#0f172a'; 
+    ctx.beginPath(); 
+    ctx.arc(dir * 6 * s, -h - jumpHeight + h * 0.4, Math.max(1.8, 2.5 * s), 0, Math.PI * 2); 
+    ctx.fill();
+    
+    ctx.restore(); 
+    const barW = Math.max(22, 32 * s); 
+    const pct = Math.max(0, unit.hp / unit.maxHp); 
+    ctx.fillStyle = '#0f172a'; 
+    ctx.fillRect(ux - barW / 2, uy - h - jumpHeight - earH - 8, barW, 5); 
+    ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; 
+    ctx.fillRect(ux - barW / 2, uy - h - jumpHeight - earH - 8, barW * pct, 5); 
+    return;
+  }
+
+  // Renderizado estándar o Callejero
+  if (unit.id === 'lobito_callejero') {
+    const furPrimary = unit.canvasRender?.palette?.furPrimary || '#8C96A6'; 
+    const hairColor = unit.canvasRender?.palette?.hairColor || '#3E4654'; 
+    const collarColor = unit.canvasRender?.palette?.collarColor || '#5BC0EB';
+    
+    ctx.fillStyle = furPrimary; 
+    ctx.beginPath(); 
+    ctx.roundRect(-halfW, -h, w, h, 7 * s); 
+    ctx.fill(); 
+    ctx.strokeStyle = '#1C2028'; 
+    ctx.lineWidth = 2; 
+    ctx.stroke();
+    
+    ctx.fillStyle = collarColor; 
+    ctx.fillRect(-halfW + 1, -h * 0.34, w - 2, 4.5 * s); 
+    ctx.strokeStyle = '#0f172a'; 
+    ctx.lineWidth = 1.5; 
+    ctx.strokeRect(-halfW + 1, -h * 0.34, w - 2, 4.5 * s);
+    
+    ctx.fillStyle = furPrimary; 
+    ctx.strokeStyle = '#1C2028'; 
+    ctx.lineWidth = 2; 
+    ctx.beginPath(); 
+    ctx.moveTo(-10 * s, -h); 
+    ctx.lineTo(-5 * s, -h - earH); 
+    ctx.lineTo(-1 * s, -h); 
+    ctx.moveTo(1 * s, -h); 
+    ctx.lineTo(5 * s, -h - earH); 
+    ctx.lineTo(10 * s, -h); 
+    ctx.fill(); 
+    ctx.stroke();
+    
+    ctx.fillStyle = '#0f172a'; 
+    ctx.beginPath(); 
+    ctx.arc(dir * 6 * s, -17 * s, 2.3 * s, 0, Math.PI * 2); 
+    ctx.fill();
+    
+    const sway = Math.sin((battle?.elapsed || 0) * 7) * 2 * s; 
+    ctx.fillStyle = hairColor; 
+    ctx.beginPath(); 
+    ctx.moveTo(-halfW - 1, -h + 1); 
+    ctx.lineTo(halfW + 1, -h + 1); 
+    ctx.lineTo(halfW + sway, -h * 0.56); 
+    ctx.lineTo(dir * 5 * s + sway, -h * 0.44); 
+    ctx.lineTo(0 + sway, -h * 0.62); 
+    ctx.lineTo(-dir * 6 * s + sway, -h * 0.48); 
+    ctx.lineTo(-halfW - sway, -h * 0.58); 
+    ctx.closePath(); 
+    ctx.fill(); 
+    ctx.strokeStyle = '#1C2028'; 
+    ctx.lineWidth = 1.5; 
+    ctx.stroke();
+  } else { 
+    ctx.fillStyle = unit.color; 
+    ctx.beginPath(); 
+    ctx.roundRect(-halfW, -h, w, h, 7 * s); 
+    ctx.fill(); 
+  }
+
+  // Contornos de rasgos especiales
+  let traitStroke = null; 
+  if (hasZombieTrait) traitStroke = '#22c55e'; 
+  else if (hasRedTrait) traitStroke = '#ef4444'; 
+  else if (hasAngelTrait) traitStroke = '#facc15';
+  
+  if (traitStroke) { 
+    ctx.strokeStyle = traitStroke; 
+    ctx.lineWidth = 3.5; 
+  } else { 
+    ctx.strokeStyle = '#0f172a'; 
+    ctx.lineWidth = 2; 
+  } 
+  ctx.stroke();
+
+  // Accesorios (Cinturones, manchas)
+  if (unit.beltColor) { 
+    ctx.fillStyle = unit.beltColor; 
+    ctx.fillRect(-halfW + 1, -h * 0.42, w - 2, 4 * s); 
+  }
+  if (unit.spotsColor) { 
+    ctx.fillStyle = unit.spotsColor; 
+    ctx.beginPath(); 
+    ctx.arc(-w * 0.18, -h * 0.48, 3.8 * s, 0, Math.PI * 2); 
+    ctx.arc(w * 0.14, -h * 0.25, 3 * s, 0, Math.PI * 2); 
+    ctx.fill(); 
+  }
+
+  // Armas y herramientas específicas
+  if (unit.id === 'lobito_bateador') { 
+    ctx.fillStyle = '#0D9488'; 
+    ctx.beginPath(); 
+    ctx.roundRect(-halfW, -h - 5, w, 9, [6, 6, 0, 0]); 
+    ctx.fill(); 
+    ctx.strokeStyle = '#0f172a'; 
+    ctx.lineWidth = 2; 
+    ctx.stroke(); 
+    ctx.fillRect(dir === 1 ? 4 : -18, -h + 1, 14, 4); 
+    ctx.strokeStyle = '#D97706'; 
+    ctx.lineWidth = 4; 
+    ctx.lineCap = 'round'; 
+    ctx.beginPath(); 
+    ctx.moveTo(dir * 11, -10); 
+    ctx.lineTo(dir * 25, -28); 
+    ctx.stroke(); 
+  }
+  else { 
+    // Orejas estándar
+    ctx.fillStyle = unit.color; 
+    ctx.strokeStyle = traitStroke || '#0f172a'; 
+    ctx.lineWidth = traitStroke ? 2.5 : 2; 
+    ctx.beginPath(); 
+    ctx.moveTo(-10 * s, -h); 
+    ctx.lineTo(-5 * s, -h - earH); 
+    ctx.lineTo(-1 * s, -h); 
+    ctx.moveTo(1 * s, -h); 
+    ctx.lineTo(5 * s, -h - earH); 
+    ctx.lineTo(10 * s, -h); 
+    ctx.fill(); 
+    ctx.stroke(); 
+  }
+
+  // Katanas y espadas
+  if (unit.id === 'steelfang' || unit.id === 'lil_steelfang') { 
+    ctx.strokeStyle = unit.id === 'lil_steelfang' ? '#93C5FD' : '#f8fafc'; 
+    ctx.lineWidth = 3; 
+    ctx.beginPath(); 
+    ctx.moveTo(dir * 12, -14); 
+    ctx.lineTo(dir * 32, -32); 
+    ctx.moveTo(-dir * 12, -14); 
+    ctx.lineTo(-dir * 32, -32); 
+    ctx.moveTo(-dir * 10, -6); 
+    ctx.lineTo(-dir * 28, -14); 
+    ctx.stroke(); 
+  }
+  if (unit.id === 'lobito_espadachin' || unit.id === 'lobito_espadachin_dual') { 
+    ctx.strokeStyle = '#f8fafc'; 
+    ctx.lineWidth = 2.5; 
+    ctx.beginPath(); 
+    ctx.moveTo(dir * 10, -12); 
+    ctx.lineTo(dir * 24, -24); 
+    ctx.stroke(); 
+    if (unit.id === 'lobito_espadachin_dual') { 
+      ctx.strokeStyle = '#f472b6'; 
+      ctx.beginPath(); 
+      ctx.moveTo(-dir * 10, -12); 
+      ctx.lineTo(-dir * 24, -24); 
+      ctx.stroke(); 
+    } 
+  }
+  if (unit.id === 'lobito_katana') { 
+    ctx.strokeStyle = '#e2e8f0'; 
+    ctx.lineWidth = 2.5; 
+    ctx.beginPath(); 
+    ctx.moveTo(dir * 10, -11); 
+    ctx.lineTo(dir * 27, -25); 
+    ctx.stroke(); 
+  }
+  if (unit.id === 'lobita_daga_agil') { 
+    ctx.strokeStyle = '#E2E8F0'; 
+    ctx.lineWidth = 2.5; 
+    ctx.beginPath(); 
+    ctx.moveTo(dir * 11, -10); 
+    ctx.lineTo(dir * 20, -15); 
+    ctx.stroke(); 
+    ctx.strokeStyle = '#4C1D95'; 
+    ctx.lineWidth = 3; 
+    ctx.beginPath(); 
+    ctx.moveTo(dir * 9, -9); 
+    ctx.lineTo(dir * 12, -11); 
+    ctx.stroke(); 
+  }
+  if (unit.id === 'lobito_resortero') { 
+    ctx.strokeStyle = '#92400e'; 
+    ctx.lineWidth = 2.5; 
+    ctx.beginPath(); 
+    ctx.moveTo(dir * 11, -8); 
+    ctx.lineTo(dir * 14, -20); 
+    ctx.stroke(); 
+  }
+
+  // Pelotas y proyectiles visuales
+  if (unit.id === 'lobito_dodgeball') { 
+    ctx.fillStyle = '#FB7185'; 
+    ctx.beginPath(); 
+    ctx.arc(dir * 14, -12, 6, 0, Math.PI * 2); 
+    ctx.fill(); 
+    ctx.strokeStyle = '#0f172a'; 
+    ctx.lineWidth = 2; 
+    ctx.stroke(); 
+  }
+  if (unit.id === 'lobita_volleyball') { 
+    ctx.fillStyle = '#4AFFFF'; 
+    ctx.beginPath(); 
+    ctx.arc(dir * 14, -12, 6.5, 0, Math.PI * 2); 
+    ctx.fill(); 
+    ctx.strokeStyle = '#0f172a'; 
+    ctx.lineWidth = 1.8; 
+    ctx.stroke(); 
+    ctx.beginPath(); 
+    ctx.moveTo(dir * 14 - 4, -15); 
+    ctx.quadraticCurveTo(dir * 14, -10, dir * 14 + 4, -15); 
+    ctx.stroke(); 
+  }
+  if (unit.id === 'lobito_trainee') { 
+    ctx.fillStyle = '#334155'; 
+    ctx.fillRect(dir * 10, -13, dir * 4, 7); 
+    ctx.fillStyle = '#86A7B0'; 
+    ctx.fillRect(dir * 10, -16, dir * 11, 4.5); 
+    ctx.strokeStyle = '#0f172a'; 
+    ctx.lineWidth = 1.4; 
+    ctx.strokeRect(dir * 10, -16, dir * 11, 4.5); 
+  }
+
+  // Gamma-W Helmet & Biograft
+  if (unit.id === 'gamma_w') {
+    const helmetColor = '#024d14'; 
+    ctx.fillStyle = helmetColor; 
+    ctx.beginPath(); 
+    ctx.roundRect(-halfW - 1, -h - 4, w + 2, 13 * s, [8 * s, 8 * s, 2, 2]); 
+    ctx.fill(); 
+    ctx.strokeStyle = '#090d16'; 
+    ctx.lineWidth = 1.8; 
+    ctx.stroke();
+    
+    ctx.fillStyle = helmetColor; 
+    ctx.beginPath(); 
+    ctx.moveTo(-10 * s, -h - 3); 
+    ctx.lineTo(-14 * s, -h - 14 * s); 
+    ctx.lineTo(-5 * s, -h - 4); 
+    ctx.moveTo(10 * s, -h - 3); 
+    ctx.lineTo(14 * s, -h - 14 * s); 
+    ctx.lineTo(5 * s, -h - 4); 
+    ctx.fill(); 
+    ctx.stroke();
+    
+    ctx.fillStyle = '#4ADE80'; 
+    ctx.fillRect(dir === 1 ? 1 * s : -12 * s, -h + 2, 11 * s, 4.5 * s);
+    
+    ctx.save(); 
+    ctx.translate(dir * 12, -14); 
+    const slashProg = (unit.biograftAnimTimer || 0) / 0.45; 
+    const rot = slashProg > 0 ? dir * (slashProg > 0.5 ? 0.9 : -0.45) : dir * -0.35; 
+    ctx.rotate(rot); 
+    ctx.fillStyle = '#1e293b'; 
+    ctx.fillRect(-4, -2, 8, 5); 
+    ctx.strokeStyle = '#22c55e'; 
+    ctx.lineWidth = 2.2; 
+    ctx.beginPath(); 
+    ctx.moveTo(-4, 0); 
+    ctx.lineTo(-7, -11); 
+    ctx.lineTo(-3, -24); 
+    ctx.lineTo(-1, -10); 
+    ctx.lineTo(1, -10); 
+    ctx.lineTo(3, -24); 
+    ctx.lineTo(7, -11); 
+    ctx.lineTo(4, 0); 
+    ctx.stroke(); 
+    ctx.restore();
+  }
+
+  // Ojos estándar (solo si no fue capturado por un return anterior)
+  ctx.fillStyle = '#0f172a'; 
+  ctx.beginPath(); 
+  ctx.arc(dir * 6 * s, -17 * s, Math.max(1.8, 2.5 * s), 0, Math.PI * 2); 
+  ctx.fill(); 
+  ctx.restore();
+
+  // Barra de vida estándar
+  const barW = Math.max(22, 32 * s); 
+  const pct = Math.max(0, unit.hp / unit.maxHp); 
+  ctx.fillStyle = '#0f172a'; 
+  ctx.fillRect(ux - barW / 2, uy - h - earH - 8, barW, 5); 
+  ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; 
+  ctx.fillRect(ux - barW / 2, uy - h - earH - 8, barW * pct, 5);
+
+  // Estados visuales (Stun/Rest)
+  if ((unit.restTimer || 0) > 0) { 
+    ctx.fillStyle = '#cbd5e1'; 
+    ctx.font = 'bold 10px Segoe UI, sans-serif'; 
+    ctx.textAlign = 'center'; 
+    ctx.fillText(`💤 ${unit.restTimer.toFixed(1)}s`, ux, uy - h - earH - 13); 
+  }
+  else if ((unit.stunTimer || 0) > 0) { 
+    ctx.fillStyle = '#fde047'; 
+    ctx.font = 'bold 11px Segoe UI, sans-serif'; 
+    ctx.textAlign = 'center'; 
+    ctx.fillText('💫 STUN', ux, uy - h - earH - 13); 
+  }
 }
 function evaluateLilSteelfangChallenge() {
   const lilDef = unitDB.allies.lil_steelfang || FALLBACK_UNITS.allies.lil_steelfang; const req = lilDef?.unlockChallenge; if (!req || !battle?.challengeTracker) return null; if (saveData.unlockedAllies.includes('lil_steelfang')) return null;
