@@ -326,6 +326,7 @@ function updateCurrencyUI() {
   const whistleBtn = document.getElementById('btn-use-whistle'); if (whistleBtn) whistleBtn.disabled = saveData.normalWhistles <= 0;
   const maxSlotsEl = document.getElementById('max-slots-label'); if (maxSlotsEl) maxSlotsEl.textContent = saveData.maxLoadoutSlots;
   updateDailyBadgeUI();
+  if (typeof updateMailboxBadgeUI === 'function') updateMailboxBadgeUI();
 }
 
 // =========================================================
@@ -734,8 +735,10 @@ function checkAndTriggerLowHpBurst(unit, opposingUnits, opposingBase, opposingBa
 function applyDamageToUnit(attacker, target, rawDamage, textColor = '#38bdf8', suffix = '') {
   if (!target || target.hp <= 0) return 0; const wasAlive = target.hp > 0; recordMasteryDamage(attacker, rawDamage);
   const finalDmg = computeDamageToTarget(attacker, target, rawDamage); target.hp = Math.round((target.hp - finalDmg) * 10) / 10; addFloatingText(target.x, target.y - 28, `-${finalDmg}${suffix}`, textColor);
+  if (attacker?.id === 'cachorrito_elfo') applyElfLifesteal(attacker, finalDmg);
   if (target.offedefense?.enabled && target.offedefenseReady) { const healAmt = target.offedefense.healAmount ?? 15; target.hp = Math.min(target.maxHp, Math.round((target.hp + healAmt) * 10) / 10); target.offedefenseReady = false; target.offedefenseCooldown = target.offedefense.shieldCooldownSeconds ?? 5.0; addFloatingText(target.x, target.y - 46, `🛡️ +${healAmt} HP!`, '#4ADE80', 1.1); if (target.hp > 0 && attacker && attacker.hp > 0 && !attacker.isStructure) applyDamageToUnit(target, attacker, target.atk * (target.offedefense.counterMultiplier ?? 10), '#22C55E', ' OFFEDEFENSE x10'); }
   if (wasAlive && target.hp <= 0) recordMasteryKill(attacker, target);
+  if (wasAlive && target.hp <= 0 && attacker?.id === 'cachorrito_elfo') trySpawnElfHealingGift(attacker, target, attacker.faction === 'ALLY');
   if (attacker?.id === 'lobito_katana' && battle?.challengeTracker && target.id === 'steelfang') battle.challengeTracker.katanaBossHits += 1;
   if (target.hp > 0 && target.lowHpBurstSkill && !target.hasTriggeredLowHpBurst) { const targetIsAlly = target.faction === 'ALLY'; checkAndTriggerLowHpBurst(target, targetIsAlly ? battle.enemies : battle.allies, targetIsAlly ? battle.enemyBase : battle.allyBase, targetIsAlly ? battle.enemyBaseX : battle.allyBaseX, targetIsAlly); }
   return finalDmg;
@@ -1332,6 +1335,7 @@ function renderBattle() {
   battle.clashBursts.forEach((cb) => { ctx.save(); const alpha = Math.max(0, cb.life / 0.65); ctx.globalAlpha = alpha; ctx.strokeStyle = cb.color || '#93C5FD'; ctx.lineWidth = 3; for (let k = 0; k < 3; k++) { const ang = (k * Math.PI * 2) / 3 + (1 - alpha) * 1.4; ctx.beginPath(); ctx.moveTo(cb.x - Math.cos(ang) * 18, cb.y - Math.sin(ang) * 18); ctx.lineTo(cb.x + Math.cos(ang) * 18, cb.y + Math.sin(ang) * 18); ctx.stroke(); } ctx.restore(); });
   battle.airSlashes.forEach((s) => { ctx.save(); ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(s.x, s.y, 18, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke(); ctx.restore(); });
   battle.allies.forEach((u) => drawUnit(u, true)); battle.enemies.forEach((u) => drawUnit(u, false));
+  drawElfGifts();
   battle.projectiles.forEach((p) => { const py = p.renderY ?? p.y; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, py, p.radius, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.stroke(); });
   battle.floatingTexts.forEach((ft) => { ctx.save(); ctx.globalAlpha = Math.max(0, ft.life); ctx.fillStyle = ft.color; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore(); });
   ctx.restore();
@@ -1424,7 +1428,7 @@ function battleLoop(now) {
   battle.energy = Math.min(battle.maxEnergy, battle.energy + battle.energyRate * dt); for (const id of Object.keys(battle.cooldowns)) { if (battle.cooldowns[id] > 0) battle.cooldowns[id] = Math.max(0, battle.cooldowns[id] - dt); }
   handleSpawns(dt); updateLobitoSurvivalMastery(dt); updateBurstQueue(dt); updateShopTowers(dt);
   updateFactionUnits(battle.allies, battle.enemies, battle.enemyBase, battle.enemyBaseX, true, dt); updateFactionUnits(battle.enemies, battle.allies, battle.allyBase, battle.allyBaseX, false, dt);
-  updateProjectiles(dt); updateAirSlashes(dt);
+  updateProjectiles(dt); updateAirSlashes(dt); updateElfGifts(dt);
   battle.allies = battle.allies.filter((u) => u.hp > 0); battle.enemies = battle.enemies.filter((u) => u.hp > 0);
   battle.dashTrails.forEach((tr) => { tr.life -= dt; }); battle.dashTrails = battle.dashTrails.filter((tr) => tr.life > 0);
   battle.clashBursts.forEach((cb) => { cb.life -= dt; }); battle.clashBursts = battle.clashBursts.filter((cb) => cb.life > 0);
@@ -1450,6 +1454,8 @@ function initEvents() {
   document.getElementById('btn-upgrade-wallet').onclick = () => { if (!battle || !battle.active || battle.walletLevel >= (battle.maxWalletLevel || 5)) return; if (battle.energy >= battle.walletUpgradeCost) { battle.energy -= battle.walletUpgradeCost; battle.walletLevel += 1; battle.maxEnergy += 120; battle.energyRate += 5; battle.walletUpgradeCost += battle.walletCostStep || 40; } };
   document.getElementById('btn-retreat').onclick = () => { const hadSpecialTrack = Boolean(battle?.stage?.trackKey); if (battle) battle.active = false; if (animFrameId) cancelAnimationFrame(animFrameId); if (hadSpecialTrack) restoreMenuTrackIfEnabled(); showScreen('screen-hub'); showHubSubpanel('panel-map'); };
   
+  initMailboxPatchCC1();
+
   // Evento de clic en el canvas de batalla para seleccionar objetivo de cura (Lobito Medico)
   canvas.addEventListener('click', (e) => {
     if (!battle || !battle.active) return;
@@ -1490,4 +1496,459 @@ function initEvents() {
     }
   });
 }
+
+// =========================================================
+// PATCH COIL CHAOS PT. 1 — BUZÓN, 7 DÍAS, ADVIENTO Y ELFO
+// =========================================================
+const WOLFY_WELCOME_GIFT = {
+  id: 'wolfy_welcome_2026',
+  title: 'REGALO DE WOLFY',
+  message: 'Disculpa bro, andabamos haciendo unas mejoras, toma esto como un regalo',
+  rewards: {
+    goldenWhistles: 20,
+    wolfilletes: 2026,
+    wolfichas: 202600 // 202600 XP / Wolfichas
+  }
+};
+
+const COIL_CHAOS_7_DAYS = [
+  { day: 1, normalWhistles: 5, goldenWhistles: 0 },
+  { day: 2, normalWhistles: 5, goldenWhistles: 0 },
+  { day: 3, normalWhistles: 5, goldenWhistles: 0 },
+  { day: 4, normalWhistles: 5, goldenWhistles: 0 },
+  { day: 5, normalWhistles: 5, goldenWhistles: 0 },
+  { day: 6, normalWhistles: 5, goldenWhistles: 0 },
+  { day: 7, normalWhistles: 0, goldenWhistles: 10 }
+];
+
+const ADVENT_CALENDAR_24_DAYS = [
+  { day: 1, label: '25000 XP/Wolfichas + 50 Cascabeles', wolfichas: 25000, cascabeles: 50 },
+  { day: 2, label: '250 Wolfilletes + 75 Cascabeles', wolfilletes: 250, cascabeles: 75 },
+  { day: 3, label: '10 Silbatos Normales + 75 Cascabeles', normalWhistles: 10, cascabeles: 75 },
+  { day: 4, label: '30000 XP/Wolfichas + 100 Cascabeles', wolfichas: 30000, cascabeles: 100 },
+  { day: 5, label: '300 Wolfilletes + 150 Cascabeles', wolfilletes: 300, cascabeles: 150 },
+  { day: 6, label: '5 Silbatos Dorados + 150 Cascabeles', goldenWhistles: 5, cascabeles: 150 },
+  { day: 7, label: 'Unidad: Cachorrito Elfo', unlockUnitId: 'cachorrito_elfo' },
+  { day: 8, label: '45000 XP/Wolfichas + 200 Cascabeles', wolfichas: 45000, cascabeles: 200 },
+  { day: 9, label: '450 Wolfilletes + 200 Cascabeles', wolfilletes: 450, cascabeles: 200 },
+  { day: 10, label: '20 Silbatos Normales + 200 Cascabeles', normalWhistles: 20, cascabeles: 200 },
+  { day: 11, label: '60000 XP/Wolfichas + 200 Cascabeles', wolfichas: 60000, cascabeles: 200 },
+  { day: 12, label: 'Cañón “Laser de Santa”', specialItem: 'canon_laser_santa' },
+  { day: 13, label: '550 Wolfilletes + 200 Cascabeles', wolfilletes: 550, cascabeles: 200 },
+  { day: 14, label: '10 Silbatos Dorados + 200 Cascabeles', goldenWhistles: 10, cascabeles: 200 },
+  { day: 15, label: '1 Caja de Santa + 200 Cascabeles', specialItem: 'caja_de_santa', cascabeles: 200 },
+  { day: 16, label: '75000 XP/Wolfichas + 200 Cascabeles', wolfichas: 75000, cascabeles: 200 },
+  { day: 17, label: '700 Wolfilletes + 200 Cascabeles', wolfilletes: 700, cascabeles: 200 },
+  { day: 18, label: '30 Silbatos Normales + 200 Cascabeles', normalWhistles: 30, cascabeles: 200 },
+  { day: 19, label: 'Unidad: Lobito Regalo Sorpresa', unlockUnitId: 'lobito_regalo_sorpresa' },
+  { day: 20, label: '100000 XP/Wolfichas + 250 Cascabeles', wolfichas: 100000, cascabeles: 250 },
+  { day: 21, label: '15 Silbatos Dorados + 250 Cascabeles', goldenWhistles: 15, cascabeles: 250 },
+  { day: 22, label: '1000 Wolfilletes + 300 Cascabeles', wolfilletes: 1000, cascabeles: 300 },
+  { day: 23, label: '40 Silbatos Normales + 10 Silbatos Dorados + 300 Cascabeles', normalWhistles: 40, goldenWhistles: 10, cascabeles: 300 },
+  { day: 24, label: '202600 XP/Wolfichas + 2026 Wolfilletes + 20 Silbatos Dorados + 500 Cascabeles', wolfichas: 202600, wolfilletes: 2026, goldenWhistles: 20, cascabeles: 500 }
+];
+
+const SPECIAL_ITEM_LABELS = {
+  canon_laser_santa: 'Cañón “Laser de Santa”',
+  caja_de_santa: 'Caja de Santa'
+};
+
+FALLBACK_UNITS.allies.cachorrito_elfo = {
+  id: 'cachorrito_elfo',
+  name: 'Cachorrito Elfo',
+  subtitle: 'Espadita navideña y regalos curativos',
+  faction: 'ALLY',
+  category: 'Special',
+  rarity: 'Special',
+  color: '#22C55E',
+  elfHealSkill: {
+    lifestealRatio: 1.0,
+    giftDropChance: 0.20,
+    giftFuseSeconds: 1.6,
+    giftHealRatio: 0.25,
+    lowHpThresholdRatio: 0.25
+  },
+  stats: {
+    hp: 50,
+    atk: 15,
+    armor: 0,
+    resistance: 0,
+    speed: 6,
+    range: 4,
+    reload: 0.75,
+    dcd: 10.0,
+    cost: 120
+  },
+  level10: { hp: 220, atk: 65, armor: 0 },
+  icons: { ...DEFAULT_STAT_ICONS },
+  description: 'Cura el 100% del daño infligido en cada golpe. Cada baja tiene 20% de soltar un regalo que estalla y cura 25% HP (o cura al 100% si el aliado tiene HP muy bajo).'
+};
+
+FALLBACK_UNITS.allies.lobito_regalo_sorpresa = {
+  id: 'lobito_regalo_sorpresa',
+  name: 'Lobito Regalo Sorpresa',
+  subtitle: '¡Sorpresa festiva en el campo!',
+  faction: 'ALLY',
+  category: 'Special',
+  rarity: 'Special',
+  color: '#EF4444',
+  stats: {
+    hp: 110,
+    atk: 20,
+    armor: 5,
+    resistance: 0,
+    speed: 5,
+    range: 4,
+    reload: 1.2,
+    dcd: 12.0,
+    cost: 180
+  },
+  level10: { hp: 460, atk: 80, armor: 15 },
+  icons: { ...DEFAULT_STAT_ICONS },
+  description: 'Unidad especial del Calendario de Adviento con espíritu navideño combativo.'
+};
+
+if (typeof defaultUnitLevels === 'function') {
+  const _origDefaultUnitLevels = defaultUnitLevels;
+  defaultUnitLevels = function () {
+    return {
+      ..._origDefaultUnitLevels(),
+      cachorrito_elfo: 1,
+      lobito_regalo_sorpresa: 1
+    };
+  };
+}
+
+let activeMailboxTab = 'wolfy';
+
+function ensureCC1SaveState() {
+  if (!Number.isFinite(saveData.goldenWhistles)) saveData.goldenWhistles = 0;
+  if (!Number.isFinite(saveData.cascabeles)) saveData.cascabeles = 0;
+  if (!Array.isArray(saveData.specialItems)) saveData.specialItems = [];
+  if (!saveData.mailbox || typeof saveData.mailbox !== 'object') {
+    saveData.mailbox = {
+      wolfyClaimed: false,
+      coilChaosClaimedDays: [],
+      adventClaimedDays: [],
+      adventUnlockedUpTo: 7
+    };
+  }
+  if (!Array.isArray(saveData.mailbox.coilChaosClaimedDays)) saveData.mailbox.coilChaosClaimedDays = [];
+  if (!Array.isArray(saveData.mailbox.adventClaimedDays)) saveData.mailbox.adventClaimedDays = [];
+  if (!Number.isFinite(saveData.mailbox.adventUnlockedUpTo) || saveData.mailbox.adventUnlockedUpTo < 7) {
+    saveData.mailbox.adventUnlockedUpTo = 7;
+  }
+}
+
+function getPendingMailboxCount() {
+  ensureCC1SaveState();
+  let count = 0;
+  if (!saveData.mailbox.wolfyClaimed) count += 1;
+  COIL_CHAOS_7_DAYS.forEach((d) => {
+    if (!saveData.mailbox.coilChaosClaimedDays.includes(d.day)) count += 1;
+  });
+  ADVENT_CALENDAR_24_DAYS.forEach((d) => {
+    const unlocked = d.day <= saveData.mailbox.adventUnlockedUpTo;
+    const claimed = saveData.mailbox.adventClaimedDays.includes(d.day);
+    if (unlocked && !claimed) count += 1;
+  });
+  return count;
+}
+
+function updateMailboxBadgeUI() {
+  ensureCC1SaveState();
+  const badge = document.getElementById('mailbox-badge');
+  if (!badge) return;
+  const pending = getPendingMailboxCount();
+  if (pending > 0) {
+    badge.textContent = String(pending);
+    badge.classList.remove('claimed');
+  } else {
+    badge.textContent = '✓';
+    badge.classList.add('claimed');
+  }
+}
+
+function applyRewardBundle(bundle = {}) {
+  ensureCC1SaveState();
+  const summary = [];
+  if (bundle.wolfichas) {
+    saveData.wolfichas += bundle.wolfichas;
+    summary.push(`+${bundle.wolfichas} XP/Wolfichas`);
+  }
+  if (bundle.wolfilletes) {
+    saveData.wolfilletes += bundle.wolfilletes;
+    summary.push(`+${bundle.wolfilletes} Wolfilletes`);
+  }
+  if (bundle.normalWhistles) {
+    saveData.normalWhistles += bundle.normalWhistles;
+    summary.push(`+${bundle.normalWhistles} Silbato${bundle.normalWhistles === 1 ? '' : 's'} Normal${bundle.normalWhistles === 1 ? '' : 'es'}`);
+  }
+  if (bundle.goldenWhistles) {
+    saveData.goldenWhistles += bundle.goldenWhistles;
+    summary.push(`+${bundle.goldenWhistles} Silbato${bundle.goldenWhistles === 1 ? '' : 's'} Dorado${bundle.goldenWhistles === 1 ? '' : 's'}`);
+  }
+  if (bundle.cascabeles) {
+    saveData.cascabeles += bundle.cascabeles;
+    summary.push(`+${bundle.cascabeles} Cascabeles`);
+  }
+  if (bundle.unlockUnitId) {
+    if (!saveData.unlockedAllies.includes(bundle.unlockUnitId)) {
+      saveData.unlockedAllies.push(bundle.unlockUnitId);
+      if (!saveData.unitLevels[bundle.unlockUnitId]) saveData.unitLevels[bundle.unlockUnitId] = 1;
+      if (saveData.loadout.length < saveData.maxLoadoutSlots && !saveData.loadout.includes(bundle.unlockUnitId)) {
+        saveData.loadout.push(bundle.unlockUnitId);
+      }
+    }
+    const unitName = unitDB.allies[bundle.unlockUnitId]?.name || FALLBACK_UNITS.allies[bundle.unlockUnitId]?.name || bundle.unlockUnitId;
+    summary.push(`Unidad desbloqueada: ${unitName}`);
+  }
+  if (bundle.specialItem) {
+    saveData.specialItems.push(bundle.specialItem);
+    summary.push(SPECIAL_ITEM_LABELS[bundle.specialItem] || bundle.specialItem);
+  }
+  return summary;
+}
+
+function renderMailboxPanel() {
+  ensureCC1SaveState();
+  const container = document.getElementById('mailbox-content');
+  if (!container) return;
+  container.innerHTML = '';
+
+  document.querySelectorAll('#mailbox-tabs [data-mail-tab]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.mailTab === activeMailboxTab);
+  });
+
+  if (activeMailboxTab === 'wolfy') {
+    const claimed = Boolean(saveData.mailbox.wolfyClaimed);
+    const card = document.createElement('div');
+    card.className = `mail-card ${claimed ? 'claimed' : 'ready'}`;
+    card.innerHTML = `
+      <div class="mail-header">
+        <strong>🎁 ${WOLFY_WELCOME_GIFT.title}</strong>
+        <span>${claimed ? '✅ Reclamado' : '📩 Disponible'}</span>
+      </div>
+      <p style="font-size:0.88rem;color:#cbd5e1;font-style:italic;">"${WOLFY_WELCOME_GIFT.message}"</p>
+      <div class="mail-rewards-list">
+        • <strong>20</strong> Silbatos Dorados<br/>
+        • <strong>2026</strong> Wolfilletes<br/>
+        • <strong>202600</strong> XP / Wolfichas
+      </div>
+    `;
+    const btn = document.createElement('button');
+    btn.className = claimed ? 'btn btn-secondary' : 'btn btn-success';
+    btn.disabled = claimed;
+    btn.textContent = claimed ? 'Ya reclamado' : 'Reclamar Regalo de Wolfy';
+    btn.onclick = () => {
+      if (saveData.mailbox.wolfyClaimed) return;
+      saveData.mailbox.wolfyClaimed = true;
+      const got = applyRewardBundle(WOLFY_WELCOME_GIFT.rewards);
+      persistSave();
+      renderMailboxPanel();
+      showModal('¡REGALO DE WOLFY!', `Recibiste:\n${got.join('\n')}`);
+    };
+    card.appendChild(btn);
+    container.appendChild(card);
+    return;
+  }
+
+  if (activeMailboxTab === 'coil7') {
+    COIL_CHAOS_7_DAYS.forEach((entry) => {
+      const claimed = saveData.mailbox.coilChaosClaimedDays.includes(entry.day);
+      const card = document.createElement('div');
+      card.className = `mail-card ${claimed ? 'claimed' : 'ready'}`;
+      const rewardText = entry.goldenWhistles > 0
+        ? `<strong>${entry.goldenWhistles} Silbatos Dorados</strong>`
+        : `<strong>${entry.normalWhistles} Silbatos Normales</strong>`;
+      card.innerHTML = `
+        <div class="mail-header">
+          <strong>⚡ Coil Chaos — Día ${entry.day}/7</strong>
+          <span>${claimed ? '✅ Reclamado' : '📩 Entregado'}</span>
+        </div>
+        <div class="mail-rewards-list">Recompensa: ${rewardText}</div>
+      `;
+      const btn = document.createElement('button');
+      btn.className = claimed ? 'btn btn-secondary' : 'btn btn-primary';
+      btn.disabled = claimed;
+      btn.textContent = claimed ? 'Reclamado' : `Reclamar Día ${entry.day}`;
+      btn.onclick = () => {
+        if (saveData.mailbox.coilChaosClaimedDays.includes(entry.day)) return;
+        saveData.mailbox.coilChaosClaimedDays.push(entry.day);
+        const got = applyRewardBundle(entry);
+        persistSave();
+        renderMailboxPanel();
+        showModal(`Coil Chaos • Día ${entry.day}/7`, `Obtuviste: ${got.join(', ')}`);
+      };
+      card.appendChild(btn);
+      container.appendChild(card);
+    });
+    return;
+  }
+
+  ADVENT_CALENDAR_24_DAYS.forEach((entry) => {
+    const unlocked = entry.day <= saveData.mailbox.adventUnlockedUpTo;
+    const claimed = saveData.mailbox.adventClaimedDays.includes(entry.day);
+    const stateClass = claimed ? 'claimed' : unlocked ? 'ready' : 'locked';
+    const statusLabel = claimed
+      ? '✅ Reclamado'
+      : unlocked
+        ? (entry.day <= 7 ? '📬 En Buzón (Listo)' : '🎄 Desbloqueado')
+        : '🔒 Por desbloquear';
+
+    const card = document.createElement('div');
+    card.className = `mail-card ${stateClass}`;
+    card.innerHTML = `
+      <div class="mail-header">
+        <strong>🎄 Adviento — Día ${String(entry.day).padStart(2, '0')}</strong>
+        <span>${statusLabel}</span>
+      </div>
+      <div class="mail-rewards-list">${entry.label}</div>
+    `;
+    const btn = document.createElement('button');
+    btn.className = claimed ? 'btn btn-secondary' : unlocked ? 'btn btn-success' : 'btn btn-disabled';
+    btn.disabled = claimed || !unlocked;
+    btn.textContent = claimed ? 'Reclamado' : unlocked ? `Abrir Día ${entry.day}` : `Bloqueado (Día ${entry.day})`;
+    btn.onclick = () => {
+      if (!unlocked || saveData.mailbox.adventClaimedDays.includes(entry.day)) return;
+      saveData.mailbox.adventClaimedDays.push(entry.day);
+      const got = applyRewardBundle(entry);
+      persistSave();
+      renderMailboxPanel();
+      if (entry.unlockUnitId === 'cachorrito_elfo') {
+        const elfDef = unitDB.allies.cachorrito_elfo || FALLBACK_UNITS.allies.cachorrito_elfo;
+        playWhistleSummonScene(elfDef, '¡Se unió desde el Calendario de Adviento con robo de vida y regalos curativos!');
+      } else {
+        showModal(`Calendario de Adviento • Día ${entry.day}`, `Recibiste:\n${got.join('\n')}`);
+      }
+    };
+    card.appendChild(btn);
+    container.appendChild(card);
+  });
+}
+
+function applyElfLifesteal(elfUnit, damageDealt) {
+  if (!elfUnit || elfUnit.id !== 'cachorrito_elfo' || elfUnit.hp <= 0) return;
+  const ratio = elfUnit.elfHealSkill?.lifestealRatio ?? 1.0;
+  const healAmt = Math.max(1, Math.round(damageDealt * ratio * 10) / 10);
+  const prevHp = elfUnit.hp;
+  elfUnit.hp = Math.min(elfUnit.maxHp, Math.round((elfUnit.hp + healAmt) * 10) / 10);
+  if (elfUnit.hp > prevHp) {
+    addFloatingText(elfUnit.x, elfUnit.y - 38, `💚 +${healAmt}`, '#4ADE80', 0.75);
+  }
+}
+
+function trySpawnElfHealingGift(elfUnit, deadTarget, isAlly) {
+  if (!elfUnit || elfUnit.id !== 'cachorrito_elfo' || !deadTarget || deadTarget.hp > 0) return;
+  const cfg = elfUnit.elfHealSkill || {};
+  const chance = cfg.giftDropChance ?? 0.20;
+  if (Math.random() >= chance) return;
+
+  if (!Array.isArray(battle.elfGifts)) battle.elfGifts = [];
+  battle.elfGifts.push({
+    x: deadTarget.x,
+    y: battle.laneY - 12,
+    isAlly,
+    fuseTimer: cfg.giftFuseSeconds ?? 1.6,
+    maxFuse: cfg.giftFuseSeconds ?? 1.6,
+    healRatio: cfg.giftHealRatio ?? 0.25,
+    lowHpThreshold: cfg.lowHpThresholdRatio ?? 0.25
+  });
+  addFloatingText(deadTarget.x, battle.laneY - 34, '🎁 ¡Regalo Elfo!', '#22C55E', 0.85);
+}
+
+function detonateElfGift(gift) {
+  const recipients = gift.isAlly ? battle.allies : battle.enemies;
+  let healedAny = false;
+  for (const unit of recipients) {
+    if (unit.hp <= 0 || unit.isStructure) continue;
+    const isVeryLowHp = unit.hp <= unit.maxHp * (gift.lowHpThreshold ?? 0.25);
+    const prevHp = unit.hp;
+    if (isVeryLowHp) {
+      unit.hp = unit.maxHp;
+    } else {
+      const bonusHeal = Math.round(unit.maxHp * (gift.healRatio ?? 0.25) * 10) / 10;
+      unit.hp = Math.min(unit.maxHp, Math.round((unit.hp + bonusHeal) * 10) / 10);
+    }
+    const gained = Math.round((unit.hp - prevHp) * 10) / 10;
+    if (gained > 0) {
+      healedAny = true;
+      addFloatingText(
+        unit.x,
+        unit.y - 42,
+        isVeryLowHp ? `✨ FULL HP (+${gained})` : `🎁 +${gained} HP`,
+        isVeryLowHp ? '#FDE047' : '#4ADE80',
+        0.95
+      );
+    }
+  }
+  battle.blastZones.push({
+    x1: gift.x - 28,
+    x2: gift.x + 28,
+    y: gift.y - 8,
+    color: '#22C55E',
+    life: 0.4
+  });
+  if (healedAny && battle.active) {
+    setBattleLog('¡El regalo de Cachorrito Elfo estalló curando a los aliados!');
+  }
+}
+
+function updateElfGifts(dt) {
+  if (!Array.isArray(battle?.elfGifts) || battle.elfGifts.length === 0) return;
+  const remaining = [];
+  for (const gift of battle.elfGifts) {
+    gift.fuseTimer -= dt;
+    if (gift.fuseTimer <= 0) {
+      detonateElfGift(gift);
+    } else {
+      remaining.push(gift);
+    }
+  }
+  battle.elfGifts = remaining;
+}
+
+function drawElfGifts() {
+  if (!Array.isArray(battle?.elfGifts) || battle.elfGifts.length === 0) return;
+  for (const gift of battle.elfGifts) {
+    const pulse = 1 + Math.sin((battle.elapsed || 0) * 14) * 0.12;
+    ctx.save();
+    ctx.translate(gift.x, gift.y);
+    ctx.scale(pulse, pulse);
+    ctx.fillStyle = '#EF4444';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-10, -18, 20, 18, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#22C55E';
+    ctx.fillRect(-2, -18, 4, 18);
+    ctx.fillRect(-10, -11, 20, 4);
+    ctx.restore();
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'bold 10px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`🎁 ${gift.fuseTimer.toFixed(1)}s`, gift.x, gift.y - 23);
+  }
+}
+
+function initMailboxPatchCC1() {
+  ensureCC1SaveState();
+  const openBtn = document.getElementById('hub-open-mailbox');
+  if (openBtn) {
+    openBtn.onclick = () => {
+      showHubSubpanel('panel-mailbox');
+      renderMailboxPanel();
+    };
+  }
+  document.querySelectorAll('#mailbox-tabs [data-mail-tab]').forEach((btn) => {
+    btn.onclick = () => {
+      activeMailboxTab = btn.dataset.mailTab;
+      renderMailboxPanel();
+    };
+  });
+  updateMailboxBadgeUI();
+}
+
 window.addEventListener('DOMContentLoaded', async () => { initEvents(); updateCurrencyUI(); refreshChapterButtonsUI(); await loadAllUnits(); });
