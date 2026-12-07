@@ -1608,14 +1608,12 @@ FALLBACK_UNITS.allies.lobito_regalo_sorpresa = {
   description: 'Unidad especial del Calendario de Adviento con espíritu navideño combativo.'
 };
 
-if (typeof defaultUnitLevels === 'function') {
-  const _origDefaultUnitLevels = defaultUnitLevels;
-  defaultUnitLevels = function () {
-    return {
-      ..._origDefaultUnitLevels(),
-      cachorrito_elfo: 1,
-      lobito_regalo_sorpresa: 1
-    };
+const _origDefaultUnitLevels = defaultUnitLevels;
+function defaultUnitLevels() {
+  return {
+    ..._origDefaultUnitLevels(),
+    cachorrito_elfo: 1,
+    lobito_regalo_sorpresa: 1
   };
 }
 
