@@ -83,7 +83,9 @@ const UNIT_PATHS = {
     lobito_trainee: 'units/allies/lobito_trainee.json',
     gamma_w: 'units/allies/gamma_w.json',
     lobito_medico: 'units/allies/lobito_medico.json',
-    lobito_demoledor: 'units/allies/lobito_demoledor.json'
+    lobito_demoledor: 'units/allies/lobito_demoledor.json',
+    cachorrito_elfo: 'units/allies/cachorrito_elfo.json',
+    lobito_regalo_sorpresa: 'units/allies/lobito_regalo_sorpresa.json'
   },
   enemies: {
     lobito: 'units/enemies/lobito.json',
@@ -173,7 +175,61 @@ const FALLBACK_UNITS = {
       level10: { hp: 400, atk: 60, armor: 30}, 
       icons: { ...DEFAULT_STAT_ICONS }, 
       description: 'Tanque lento con martillo de trineo: x3 daño contra estructuras y base, plus AoE de 2x2 studs.' 
-    }
+    },
+    cachorrito_elfo: {
+  id: 'cachorrito_elfo',
+  name: 'Cachorrito Elfo',
+  subtitle: 'Espadita navideña y regalos curativos',
+  faction: 'ALLY',
+  category: 'Special',
+  rarity: 'Special',
+  color: '#22C55E',
+  elfHealSkill: {
+    lifestealRatio: 1.0,
+    giftDropChance: 0.20,
+    giftFuseSeconds: 1.6,
+    giftHealRatio: 0.25,
+    lowHpThresholdRatio: 0.25
+  },
+  stats: {
+    hp: 50,
+    atk: 15,
+    armor: 0,
+    resistance: 0,
+    speed: 6,
+    range: 4,
+    reload: 0.75,
+    dcd: 10.0,
+    cost: 120
+  },
+  level10: { hp: 220, atk: 65, armor: 0 },
+  icons: { ...DEFAULT_STAT_ICONS },
+  description: 'Cura el 100% del daño infligido en cada golpe. Cada baja tiene 20% de soltar un regalo que estalla y cura 25% HP (o cura al 100% si el aliado tiene HP muy bajo).'
+},
+  lobito_regalo_sorpresa: {
+  id: 'lobito_regalo_sorpresa',
+  name: 'Lobito Regalo Sorpresa',
+  subtitle: '¡Sorpresa festiva en el campo!',
+  faction: 'ALLY',
+  category: 'Special',
+  rarity: 'Special',
+  color: '#EF4444',
+  stats: {
+    hp: 110,
+    atk: 20,
+    armor: 5,
+    resistance: 0,
+    speed: 5,
+    range: 4,
+    reload: 1.2,
+    dcd: 12.0,
+    cost: 180
+  },
+  level10: { hp: 460, atk: 80, armor: 15 },
+  icons: { ...DEFAULT_STAT_ICONS },
+  description: 'Unidad especial del Calendario de Adviento con espíritu navideño combativo.'
+}
+
   },
   enemies: {
     lobito: { id: 'lobito', name: 'Lobito', faction: 'ENEMY', traits: [], color: '#E2E8F0', chapter0Multiplier: 0.5, stats: { hp: 50, atk: 10, armor: 0, resistance: 0, speed: 4, range: 3, reload: 2.0, dcd: 3.0, cost: 50 }, icons: { ...DEFAULT_STAT_ICONS } },
@@ -1553,61 +1609,6 @@ const ADVENT_CALENDAR_24_DAYS = [
 const SPECIAL_ITEM_LABELS = {
   canon_laser_santa: 'Cañón “Laser de Santa”',
   caja_de_santa: 'Caja de Santa'
-};
-
-FALLBACK_UNITS.allies.cachorrito_elfo = {
-  id: 'cachorrito_elfo',
-  name: 'Cachorrito Elfo',
-  subtitle: 'Espadita navideña y regalos curativos',
-  faction: 'ALLY',
-  category: 'Special',
-  rarity: 'Special',
-  color: '#22C55E',
-  elfHealSkill: {
-    lifestealRatio: 1.0,
-    giftDropChance: 0.20,
-    giftFuseSeconds: 1.6,
-    giftHealRatio: 0.25,
-    lowHpThresholdRatio: 0.25
-  },
-  stats: {
-    hp: 50,
-    atk: 15,
-    armor: 0,
-    resistance: 0,
-    speed: 6,
-    range: 4,
-    reload: 0.75,
-    dcd: 10.0,
-    cost: 120
-  },
-  level10: { hp: 220, atk: 65, armor: 0 },
-  icons: { ...DEFAULT_STAT_ICONS },
-  description: 'Cura el 100% del daño infligido en cada golpe. Cada baja tiene 20% de soltar un regalo que estalla y cura 25% HP (o cura al 100% si el aliado tiene HP muy bajo).'
-};
-
-FALLBACK_UNITS.allies.lobito_regalo_sorpresa = {
-  id: 'lobito_regalo_sorpresa',
-  name: 'Lobito Regalo Sorpresa',
-  subtitle: '¡Sorpresa festiva en el campo!',
-  faction: 'ALLY',
-  category: 'Special',
-  rarity: 'Special',
-  color: '#EF4444',
-  stats: {
-    hp: 110,
-    atk: 20,
-    armor: 5,
-    resistance: 0,
-    speed: 5,
-    range: 4,
-    reload: 1.2,
-    dcd: 12.0,
-    cost: 180
-  },
-  level10: { hp: 460, atk: 80, armor: 15 },
-  icons: { ...DEFAULT_STAT_ICONS },
-  description: 'Unidad especial del Calendario de Adviento con espíritu navideño combativo.'
 };
 
 let activeMailboxTab = 'wolfy';
