@@ -1,0 +1,45 @@
+{
+  "id": "cachorrito_elfo",
+  "name": "Cachorrito Elfo",
+  "subtitle": "Espadita navideña y regalos curativos",
+  "faction": "ALLY",
+  "category": "Special",
+  "rarity": "Special",
+  "exclusiveSpecial": true,
+  "color": "#22C55E",
+  "elfHealSkill": {
+    "lifestealRatio": 1.0,
+    "giftDropChance": 0.2,
+    "giftFuseSeconds": 1.6,
+    "giftHealRatio": 0.25,
+    "lowHpThresholdRatio": 0.25
+  },
+  "stats": {
+    "hp": 50,
+    "atk": 15,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 6,
+    "range": 4,
+    "reload": 0.75,
+    "dcd": 10.0,
+    "cost": 120
+  },
+  "level10": {
+    "hp": 220,
+    "atk": 65,
+    "armor": 0
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  },
+  "description": "Primera unidad especial exclusiva. Cura el 100% del daño infligido en cada golpe y cada baja tiene un 20% de soltar un regalo que estalla y cura 25% HP (o 100% HP si el aliado está crítico)."
+}
