@@ -1,0 +1,104 @@
+{
+  "id": "mini_tanque_dextroyer",
+  "name": "Mini-Tanque Dextroyer",
+  "subtitle": "Torre-Tanque de Cachorritos Constructores",
+  "faction": "ALLY",
+  "category": "Mythic",
+  "rarity": "Mythic",
+  "exclusiveBanner": "destruyelo_todo",
+  "color": "#78350F",
+  "scale": 1.6,
+  "cost": 1200,
+  "stats": {
+    "hp": 420,
+    "atk": 140,
+    "armor": 18,
+    "resistance": 0.15,
+    "speed": 2,
+    "range": 30,
+    "reload": 8.0,
+    "dcd": 26.0,
+    "cost": 1200
+  },
+  "level10": {
+    "hp": 1850,
+    "atk": 560,
+    "armor": 45
+  },
+  "scaling": {
+    "finalExplosionBaseDmg": 100,
+    "finalExplosionPerLevel": 35
+  },
+  "dextroyerKit": {
+    "volleyInterval": 8.0,
+    "detectionRangeStuds": 30,
+    "volleyZones": [
+      { "id": "close", "minStuds": 0, "maxStuds": 10, "label": "Frente/Ex-punto ciego" },
+      { "id": "mid", "minStuds": 11, "maxStuds": 20, "label": "Centro" },
+      { "id": "far", "minStuds": 21, "maxStuds": 30, "label": "Línea 30 studs" }
+    ],
+    "everyVolleys": 2,
+    "volleySpawns": [
+      { "unitId": "cachorrito_obrero", "count": 2 },
+      { "unitId": "cachorro_demoledor", "count": 1 }
+    ],
+    "lowHpRatio": 0.25,
+    "lowHpInterval": 1.6,
+    "lowHpGrenadeChance": 0.55,
+    "lowHpSpawnPool": [
+      { "unitId": "cachorrito_obrero", "weight": 0.55 },
+      { "unitId": "cachorro_demoledor", "weight": 0.20 },
+      { "unitId": "cachorrito_asaltante", "weight": 0.15 },
+      { "unitId": "cachorrito_granadero", "weight": 0.10 }
+    ],
+    "onDestroySpawns": [
+      { "unitId": "cachorrito_asaltante", "count": 3 },
+      { "unitId": "cachorrito_granadero", "count": 3 },
+      { "unitId": "cachorro_demoledor", "count": 5 },
+      { "unitId": "cachorrito_obrero", "count": 10 }
+    ],
+    "finalExplosionRadiusStuds": 6
+  },
+  "crewTemplates": {
+    "cachorrito_obrero": {
+      "id": "cachorrito_obrero",
+      "name": "Cachorrito Obrero",
+      "faction": "ALLY",
+      "category": "Common",
+      "color": "#F8FAFC",
+      "scale": 0.72,
+      "stats": { "hp": 30, "atk": 5, "armor": 5, "resistance": 0, "speed": 8, "range": 2, "reload": 0.5, "dcd": 4, "cost": 0 }
+    },
+    "cachorro_demoledor": {
+      "id": "cachorro_demoledor",
+      "name": "Cachorro Demoledor",
+      "faction": "ALLY",
+      "category": "Rare",
+      "color": "#F8FAFC",
+      "scale": 1.05,
+      "aoeStuds": { "width": 2, "height": 2, "dmgMultiplier": 1.0 },
+      "stats": { "hp": 70, "atk": 10, "armor": 5, "resistance": 0, "speed": 5, "range": 3, "reload": 1.5, "dcd": 8, "cost": 0 }
+    },
+    "cachorrito_asaltante": {
+      "id": "cachorrito_asaltante",
+      "name": "Cachorrito Asaltante",
+      "faction": "ALLY",
+      "category": "Epic",
+      "color": "#F8FAFC",
+      "scale": 0.85,
+      "magazine": { "capacity": 60, "reloadSeconds": 3.0 },
+      "stats": { "hp": 30, "atk": 4, "armor": 5, "resistance": 0, "speed": 2, "range": 10, "reload": 0.15, "dcd": 10, "cost": 0 }
+    },
+    "cachorrito_granadero": {
+      "id": "cachorrito_granadero",
+      "name": "Cachorrito Granadero",
+      "faction": "ALLY",
+      "category": "Epic",
+      "color": "#F8FAFC",
+      "scale": 0.85,
+      "aoeStuds": { "width": 4, "height": 4, "delaySeconds": 1.0, "dmgMultiplier": 1.0 },
+      "stats": { "hp": 30, "atk": 20, "armor": 5, "resistance": 0, "speed": 4, "range": 15, "reload": 4.0, "dcd": 12, "cost": 0 }
+    }
+  },
+  "description": "Torre-tanque de madera, bambú y hierro con cachorritos constructores. Dispara 3 balas de cañón (0-10, 11-20 y 21-30 studs) cada 8s, invoca 2 Obreros + 1 Demoledor cada 2 descargas, tambalea al 25% HP lanzando granadas/cachorritos y estalla con desbandada + explosión final."
+}
