@@ -85,7 +85,8 @@ const UNIT_PATHS = {
     lobito_medico: 'units/allies/lobito_medico.json',
     lobito_demoledor: 'units/allies/lobito_demoledor.json',
     cachorrito_elfo: 'units/allies/cachorrito_elfo.json',
-    lobito_regalo_sorpresa: 'units/allies/lobito_regalo_sorpresa.json'
+    lobito_regalo_sorpresa: 'units/allies/lobito_regalo_sorpresa.json',
+    mini_tanque_dextroyer: 'units/allies/mini_tanque_dextroyer.json' // ✅ NUEVO
   },
   enemies: {
     lobito: 'units/enemies/lobito.json',
@@ -228,7 +229,79 @@ const FALLBACK_UNITS = {
   level10: { hp: 460, atk: 80, armor: 15 },
   icons: { ...DEFAULT_STAT_ICONS },
   description: 'Unidad especial del Calendario de Adviento con espíritu navideño combativo.'
-}
+},
+        // --- MINI-TANQUE DEXTROYER Y SU TRIPULACIÓN ---
+    mini_tanque_dextroyer: {
+      id: 'mini_tanque_dextroyer',
+      name: 'Mini-Tanque Dextroyer',
+      subtitle: 'Torre-Tanque de Cachorritos Constructores',
+      faction: 'ALLY',
+      category: 'Mythic',
+      rarity: 'Mythic',
+      exclusiveBanner: 'destruyelo_todo',
+      color: '#78350F',
+      scale: 1.6,
+      stats: { hp: 420, atk: 140, armor: 18, resistance: 0.15, speed: 2, range: 30, reload: 8.0, dcd: 26.0, cost: 1200 },
+      level10: { hp: 1850, atk: 560, armor: 45 },
+      scaling: { finalExplosionBaseDmg: 100, finalExplosionPerLevel: 35 },
+      dextroyerKit: {
+        volleyInterval: 8.0, detectionRangeStuds: 30,
+        volleyZones: [
+          { id: 'close', minStuds: 0, maxStuds: 10, label: 'Frente/Ex-punto ciego' },
+          { id: 'mid', minStuds: 11, maxStuds: 20, label: 'Centro' },
+          { id: 'far', minStuds: 21, maxStuds: 30, label: 'Línea 30 studs' }
+        ],
+        everyVolleys: 2,
+        volleySpawns: [
+          { unitId: 'cachorrito_obrero', count: 2 },
+          { unitId: 'cachorro_demoledor', count: 1 }
+        ],
+        lowHpRatio: 0.25, lowHpInterval: 1.6, lowHpGrenadeChance: 0.55,
+        lowHpSpawnPool: [
+          { unitId: 'cachorrito_obrero', weight: 0.55 },
+          { unitId: 'cachorro_demoledor', weight: 0.20 },
+          { unitId: 'cachorrito_asaltante', weight: 0.15 },
+          { unitId: 'cachorrito_granadero', weight: 0.10 }
+        ],
+        onDestroySpawns: [
+          { unitId: 'cachorrito_asaltante', count: 3 },
+          { unitId: 'cachorrito_granadero', count: 3 },
+          { unitId: 'cachorro_demoledor', count: 5 },
+          { unitId: 'cachorrito_obrero', count: 10 }
+        ],
+        finalExplosionRadiusStuds: 6
+      },
+      icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Torre-tanque de madera/bambú/hierro. Salva triple (0-10, 11-20, 21-30 studs) cada 8s. Invoca 2 Obreros + 1 Demoledor cada 2 descargas. Tambalea al 25% HP lanzando granadas/cachorritos. Explosión final + desbandada al morir.'
+    },
+    // Sub-unidades de la tripulación (para invocaciones internas)
+    cachorrito_obrero: {
+      id: 'cachorrito_obrero', name: 'Cachorrito Obrero', faction: 'ALLY', category: 'Common', color: '#F8FAFC', scale: 0.72,
+      stats: { hp: 30, atk: 5, armor: 5, resistance: 0, speed: 8, range: 2, reload: 0.5, dcd: 4.0, cost: 0 },
+      level10: { hp: 120, atk: 20, armor: 15 },
+      icons: { ...DEFAULT_STAT_ICONS }, description: 'Obrero rápido de la tripulación del Dextroyer.'
+    },
+    cachorro_demoledor: {
+      id: 'cachorro_demoledor', name: 'Cachorro Demoledor', faction: 'ALLY', category: 'Rare', color: '#F8FAFC', scale: 1.05,
+      aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 },
+      stats: { hp: 70, atk: 10, armor: 5, resistance: 0, speed: 5, range: 3, reload: 1.5, dcd: 8.0, cost: 0 },
+      level10: { hp: 280, atk: 40, armor: 15 },
+      icons: { ...DEFAULT_STAT_ICONS }, description: 'Demoledor con martillo de trineo de la tripulación.'
+    },
+    cachorrito_asaltante: {
+      id: 'cachorrito_asaltante', name: 'Cachorrito Asaltante', faction: 'ALLY', category: 'Epic', color: '#F8FAFC', scale: 0.85,
+      magazine: { capacity: 60, reloadSeconds: 3.0 },
+      stats: { hp: 30, atk: 4, armor: 5, resistance: 0, speed: 2, range: 10, reload: 0.15, dcd: 10.0, cost: 0 },
+      level10: { hp: 120, atk: 16, armor: 15 },
+      icons: { ...DEFAULT_STAT_ICONS }, description: 'Asaltante con rifle automático de la tripulación.'
+    },
+    cachorrito_granadero: {
+      id: 'cachorrito_granadero', name: 'Cachorrito Granadero', faction: 'ALLY', category: 'Epic', color: '#F8FAFC', scale: 0.85,
+      aoeStuds: { width: 4, height: 4, delaySeconds: 1.0, dmgMultiplier: 1.0 },
+      stats: { hp: 30, atk: 20, armor: 5, resistance: 0, speed: 4, range: 15, reload: 4.0, dcd: 12.0, cost: 0 },
+      level10: { hp: 120, atk: 80, armor: 15 },
+      icons: { ...DEFAULT_STAT_ICONS }, description: 'Granadero con AoE retardado de la tripulación.'
+    },
 
   },
   enemies: {
@@ -273,10 +346,30 @@ const CHAPTER_1_STAGES = [
 ];
 const SAVE_KEY = 'battle_wolfies_save_v8';
 const defaultShopUpgrades = () => ({ strongerGeneratorLevel: 0, bagCapacityLevel: 0, budgetBoostLevel: 0, ballistaTower: false, investorGenerator: false, hammerTower: false, nextGenGenerator: false });
-const defaultUnitLevels = () => ({ lobito: 1, lobito_obrero: 1, lobito_espadachin: 1, lobito_resortero: 1, lobito_bateador: 1, lobito_vagabundo: 1, lobito_primitivo: 1, lobita_daga_agil: 1, lobito_katana: 1, lobito_dodgeball: 1, lobito_paintball: 1, lobito_patinador: 1, lobito_demoledor: 1, lobito_ragefuel: 1, lobito_herboost: 1, lobito_trickpound: 1, lil_steelfang: 1, lobito_callejero: 1, lobita_volleyball: 1, lobito_trainee: 1, gamma_w: 1, lobito_medico: 1, cachorrito_elfo: 1,
-    lobito_regalo_sorpresa: 1
-   });
-const defaultSave = () => ({ wolfichas: 200, normalWhistles: 0, wolfilletes: 0, maxLoadoutSlots: 4, unlockedAllies: ['lobito'], loadout: ['lobito'], unitLevels: defaultUnitLevels(), shopUpgrades: defaultShopUpgrades(), clearedStages: [], dailyStreak: 0, masteryProgress: { lobito_callejero: { surviveCompletions: 0, enemyLobitosDefeatedByLobito: 0, totalDamageDealt: 0 } }, lastDailyClaimDate: null });
+const defaultUnitLevels = () => ({ 
+  lobito: 1, lobito_obrero: 1, lobito_espadachin: 1, lobito_resortero: 1, lobito_bateador: 1, 
+  lobito_vagabundo: 1, lobito_primitivo: 1, lobita_daga_agil: 1, lobito_katana: 1, 
+  lobito_dodgeball: 1, lobito_paintball: 1, lobito_patinador: 1, lobito_demoledor: 1, 
+  lobito_ragefuel: 1, lobito_herboost: 1, lobito_trickpound: 1, lil_steelfang: 1, 
+  lobito_callejero: 1, lobita_volleyball: 1, lobito_trainee: 1, gamma_w: 1, 
+  lobito_medico: 1, 
+  mini_tanque_dextroyer: 1, // ✅ NUEVO
+  cachorrito_obrero: 1,     // ✅ NUEVO (Tripulación)
+  cachorro_demoledor: 1,    // ✅ NUEVO (Tripulación)
+  cachorrito_asaltante: 1,  // ✅ NUEVO (Tripulación)
+  cachorrito_granadero: 1,  // ✅ NUEVO (Tripulación)
+  cachorrito_elfo: 1,
+  lobito_regalo_sorpresa: 1
+});
+const defaultSave = () => ({ 
+  wolfichas: 200, normalWhistles: 0, goldenWhistles: 0, wolfilletes: 0, // ✅ AÑADIDO goldenWhistles
+  maxLoadoutSlots: 4, unlockedAllies: ['lobito'], loadout: ['lobito'], 
+  unitLevels: defaultUnitLevels(), shopUpgrades: defaultShopUpgrades(), 
+  clearedStages: [], dailyStreak: 0, 
+  gachaPity: { destruyelo_todo: 0, normal_banner: 0 }, // ✅ NUEVO
+  masteryProgress: { lobito_callejero: { surviveCompletions: 0, enemyLobitosDefeatedByLobito: 0, totalDamageDealt: 0 } }, 
+  lastDailyClaimDate: null 
+});
 let saveData = loadSave();
 let unitDB = { allies: {}, enemies: {} };
 let audioEnabled = false;
@@ -297,6 +390,8 @@ function loadSave() {
       unitLevels: { ...defaultUnitLevels(), ...(parsed.unitLevels || {}) },
       shopUpgrades: { ...defaultShopUpgrades(), ...(parsed.shopUpgrades || {}) },
       dailyStreak: Number.isFinite(parsed.dailyStreak) ? parsed.dailyStreak : 0,
+            goldenWhistles: Number.isFinite(parsed.goldenWhistles) ? parsed.goldenWhistles : 0, // ✅ NUEVO
+      gachaPity: { destruyelo_todo: 0, normal_banner: 0, ...(parsed.gachaPity || {}) }, // ✅ NUEVO
       masteryProgress: { lobito_callejero: { surviveCompletions: Number.isFinite(parsed.masteryProgress?.lobito_callejero?.surviveCompletions) ? parsed.masteryProgress.lobito_callejero.surviveCompletions : 0, enemyLobitosDefeatedByLobito: Number.isFinite(parsed.masteryProgress?.lobito_callejero?.enemyLobitosDefeatedByLobito) ? parsed.masteryProgress.lobito_callejero.enemyLobitosDefeatedByLobito : 0, totalDamageDealt: Number.isFinite(parsed.masteryProgress?.lobito_callejero?.totalDamageDealt) ? parsed.masteryProgress.lobito_callejero.totalDamageDealt : 0 } },
       lastDailyClaimDate: parsed.lastDailyClaimDate || null
     };
@@ -1450,6 +1545,32 @@ function drawUnit(unit, isAlly) {
     ctx.fillStyle = helmetColor; ctx.beginPath(); ctx.moveTo(-10 * s, -h - 3); ctx.lineTo(-14 * s, -h - 14 * s); ctx.lineTo(-5 * s, -h - 4); ctx.moveTo(10 * s, -h - 3); ctx.lineTo(14 * s, -h - 14 * s); ctx.lineTo(5 * s, -h - 4); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#4ADE80'; ctx.fillRect(dir === 1 ? 1 * s : -12 * s, -h + 2, 11 * s, 4.5 * s);
     ctx.save(); ctx.translate(dir * 12, -14); const slashProg = (unit.biograftAnimTimer || 0) / 0.45; const rot = slashProg > 0 ? dir * (slashProg > 0.5 ? 0.9 : -0.45) : dir * -0.35; ctx.rotate(rot); ctx.fillStyle = '#1e293b'; ctx.fillRect(-4, -2, 8, 5); ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(-7, -11); ctx.lineTo(-3, -24); ctx.lineTo(-1, -10); ctx.lineTo(1, -10); ctx.lineTo(3, -24); ctx.lineTo(7, -11); ctx.lineTo(4, 0); ctx.stroke(); ctx.restore();
+  }
+    if (unit.id === 'mini_tanque_dextroyer') {
+    const tankW = 46 * s; const tankH = 26 * s; const towerW = 24 * s; const towerH = 22 * s;
+    const isCritical = (unit.hp / unit.maxHp) <= 0.25;
+    const wobble = isCritical ? Math.sin((battle?.elapsed || 0) * 28) * 0.08 : 0;
+    
+    ctx.save(); ctx.translate(ux, uy); ctx.rotate(wobble);
+    // Base-tanque de madera, bambú y hierro
+    ctx.fillStyle = '#78350F'; ctx.beginPath(); ctx.roundRect(-tankW / 2, -tankH, tankW, tankH, 5 * s); ctx.fill();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+    // Franja de bambú y refuerzos
+    ctx.fillStyle = '#65A30D'; ctx.fillRect(-tankW / 2 + 2, -tankH * 0.55, tankW - 4, 4 * s);
+    ctx.strokeStyle = '#334155'; ctx.strokeRect(-tankW / 2, -tankH, tankW, tankH);
+    // Torre superior con cañón
+    ctx.fillStyle = '#92400E'; ctx.beginPath(); ctx.roundRect(-towerW / 2, -tankH - towerH + 4, towerW, towerH, 4 * s); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(dir === 1 ? towerW * 0.25 : -towerW * 0.25 - 16 * s, -tankH - towerH * 0.65, 16 * s, 6 * s);
+    // Cachorrito constructor asomado
+    ctx.fillStyle = '#F8FAFC'; ctx.beginPath(); ctx.arc(0, -tankH - towerH, 6.5 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.arc(0, -tankH - towerH - 2*s, 6.5 * s, Math.PI, 0); ctx.fill();
+    ctx.restore();
+    
+    // Barra de vida grande para Mythic
+    const barW = Math.max(36, 48 * s); const pct = Math.max(0, unit.hp / unit.maxHp);
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(ux - barW / 2, uy - tankH - towerH - 18, barW, 6);
+    ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; ctx.fillRect(ux - barW / 2, uy - tankH - towerH - 18, barW * pct, 6);
+    return; // ✅ Importante: return para no dibujar encima
   }
   ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(dir * 6 * s, -17 * s, Math.max(1.8, 2.5 * s), 0, Math.PI * 2); ctx.fill(); ctx.restore();
   const barW = Math.max(22, 32 * s); const pct = Math.max(0, unit.hp / unit.maxHp); ctx.fillStyle = '#0f172a'; ctx.fillRect(ux - barW / 2, uy - h - earH - 8, barW, 5); ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; ctx.fillRect(ux - barW / 2, uy - h - earH - 8, barW * pct, 5);
