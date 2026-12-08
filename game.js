@@ -2254,6 +2254,22 @@ const WOLFY_WELCOME_GIFT = {
   }
 };
 
+// ✅ NUEVO: REGALO ESPECIAL PARA MÓVILES (Vence en 2 días)
+const MOBILE_COMPENSATION_GIFT = {
+  id: 'mobile_compensation_2026',
+  title: 'Regalo de Wolfy (2026.12.08)',
+  expiresAt: Date.now() + (2 * 24 * 60 * 60 * 1000), // Vence en 48 horas exactas
+  message: 'Lo siento mucho, amigos de móvil, tomen este regalo como una compensación, jeje, espero lo disfruten.',
+  rewards: {
+    unlockUnitId: 'mini_tanque_dextroyer',
+    unitLevel: 1,
+    specialItem: 'caja_almacenamiento' // Nuevo ítem que expande energía
+  }
+};
+
+// ✅ NUEVO ÍTEM: CAJA DE ALMACENAMIENTO
+SPECIAL_ITEM_LABELS['caja_almacenamiento'] = 'Tesoro “Caja de almacenamiento” (+400 Energía Max)';
+
 const COIL_CHAOS_7_DAYS = [
   { day: 1, normalWhistles: 5, goldenWhistles: 0 },
   { day: 2, normalWhistles: 5, goldenWhistles: 0 },
@@ -2302,20 +2318,24 @@ function ensureCC1SaveState() {
   if (!Number.isFinite(saveData.goldenWhistles)) saveData.goldenWhistles = 0;
   if (!Number.isFinite(saveData.cascabeles)) saveData.cascabeles = 0;
   if (!Array.isArray(saveData.specialItems)) saveData.specialItems = [];
+  
   if (!saveData.mailbox || typeof saveData.mailbox !== 'object') {
     saveData.mailbox = {
       wolfyClaimed: false,
       coilChaosClaimedDays: [],
       adventClaimedDays: [],
-      adventUnlockedUpTo: 7
+      adventUnlockedUpTo: 7,
+      mobileCompensationClaimed: false // ✅ NUEVO: Estado del regalo móvil
     };
   }
+  
   if (!Array.isArray(saveData.mailbox.coilChaosClaimedDays)) saveData.mailbox.coilChaosClaimedDays = [];
   if (!Array.isArray(saveData.mailbox.adventClaimedDays)) saveData.mailbox.adventClaimedDays = [];
   if (!Number.isFinite(saveData.mailbox.adventUnlockedUpTo) || saveData.mailbox.adventUnlockedUpTo < 7) {
     saveData.mailbox.adventUnlockedUpTo = 7;
   }
 }
+
 
 function getPendingMailboxCount() {
   ensureCC1SaveState();
@@ -2387,17 +2407,91 @@ function applyRewardBundle(bundle = {}) {
   return summary;
 }
 
+// ✅ CONSTANTE PARA EL REGALO MÓVIL (Pon esto fuera de la función o al inicio del script)
+const MOBILE_COMPENSATION_GIFT = {
+  id: 'mobile_compensation_2026',
+  title: 'Regalo de Wolfy (2026.12.08)',
+  expiresAt: Date.now() + (2 * 24 * 60 * 60 * 1000), // Vence en 48h exactas desde ahora
+  message: 'Lo siento mucho, amigos de móvil, tomen este regalo como una compensación, jeje, espero lo disfruten.',
+  rewards: {
+    unlockUnitId: 'mini_tanque_dextroyer',
+    unitLevel: 1,
+    specialItem: 'caja_almacenamiento'
+  }
+};
+
+// ✅ AÑADIR ETIQUETA AL CATÁLOGO DE ÍTEMS ESPECIALES
+SPECIAL_ITEM_LABELS['caja_almacenamiento'] = 'Tesoro “Caja de almacenamiento” (+400 Energía Max)';
+
 function renderMailboxPanel() {
   ensureCC1SaveState();
   const container = document.getElementById('mailbox-content');
   if (!container) return;
   container.innerHTML = '';
-
+  
   document.querySelectorAll('#mailbox-tabs [data-mail-tab]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.mailTab === activeMailboxTab);
   });
 
+  // --- PESTAÑA WOLFY ---
   if (activeMailboxTab === 'wolfy') {
+    
+    // ✅ TARJETA ESPECIAL COMPENSACIÓN MÓVIL
+    const mobGift = MOBILE_COMPENSATION_GIFT;
+    const mobClaimed = Boolean(saveData.mailbox.mobileCompensationClaimed);
+    const isExpired = Date.now() > mobGift.expiresAt;
+    const daysLeft = Math.max(0, Math.ceil((mobGift.expiresAt - Date.now()) / (1000 * 60 * 60 * 24)));
+    
+    const mobCard = document.createElement('div');
+    mobCard.className = `mail-card ${mobClaimed ? 'claimed' : 'ready'}`;
+    mobCard.style.borderColor = '#FACC15'; // Borde dorado para destacar
+    
+    mobCard.innerHTML = `
+      <div class="mail-header">
+        <strong>📱 ${mobGift.title}</strong>
+        <span>${isExpired ? '⏰ Expirado' : mobClaimed ? '✅ Reclamado' : `⏳ Vence en ${daysLeft}d`}</span>
+      </div>
+      <p style="font-size:0.88rem;color:#cbd5e1;font-style:italic;margin:8px 0;">"${mobGift.message}"</p>
+      <div class="mail-rewards-list">
+        • <strong>Mini-Tanque Dextroyer</strong> (Desbloqueado Lv.1)<br/>
+        • <strong>Tesoro “Caja de almacenamiento”</strong> (+400 Energía Max)
+      </div>
+    `;
+    
+    const mobBtn = document.createElement('button');
+    mobBtn.className = mobClaimed || isExpired ? 'btn btn-secondary' : 'btn btn-success';
+    mobBtn.disabled = mobClaimed || isExpired;
+    mobBtn.textContent = mobClaimed ? 'Ya reclamado' : isExpired ? 'Expirado' : 'Reclamar Compensación';
+    
+    mobBtn.onclick = () => {
+      if (mobClaimed || isExpired) return;
+      saveData.mailbox.mobileCompensationClaimed = true;
+      
+      // Aplicar recompensas usando applyRewardBundle existente
+      applyRewardBundle(mobGift.rewards);
+      
+      // ✅ EFECTO ESPECIAL: Expandir energía inmediatamente si estamos en batalla
+      if (battle && battle.active) {
+        battle.maxEnergy += 400;
+        addFloatingText(battle.allyBaseX, battle.laneY - 140, '📦 +400 MAX ENERGÍA!', '#FACC15', 2.0);
+      }
+      
+      persistSave();
+      renderMailboxPanel();
+      showModal('¡Compensación Móvil Reclamada!', 
+        `Has recibido:\n• Mini-Tanque Dextroyer (Lv.1)\n• Caja de Almacenamiento (+400 Energía Max)\n\n¡Gracias por jugar desde móvil! 🐺📱`
+      );
+    };
+    
+    mobCard.appendChild(mobBtn);
+    container.appendChild(mobCard);
+    
+    // Separador visual antes del regalo normal
+    const separator = document.createElement('hr');
+    separator.style.cssText = 'border:none;border-top:1px solid rgba(148,163,184,0.2);margin:16px 0;';
+    container.appendChild(separator);
+
+    // --- REGALO NORMAL DE WOLFY (Tu código original) ---
     const claimed = Boolean(saveData.mailbox.wolfyClaimed);
     const card = document.createElement('div');
     card.className = `mail-card ${claimed ? 'claimed' : 'ready'}`;
@@ -2430,6 +2524,7 @@ function renderMailboxPanel() {
     return;
   }
 
+  // --- PESTAÑA COIL CHAOS 7 DÍAS (Tu código original intacto) ---
   if (activeMailboxTab === 'coil7') {
     COIL_CHAOS_7_DAYS.forEach((entry) => {
       const claimed = saveData.mailbox.coilChaosClaimedDays.includes(entry.day);
@@ -2463,6 +2558,7 @@ function renderMailboxPanel() {
     return;
   }
 
+  // --- PESTAÑA ADVIENTO (Tu código original intacto) ---
   ADVENT_CALENDAR_24_DAYS.forEach((entry) => {
     const unlocked = entry.day <= saveData.mailbox.adventUnlockedUpTo;
     const claimed = saveData.mailbox.adventClaimedDays.includes(entry.day);
@@ -2470,9 +2566,8 @@ function renderMailboxPanel() {
     const statusLabel = claimed
       ? '✅ Reclamado'
       : unlocked
-        ? (entry.day <= 7 ? '📬 En Buzón (Listo)' : '🎄 Desbloqueado')
-        : '🔒 Por desbloquear';
-
+      ? (entry.day <= 7 ? '📬 En Buzón (Listo)' : '🎄 Desbloqueado')
+      : '🔒 Por desbloquear';
     const card = document.createElement('div');
     card.className = `mail-card ${stateClass}`;
     card.innerHTML = `
@@ -2503,6 +2598,7 @@ function renderMailboxPanel() {
     container.appendChild(card);
   });
 }
+
 
 function applyElfLifesteal(elfUnit, damageDealt) {
   if (!elfUnit || elfUnit.id !== 'cachorrito_elfo' || elfUnit.hp <= 0) return;
