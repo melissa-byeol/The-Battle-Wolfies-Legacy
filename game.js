@@ -1,34 +1,20 @@
 const STAT_ICONS_DIR = 'stat-icons/';
 const DEFAULT_STAT_ICONS = {
-  hp: 'health-icon.png',
-  atk: 'damage-icon.png',
-  armor: 'armor-icon.png',
-  resistance: 'resistance-icon.png',
-  speed: 'speed-icon.png',
-  range: 'range-icon.png',
-  reload: 'reload-icon.png',
-  dcd: 'deploy-cooldown-icon.png',
-  cost: 'cost-icon.png'
+  hp: 'health-icon.png', atk: 'damage-icon.png', armor: 'armor-icon.png',
+  resistance: 'resistance-icon.png', speed: 'speed-icon.png', range: 'range-icon.png',
+  reload: 'reload-icon.png', dcd: 'deploy-cooldown-icon.png', cost: 'cost-icon.png'
 };
-const UNIT_CATEGORIES = [
-  'Adventure', 'Special', 'Common', 'Rare', 'Epic', 'Legendary', 'Mythic'
-];
+const UNIT_CATEGORIES = ['Adventure', 'Special', 'Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
 const CAMP_TABS = ['All', 'Adventure', 'Special', 'Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
 const CAMP_SORT_OPTIONS = [
-  { key: 'cost', label: 'Por Coste' },
-  { key: 'level', label: 'Por Nivel' },
-  { key: 'hp', label: 'Por HP' },
-  { key: 'atk', label: 'Por ATK' },
-  { key: 'speed', label: 'Por Velocidad' },
-  { key: 'dps', label: 'Por DPS' }
+  { key: 'cost', label: 'Por Coste' }, { key: 'level', label: 'Por Nivel' },
+  { key: 'hp', label: 'Por HP' }, { key: 'atk', label: 'Por ATK' },
+  { key: 'speed', label: 'Por Velocidad' }, { key: 'dps', label: 'Por DPS' }
 ];
 const CAMP_SPECIALTY_OPTIONS = [
-  { key: 'neutral', label: 'Neutro' },
-  { key: 'traitless', label: 'Traitless' },
-  { key: 'red', label: 'Rojos' },
-  { key: 'dark', label: 'Oscuros' },
-  { key: 'angel', label: 'Angeles' },
-  { key: 'zombie', label: 'Zombies' },
+  { key: 'neutral', label: 'Neutro' }, { key: 'traitless', label: 'Traitless' },
+  { key: 'red', label: 'Rojos' }, { key: 'dark', label: 'Oscuros' },
+  { key: 'angel', label: 'Angeles' }, { key: 'zombie', label: 'Zombies' },
   { key: 'multi', label: 'Multi-Especialidad' }
 ];
 const GACHA_CATEGORY_WEIGHTS = { Common: 40, Rare: 20, Epic: 10, Legendary: 5 };
@@ -39,7 +25,7 @@ const STAGE_TRACKS = {
   steelfang_battle1: { src: 'menu-ost/come_and_bite_hard_(steelfang_battle1).mp3', forcePlay: true },
   on_the_streets: { src: 'menu-ost/on_the_streets.mp3', forcePlay: true },
   its_challenge_time: { src: 'menu-ost/its_challenge_time.mp3', forcePlay: true },
-  star_frenzy: { src: 'menu-ost/star_frenzy.mp3', forcePlay: true}
+  star_frenzy: { src: 'menu-ost/star_frenzy.mp3', forcePlay: true }
 };
 const NORMAL_WHISTLE_POOL = [
   { unitId: 'lobito_vagabundo', weight: 60 },
@@ -47,12 +33,9 @@ const NORMAL_WHISTLE_POOL = [
   { unitId: 'lobito_primitivo', weight: 15 }
 ];
 const DAILY_REWARDS = [
-  { day: 1, wolfilletes: 25, normalWhistles: 1 },
-  { day: 2, wolfilletes: 25, normalWhistles: 1 },
-  { day: 3, wolfilletes: 50, normalWhistles: 2 },
-  { day: 4, wolfilletes: 50, normalWhistles: 2 },
-  { day: 5, wolfilletes: 75, normalWhistles: 2 },
-  { day: 6, wolfilletes: 75, normalWhistles: 2 },
+  { day: 1, wolfilletes: 25, normalWhistles: 1 }, { day: 2, wolfilletes: 25, normalWhistles: 1 },
+  { day: 3, wolfilletes: 50, normalWhistles: 2 }, { day: 4, wolfilletes: 50, normalWhistles: 2 },
+  { day: 5, wolfilletes: 75, normalWhistles: 2 }, { day: 6, wolfilletes: 75, normalWhistles: 2 },
   { day: 7, wolfilletes: 100, normalWhistles: 5 }
 ];
 const SHOP_CATALOG = {
@@ -66,42 +49,27 @@ const SHOP_CATALOG = {
 };
 const UNIT_PATHS = {
   allies: {
-    lobito: 'units/allies/lobito.json',
-    lobito_obrero: 'units/allies/lobito_obrero.json',
-    lobito_espadachin: 'units/allies/lobito_espadachin.json',
-    lobito_resortero: 'units/allies/lobito_resortero.json',
-    lobito_bateador: 'units/allies/lobito_bateador.json',
-    lobito_vagabundo: 'units/allies/lobito_vagabundo.json',
-    lobito_primitivo: 'units/allies/lobito_primitivo.json',
-    lobita_daga_agil: 'units/allies/lobita_daga_agil.json',
-    lobito_katana: 'units/allies/lobito_katana.json',
-    lobito_dodgeball: 'units/allies/lobito_dodgeball.json',
-    lobito_paintball: 'units/allies/lobito_paintball.json',
-    lobito_callejero: 'units/allies/alt-forms/lobito_callejero.json',
-    lil_steelfang: 'units/allies/lil_steelfang.json',
-    lobita_volleyball: 'units/allies/lobita_volleyball.json',
-    lobito_trainee: 'units/allies/lobito_trainee.json',
-    gamma_w: 'units/allies/gamma_w.json',
-    lobito_medico: 'units/allies/lobito_medico.json',
-    lobito_demoledor: 'units/allies/lobito_demoledor.json'
+    lobito: 'units/allies/lobito.json', lobito_obrero: 'units/allies/lobito_obrero.json',
+    lobito_espadachin: 'units/allies/lobito_espadachin.json', lobito_resortero: 'units/allies/lobito_resortero.json',
+    lobito_bateador: 'units/allies/lobito_bateador.json', lobito_vagabundo: 'units/allies/lobito_vagabundo.json',
+    lobito_primitivo: 'units/allies/lobito_primitivo.json', lobita_daga_agil: 'units/allies/lobita_daga_agil.json',
+    lobito_katana: 'units/allies/lobito_katana.json', lobito_dodgeball: 'units/allies/lobito_dodgeball.json',
+    lobito_paintball: 'units/allies/lobito_paintball.json', lobito_callejero: 'units/allies/alt-forms/lobito_callejero.json',
+    lil_steelfang: 'units/allies/lil_steelfang.json', lobita_volleyball: 'units/allies/lobita_volleyball.json',
+    lobito_trainee: 'units/allies/lobito_trainee.json', gamma_w: 'units/allies/gamma_w.json',
+    lobito_medico: 'units/allies/lobito_medico.json', lobito_demoledor: 'units/allies/lobito_demoledor.json',
+    cachorrito_elfo: 'units/allies/cachorrito_elfo.json', lobito_regalo_sorpresa: 'units/allies/lobito_regalo_sorpresa.json',
+    mini_tanque_dextroyer: 'units/allies/mini_tanque_dextroyer.json'
   },
   enemies: {
-    lobito: 'units/enemies/lobito.json',
-    lobito_obrero: 'units/enemies/lobito_obrero.json',
-    lobito_espadachin: 'units/enemies/lobito_espadachin.json',
-    lobito_resortero: 'units/enemies/lobito_resortero.json',
-    cachorrito_travieso: 'units/enemies/cachorrito_travieso.json',
-    lobito_dodgeball: 'units/enemies/lobito_dodgeball.json',
-    lobito_paintball: 'units/enemies/lobito_paintball.json',
-    lobita_daga_agil: 'units/enemies/lobita_daga_agil.json',
-    lobito_katana: 'units/enemies/lobito_katana.json',
-    kitsunito_ninja: 'units/enemies/kitsunito_ninja.json',
-    lobito_espadachin_dual: 'units/enemies/lobito_espadachin_dual.json',
-    lobito_patinador: 'units/enemies/lobito_patinador.json',
-    lobito_demoledor: 'units/enemies/lobito_demoledor.json',
-    lobito_ragefuel: 'units/enemies/lobito_ragefuel.json',
-    lobito_herboost: 'units/enemies/lobito_herboost.json',
-    lobito_trickpound: 'units/enemies/lobito_trickpound.json',
+    lobito: 'units/enemies/lobito.json', lobito_obrero: 'units/enemies/lobito_obrero.json',
+    lobito_espadachin: 'units/enemies/lobito_espadachin.json', lobito_resortero: 'units/enemies/lobito_resortero.json',
+    cachorrito_travieso: 'units/enemies/cachorrito_travieso.json', lobito_dodgeball: 'units/enemies/lobito_dodgeball.json',
+    lobito_paintball: 'units/enemies/lobito_paintball.json', lobita_daga_agil: 'units/enemies/lobita_daga_agil.json',
+    lobito_katana: 'units/enemies/lobito_katana.json', kitsunito_ninja: 'units/enemies/kitsunito_ninja.json',
+    lobito_espadachin_dual: 'units/enemies/lobito_espadachin_dual.json', lobito_patinador: 'units/enemies/lobito_patinador.json',
+    lobito_demoledor: 'units/enemies/lobito_demoledor.json', lobito_ragefuel: 'units/enemies/lobito_ragefuel.json',
+    lobito_herboost: 'units/enemies/lobito_herboost.json', lobito_trickpound: 'units/enemies/lobito_trickpound.json',
     steelfang: 'units/enemies/steelfang.json'
   }
 };
@@ -124,55 +92,84 @@ const FALLBACK_UNITS = {
     lobito_trainee: { id: 'lobito_trainee', name: 'Lobito Trainee', subtitle: '¿Cómo se disparaba? T~T', faction: 'ALLY', category: 'Common', rarity: 'Common', color: '#86A7B0', antiTraits: ['dark'], antiTraitBonus: { dmgMultiplier: 1.0, defenseMultiplier: 1.0 }, projectile: { type: 'bullet', speedPx: 540, radius: 3, color: '#86A7B0' }, stats: { hp: 30, atk: 5, armor: 0, resistance: 0, speed: 4, range: 12, reload: 0.6, reloadContraOscuros: 0.45, dcd: 2.0, cost: 50 }, level10: { hp: 125, atk: 20 }, icons: { ...DEFAULT_STAT_ICONS }, description: '"¿Cómo se disparaba? T~T". Económico y spameable. Su envidia competitiva frente a enemigos Oscuros reduce su recarga a 0.45s contra ellos.' },
     gamma_w: { id: 'gamma_w', name: 'Gamma-W', subtitle: 'Evan Morgan Walker - Gammalord Wolfbrid', faction: 'ALLY', category: 'Legendary', rarity: 'Legendary', color: '#048724', weakenOnHit: { enabled: true, durationSeconds: 3.0 }, offedefense: { enabled: true, healAmount: 15, counterMultiplier: 10, shieldCooldownSeconds: 5.0 }, stats: { hp: 100, atk: 15, armor: 0, resistance: -0.2, speed: 6, range: 5, reload: 1.0, dcd: 10.0, cost: 400 }, level10: { hp: 420, atk: 60 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Evan Morgan Walker - Gammalord Wolfbrid. Híbrido experimental con espada Biograft verde: aplica Weaken (+50% daño recibido) y Offedefense (+15 HP tras el primer golpe y contraataque x10 ATK, apagando su escudo 5s).' },
     lobito_medico: {
-  id: 'lobito_medico',
-  name: 'Lobito Medico',
-  subtitle: '"¡Toma tu jarabe!"',
-  faction: 'ALLY',
-  category: 'Common',
-  rarity: 'Common',
-  color: '#EC4899', // Rosa médico
-  
-  unlockRequirement: { stageCleared: '1-2', currency: 'wolfichas', cost: 600 },
-  
-  // Mecánica única: Curación manual por clic
-  manualHealSkill: {
-    healAmountMultiplier: 1.0,
-    rangeStuds: 15,
-    cooldownSeconds: 2.0,
-    projectileSpeedPx: 400,
-    projectileColor: '#F472B6'
-  },
-  
-  stats: { 
-    hp: 30, 
-    atk: 6, 
-    armor: 0, 
-    resistance: 0, 
-    speed: 6, 
-    range: 15, 
-    reload: 2.0, 
-    dcd: 4.0, 
-    cost: 90 
-  },
-  level10: { hp: 120, atk: 24 },
-  icons: { ...DEFAULT_STAT_ICONS },
-  description: 'Soporte táctico: no ataca. Lanza frascos de jarabe a aliados clickeados dentro de 15 studs. Cura cantidad igual a su ATK.'
-},
-    lobito_demoledor: { 
-      id: 'lobito_demoledor', 
-      name: 'Lobito Demoledor', 
-      faction: 'ALLY', 
-      category: 'Adventure', 
-      color: '#7C3AED', 
-      scale: 1.15, 
-      structureDamageMultiplier: 3, 
-      baseDamageMultiplier: 3, 
-      aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 }, 
-      unlockRequirement: { stageCleared: '1-4', cost: 3000 }, 
-      stats: { hp: 100, atk: 10, armor: 5, resistance: 0, speed: 3, range: 5, reload: 2.0, dcd: 6.0, cost: 250 }, 
-      level10: { hp: 400, atk: 60, armor: 30}, 
-      icons: { ...DEFAULT_STAT_ICONS }, 
-      description: 'Tanque lento con martillo de trineo: x3 daño contra estructuras y base, plus AoE de 2x2 studs.' 
+      id: 'lobito_medico', name: 'Lobito Medico', subtitle: '"¡Toma tu jarabe!"', faction: 'ALLY', category: 'Common', rarity: 'Common', color: '#EC4899',
+      unlockRequirement: { stageCleared: '1-2', currency: 'wolfichas', cost: 600 },
+      manualHealSkill: { healAmountMultiplier: 1.0, rangeStuds: 15, cooldownSeconds: 2.0, projectileSpeedPx: 400, projectileColor: '#F472B6' },
+      stats: { hp: 30, atk: 6, armor: 0, resistance: 0, speed: 6, range: 15, reload: 2.0, dcd: 4.0, cost: 90 },
+      level10: { hp: 120, atk: 24 }, icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Soporte táctico: no ataca. Lanza frascos de jarabe a aliados clickeados dentro de 15 studs. Cura cantidad igual a su ATK.'
+    },
+    lobito_demoledor: {
+      id: 'lobito_demoledor', name: 'Lobito Demoledor', faction: 'ALLY', category: 'Adventure', color: '#7C3AED', scale: 1.15,
+      structureDamageMultiplier: 3, baseDamageMultiplier: 3, aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 },
+      unlockRequirement: { stageCleared: '1-4', cost: 3000 },
+      stats: { hp: 100, atk: 10, armor: 5, resistance: 0, speed: 3, range: 5, reload: 2.0, dcd: 6.0, cost: 250 },
+      level10: { hp: 400, atk: 60, armor: 30 }, icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Tanque lento con martillo de trineo: x3 daño contra estructuras y base, plus AoE de 2x2 studs.'
+    },
+    cachorrito_elfo: {
+      id: 'cachorrito_elfo', name: 'Cachorrito Elfo', subtitle: 'Espadita navideña y regalos curativos', faction: 'ALLY', category: 'Special', rarity: 'Special', color: '#22C55E',
+      elfHealSkill: { lifestealRatio: 1.0, giftDropChance: 0.20, giftFuseSeconds: 1.6, giftHealRatio: 0.25, lowHpThresholdRatio: 0.25 },
+      stats: { hp: 50, atk: 15, armor: 0, resistance: 0, speed: 6, range: 4, reload: 0.75, dcd: 10.0, cost: 120 },
+      level10: { hp: 220, atk: 65, armor: 0 }, icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Cura el 100% del daño infligido en cada golpe. Cada baja tiene 20% de soltar un regalo que estalla y cura 25% HP (o cura al 100% si el aliado tiene HP muy bajo).'
+    },
+    lobito_regalo_sorpresa: {
+      id: 'lobito_regalo_sorpresa', name: 'Lobito Regalo Sorpresa', subtitle: '¡Sorpresa festiva en el campo!', faction: 'ALLY', category: 'Special', rarity: 'Special', color: '#EF4444',
+      stats: { hp: 110, atk: 20, armor: 5, resistance: 0, speed: 5, range: 4, reload: 1.2, dcd: 12.0, cost: 180 },
+      level10: { hp: 460, atk: 80, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Unidad especial del Calendario de Adviento con espíritu navideño combativo.'
+    },
+    mini_tanque_dextroyer: {
+      id: 'mini_tanque_dextroyer', name: 'Mini-Tanque Dextroyer', subtitle: 'Torre-Tanque de Cachorritos Constructores', faction: 'ALLY', category: 'Mythic', rarity: 'Mythic', exclusiveBanner: 'destruyelo_todo', color: '#78350F', scale: 1.6,
+      stats: { hp: 420, atk: 140, armor: 18, resistance: 0.15, speed: 2, range: 30, reload: 8.0, dcd: 26.0, cost: 1200 },
+      level10: { hp: 1850, atk: 560, armor: 45 },
+      scaling: { finalExplosionBaseDmg: 100, finalExplosionPerLevel: 35 },
+      dextroyerKit: {
+        volleyInterval: 8.0, detectionRangeStuds: 30,
+        volleyZones: [
+          { id: 'close', minStuds: 0, maxStuds: 10, label: 'Frente/Ex-punto ciego' },
+          { id: 'mid', minStuds: 11, maxStuds: 20, label: 'Centro' },
+          { id: 'far', minStuds: 21, maxStuds: 30, label: 'Línea 30 studs' }
+        ],
+        everyVolleys: 2,
+        volleySpawns: [ { unitId: 'cachorrito_obrero', count: 2 }, { unitId: 'cachorro_demoledor', count: 1 } ],
+        lowHpRatio: 0.25, lowHpInterval: 1.6, lowHpGrenadeChance: 0.55,
+        lowHpSpawnPool: [
+          { unitId: 'cachorrito_obrero', weight: 0.55 }, { unitId: 'cachorro_demoledor', weight: 0.20 },
+          { unitId: 'cachorrito_asaltante', weight: 0.15 }, { unitId: 'cachorrito_granadero', weight: 0.10 }
+        ],
+        onDestroySpawns: [
+          { unitId: 'cachorrito_asaltante', count: 3 }, { unitId: 'cachorrito_granadero', count: 3 },
+          { unitId: 'cachorro_demoledor', count: 5 }, { unitId: 'cachorrito_obrero', count: 10 }
+        ],
+        finalExplosionRadiusStuds: 6
+      },
+      icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Torre-tanque de madera/bambú/hierro. Salva triple (0-10, 11-20, 21-30 studs) cada 8s. Invoca 2 Obreros + 1 Demoledor cada 2 descargas. Tambalea al 25% HP lanzando granadas/cachorritos. Explosión final + desbandada al morir.'
+    },
+    cachorrito_obrero: {
+      id: 'cachorrito_obrero', name: 'Cachorrito Obrero', faction: 'ALLY', category: 'Common', color: '#F8FAFC', scale: 0.72,
+      stats: { hp: 30, atk: 5, armor: 5, resistance: 0, speed: 8, range: 2, reload: 0.5, dcd: 4.0, cost: 0 },
+      level10: { hp: 120, atk: 20, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Obrero rápido de la tripulación del Dextroyer.'
+    },
+    cachorro_demoledor: {
+      id: 'cachorro_demoledor', name: 'Cachorro Demoledor', faction: 'ALLY', category: 'Rare', color: '#F8FAFC', scale: 1.05,
+      aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 },
+      stats: { hp: 70, atk: 10, armor: 5, resistance: 0, speed: 5, range: 3, reload: 1.5, dcd: 8.0, cost: 0 },
+      level10: { hp: 280, atk: 40, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Demoledor con martillo de trineo de la tripulación.'
+    },
+    cachorrito_asaltante: {
+      id: 'cachorrito_asaltante', name: 'Cachorrito Asaltante', faction: 'ALLY', category: 'Epic', color: '#F8FAFC', scale: 0.85,
+      magazine: { capacity: 60, reloadSeconds: 3.0 },
+      stats: { hp: 30, atk: 4, armor: 5, resistance: 0, speed: 2, range: 10, reload: 0.15, dcd: 10.0, cost: 0 },
+      level10: { hp: 120, atk: 16, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Asaltante con rifle automático de la tripulación.'
+    },
+    cachorrito_granadero: {
+      id: 'cachorrito_granadero', name: 'Cachorrito Granadero', faction: 'ALLY', category: 'Epic', color: '#F8FAFC', scale: 0.85,
+      aoeStuds: { width: 4, height: 4, delaySeconds: 1.0, dmgMultiplier: 1.0 },
+      stats: { hp: 30, atk: 20, armor: 5, resistance: 0, speed: 4, range: 15, reload: 4.0, dcd: 12.0, cost: 0 },
+      level10: { hp: 120, atk: 80, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Granadero con AoE retardado de la tripulación.'
     }
   },
   enemies: {
@@ -217,8 +214,24 @@ const CHAPTER_1_STAGES = [
 ];
 const SAVE_KEY = 'battle_wolfies_save_v8';
 const defaultShopUpgrades = () => ({ strongerGeneratorLevel: 0, bagCapacityLevel: 0, budgetBoostLevel: 0, ballistaTower: false, investorGenerator: false, hammerTower: false, nextGenGenerator: false });
-const defaultUnitLevels = () => ({ lobito: 1, lobito_obrero: 1, lobito_espadachin: 1, lobito_resortero: 1, lobito_bateador: 1, lobito_vagabundo: 1, lobito_primitivo: 1, lobita_daga_agil: 1, lobito_katana: 1, lobito_dodgeball: 1, lobito_paintball: 1, lobito_patinador: 1, lobito_demoledor: 1, lobito_ragefuel: 1, lobito_herboost: 1, lobito_trickpound: 1, lil_steelfang: 1, lobito_callejero: 1, lobita_volleyball: 1, lobito_trainee: 1, gamma_w: 1, lobito_medico: 1 });
-const defaultSave = () => ({ wolfichas: 200, normalWhistles: 0, wolfilletes: 0, maxLoadoutSlots: 4, unlockedAllies: ['lobito'], loadout: ['lobito'], unitLevels: defaultUnitLevels(), shopUpgrades: defaultShopUpgrades(), clearedStages: [], dailyStreak: 0, masteryProgress: { lobito_callejero: { surviveCompletions: 0, enemyLobitosDefeatedByLobito: 0, totalDamageDealt: 0 } }, lastDailyClaimDate: null });
+const defaultUnitLevels = () => ({
+  lobito: 1, lobito_obrero: 1, lobito_espadachin: 1, lobito_resortero: 1, lobito_bateador: 1,
+  lobito_vagabundo: 1, lobito_primitivo: 1, lobita_daga_agil: 1, lobito_katana: 1,
+  lobito_dodgeball: 1, lobito_paintball: 1, lobito_patinador: 1, lobito_demoledor: 1,
+  lobito_ragefuel: 1, lobito_herboost: 1, lobito_trickpound: 1, lil_steelfang: 1,
+  lobito_callejero: 1, lobita_volleyball: 1, lobito_trainee: 1, gamma_w: 1,
+  lobito_medico: 1, mini_tanque_dextroyer: 1, cachorrito_obrero: 1, cachorro_demoledor: 1,
+  cachorrito_asaltante: 1, cachorrito_granadero: 1, cachorrito_elfo: 1, lobito_regalo_sorpresa: 1
+});
+const defaultSave = () => ({
+  wolfichas: 200, normalWhistles: 0, goldenWhistles: 0, wolfilletes: 0,
+  maxLoadoutSlots: 4, unlockedAllies: ['lobito'], loadout: ['lobito'],
+  unitLevels: defaultUnitLevels(), shopUpgrades: defaultShopUpgrades(),
+  clearedStages: [], dailyStreak: 0,
+  gachaPity: { destruyelo_todo: 0, normal_banner: 0 },
+  masteryProgress: { lobito_callejero: { surviveCompletions: 0, enemyLobitosDefeatedByLobito: 0, totalDamageDealt: 0 } },
+  lastDailyClaimDate: null
+});
 let saveData = loadSave();
 let unitDB = { allies: {}, enemies: {} };
 let audioEnabled = false;
@@ -239,6 +252,8 @@ function loadSave() {
       unitLevels: { ...defaultUnitLevels(), ...(parsed.unitLevels || {}) },
       shopUpgrades: { ...defaultShopUpgrades(), ...(parsed.shopUpgrades || {}) },
       dailyStreak: Number.isFinite(parsed.dailyStreak) ? parsed.dailyStreak : 0,
+      goldenWhistles: Number.isFinite(parsed.goldenWhistles) ? parsed.goldenWhistles : 0,
+      gachaPity: { destruyelo_todo: 0, normal_banner: 0, ...(parsed.gachaPity || {}) },
       masteryProgress: { lobito_callejero: { surviveCompletions: Number.isFinite(parsed.masteryProgress?.lobito_callejero?.surviveCompletions) ? parsed.masteryProgress.lobito_callejero.surviveCompletions : 0, enemyLobitosDefeatedByLobito: Number.isFinite(parsed.masteryProgress?.lobito_callejero?.enemyLobitosDefeatedByLobito) ? parsed.masteryProgress.lobito_callejero.enemyLobitosDefeatedByLobito : 0, totalDamageDealt: Number.isFinite(parsed.masteryProgress?.lobito_callejero?.totalDamageDealt) ? parsed.masteryProgress.lobito_callejero.totalDamageDealt : 0 } },
       lastDailyClaimDate: parsed.lastDailyClaimDate || null
     };
@@ -246,9 +261,6 @@ function loadSave() {
 }
 function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (_) {} updateCurrencyUI(); }
 
-// =========================================================
-// CATEGORÍAS, ESPECIALIDADES Y GACHA
-// =========================================================
 function getUnitCategory(unit) {
   if (!unit) return 'Adventure';
   if (unit.category && UNIT_CATEGORIES.includes(unit.category)) return unit.category;
@@ -295,9 +307,6 @@ function getEligibleLilSteelfangSummonPool(summoner) {
   return Object.values(unitDB.allies).filter((u) => { if (!u || u.id === summoner?.id) return false; if (u.isLilBoss) return false; return unlockedSet.has(u.id); });
 }
 
-// =========================================================
-// RECOMPENSAS DIARIAS (CICLO DE 7 DÍAS)
-// =========================================================
 function getLocalDateKey(date = new Date()) { const y = date.getFullYear(); const m = String(date.getMonth() + 1).padStart(2, '0'); const d = String(date.getDate()).padStart(2, '0'); return `${y}-${m}-${d}`; }
 function canClaimDailyReward() { return saveData.lastDailyClaimDate !== getLocalDateKey(); }
 function getNextDailyReward() { const nextDay = saveData.dailyStreak >= DAILY_REWARDS.length ? 1 : saveData.dailyStreak + 1; return DAILY_REWARDS[nextDay - 1]; }
@@ -326,11 +335,9 @@ function updateCurrencyUI() {
   const whistleBtn = document.getElementById('btn-use-whistle'); if (whistleBtn) whistleBtn.disabled = saveData.normalWhistles <= 0;
   const maxSlotsEl = document.getElementById('max-slots-label'); if (maxSlotsEl) maxSlotsEl.textContent = saveData.maxLoadoutSlots;
   updateDailyBadgeUI();
+  if (typeof updateMailboxBadgeUI === 'function') updateMailboxBadgeUI();
 }
 
-// =========================================================
-// GESTOR DE AUDIO (CON FORCEPLAY PARA ETAPAS INTENSAS / JEFES)
-// =========================================================
 function playStageTrack(trackKey) {
   const track = STAGE_TRACKS[trackKey]; if (!track) return;
   if (!track.forcePlay && !audioEnabled) { stopCurrentAudio(); return; }
@@ -340,75 +347,37 @@ function playStageTrack(trackKey) {
 function stopCurrentAudio() { if (currentAudioObj) { currentAudioObj.pause(); currentAudioObj.currentTime = 0; } currentAudioObj = null; currentTrackKey = null; }
 function restoreMenuTrackIfEnabled() { stopCurrentAudio(); if (audioEnabled) playStageTrack('menu'); }
 
-// =========================================================
-// UTILIDADES DE STATS Y UNIDADES
-// =========================================================
 function getStatIconSrc(unit, statKey) { const fileName = unit?.icons?.[statKey] || DEFAULT_STAT_ICONS[statKey]; if (!fileName) return ''; return fileName.startsWith('stat-icons/') || fileName.startsWith('/') ? fileName : `${STAT_ICONS_DIR}${fileName}`; }
 function renderStatRow(unit, statKey, label, value) { const src = getStatIconSrc(unit, statKey); return `<span class="stat-item"><img src="${src}" alt="${label}" class="stat-icon-img" onerror="this.style.display='none'"/>${label}: <strong>${value}</strong></span>`; }
 function getAllyStatsAtLevel(unitId, level) {
   const baseUnit = unitDB.allies[unitId] || FALLBACK_UNITS.allies[unitId];
   const lv = Math.max(1, Math.min(10, level)); const t = (lv - 1) / 9;
-  
   const lv10Hp = baseUnit.level10?.hp ?? baseUnit.stats.hp * 4;
   const lv10Atk = baseUnit.level10?.atk ?? baseUnit.stats.atk * 3.5;
-  const lv10Armor = baseUnit.level10?.armor ?? baseUnit.stats.armor; // NUEVO: Soporte para armor escalable
-  
+  const lv10Armor = baseUnit.level10?.armor ?? baseUnit.stats.armor;
   return {
     ...baseUnit.stats,
-    // Usamos Math.floor para garantizar enteros siempre
     hp: Math.floor(baseUnit.stats.hp + (lv10Hp - baseUnit.stats.hp) * t),
     atk: Math.floor(baseUnit.stats.atk + (lv10Atk - baseUnit.stats.atk) * t),
-    armor: Math.floor(baseUnit.stats.armor + (lv10Armor - baseUnit.stats.armor) * t) // NUEVO
+    armor: Math.floor(baseUnit.stats.armor + (lv10Armor - baseUnit.stats.armor) * t)
   };
 }
 
-// =========================================================
-// NUEVO SISTEMA DE COSTOS ESCALONADO
-// =========================================================
 function getUpgradeCost(unitId, currentLevel) {
-  // Obtener definición de la unidad para verificar rareza y nombre
   const def = unitDB.allies[unitId] || FALLBACK_UNITS.allies[unitId];
-  if (!def) return 100 + currentLevel * 75; // Fallback seguro por defecto
-
+  if (!def) return 100 + currentLevel * 75;
   const rarity = def.rarity || 'Common';
   const isLilBoss = def.isLilBoss || false;
   const name = def.id || '';
-
-  // --- GRUPO 1: Básicos / Adventure iniciales ---
-  // Lobito, Lobito Callejero, Lobito Obrero
-  if (['lobito', 'lobito_callejero', 'lobito_obrero'].includes(name)) {
-    return 100 + currentLevel * 75;
-  }
-
-  // --- GRUPO 2: Espadachín, Resortero, Paintball y Common ---
-  if (['lobito_espadachin', 'lobito_resortero', 'lobito_paintball'].includes(name) || rarity === 'Common') {
-    return 300 + (300 * (currentLevel - 1));
-  }
-
-  // --- GRUPO 3: Dodgeball, Daga Ágil, Katana, Demoledor y Rare ---
-  if (['lobito_dodgeball', 'lobita_daga_agil', 'lobito_katana', 'lobito_demoledor'].includes(name) || rarity === 'Rare') {
-    return 300 + (300 * ((currentLevel + 1) * 0.5));
-  }
-
-  // --- GRUPO 4: Épicos + Lil Bosses Tier 1 ---
+  if (['lobito', 'lobito_callejero', 'lobito_obrero'].includes(name)) return 100 + currentLevel * 75;
+  if (['lobito_espadachin', 'lobito_resortero', 'lobito_paintball'].includes(name) || rarity === 'Common') return 300 + (300 * (currentLevel - 1));
+  if (['lobito_dodgeball', 'lobita_daga_agil', 'lobito_katana', 'lobito_demoledor'].includes(name) || rarity === 'Rare') return 300 + (300 * ((currentLevel + 1) * 0.5));
   const epicTierNames = ['lil_steelfang', 'lil_miss_pain_tress', 'lil_jetblast', 'lil_captain_blazester'];
-  if (rarity === 'Epic' || (isLilBoss && epicTierNames.includes(name))) {
-    return 1000 + (500 * currentLevel);
-  }
-
-  // --- GRUPO 5: Legendarios + Lil Bosses Tier 2 ---
+  if (rarity === 'Epic' || (isLilBoss && epicTierNames.includes(name))) return 1000 + (500 * currentLevel);
   const legendaryTierNames = ['lil_doomharbinger', 'lil_dj_raffdical', 'lil_doctor_blinding', 'lil_shadician'];
-  if (rarity === 'Legendary' || (isLilBoss && legendaryTierNames.includes(name))) {
-    return 1000 + (1000 * currentLevel);
-  }
-
-  // --- GRUPO 6: Lil Bosses Premium (Turkprince, Hawxker) ---
+  if (rarity === 'Legendary' || (isLilBoss && legendaryTierNames.includes(name))) return 1000 + (1000 * currentLevel);
   const premiumTierNames = ['lil_turkprince', 'lil_hawxker_exec'];
-  if (isLilBoss && premiumTierNames.includes(name)) {
-    return 2000 + (500 * (currentLevel + 1));
-  }
-
-  // Fallback genérico por rareza si no coincide con ningún grupo específico
+  if (isLilBoss && premiumTierNames.includes(name)) return 2000 + (500 * (currentLevel + 1));
   switch (rarity) {
     case 'Common': return 300 + (300 * (currentLevel - 1));
     case 'Rare': return 300 + (300 * ((currentLevel + 1) * 0.5));
@@ -417,7 +386,6 @@ function getUpgradeCost(unitId, currentLevel) {
     default: return 100 + currentLevel * 75;
   }
 }
-
 function getUnlockInfo(unit) {
   if (unit.id === 'lobito_callejero' || unit.unlock?.type === 'mastery') { const mState = getCallejeroMasteryState(); return { canPurchase: false, cost: 0, currency: 'wolfichas', currencyLabel: '¢', stageLabel: `Maestría Lobito (20s: ${mState.survivePct}% | Bajas: ${mState.killsCount}/20 | Daño: ${mState.dmgCount}/20000)` }; }
   if (unit.unlockChallenge) return { canPurchase: false, cost: 0, currency: 'wolfichas', currencyLabel: '¢', stageLabel: 'Revancha vs Steelfang (Reto Special)' };
@@ -466,16 +434,13 @@ function updateLobitoSurvivalMastery(dt) {
   if (hasAliveLobito) { battle.lobitoStreakTimer = (battle.lobitoStreakTimer || 0) + dt; while (battle.lobitoStreakTimer >= 20.0) { battle.lobitoStreakTimer -= 20.0; const state = getCallejeroMasteryState(); state.raw.surviveCompletions = Math.min(2, (state.raw.surviveCompletions || 0) + 1); checkAndUnlockLobitoCallejero(); } } else { battle.lobitoStreakTimer = 0; }
 }
 
-// =========================================================
-// ⚡ CARGA OPTIMIZADA DE UNIDADES (PARALELA + EDITABLE) ⚡
-// =========================================================
 async function loadAllUnits() {
   const statusEl = document.getElementById('load-status'); if (statusEl) statusEl.textContent = 'Cargando unidades a alta velocidad...';
   try {
     const loadPromises = [];
     for (const [faction, entries] of Object.entries(UNIT_PATHS)) {
       for (const [id, path] of Object.entries(entries)) {
-        loadPromises.push(fetch(path).then(res => { if (!res.ok) throw new Error(`HTTP ${res.status} en ${path}`); return res.json(); }).then(loaded => { const fallback = FALLBACK_UNITS[faction]?.[id] || {}; unitDB[faction][id] = { ...fallback, ...loaded, stats: { ...(fallback.stats || {}), ...(loaded.stats || {}) }, icons: { ...(fallback.icons || DEFAULT_STAT_ICONS), ...(loaded.icons || {}) } }; }).catch(err => { console.warn(`⚠️ Fallback usado para ${id}:`, err.message); unitDB[faction][id] = JSON.parse(JSON.stringify(fallback)); }));
+        loadPromises.push(fetch(path).then(res => { if (!res.ok) throw new Error(`HTTP ${res.status} en ${path}`); return res.json(); }).then(loaded => { const fallback = FALLBACK_UNITS[faction]?.[id] || {}; unitDB[faction][id] = { ...fallback, ...loaded, stats: { ...(fallback.stats || {}), ...(loaded.stats || {}) }, icons: { ...(fallback.icons || DEFAULT_STAT_ICONS), ...(loaded.icons || {}) } }; }).catch(err => { console.warn(`⚠️ Fallback usado para ${id}:`, err.message); unitDB[faction][id] = JSON.parse(JSON.stringify(fallback)); })));
       }
     }
     await Promise.all(loadPromises);
@@ -484,9 +449,6 @@ async function loadAllUnits() {
   } catch (err) { console.error('❌ Error crítico en carga:', err); if (statusEl) statusEl.textContent = 'Error en carga. Usando fallbacks.'; unitDB = JSON.parse(JSON.stringify(FALLBACK_UNITS)); }
 }
 
-// =========================================================
-// MODALES Y ANIMACIONES ESPECIALES (SILBATO + SLOTS 4 -> 5)
-// =========================================================
 function stopSceneAnimation() { if (sceneAnimId) { cancelAnimationFrame(sceneAnimId); sceneAnimId = null; } const sc = document.getElementById('scene-canvas'); if (sc) sc.classList.add('hidden'); }
 function showModal(title, body, onClose = null) { stopSceneAnimation(); const overlay = document.getElementById('modal-overlay'); document.getElementById('modal-title').textContent = title; document.getElementById('modal-body').textContent = body; overlay.classList.remove('hidden'); const btn = document.getElementById('btn-modal-close'); btn.onclick = () => { stopSceneAnimation(); overlay.classList.add('hidden'); if (onClose) onClose(); }; }
 function drawRevealedWolfInScene(sctx, unit, bx, by, elapsed) {
@@ -538,9 +500,6 @@ function useNormalWhistle() {
   persistSave(); renderCampUnits(); playWhistleSummonScene(wonUnit, extraText);
 }
 
-// =========================================================
-// PANTALLAS DEL HUB (MAPA, CAMPAMENTO Y TIENDA)
-// =========================================================
 function showScreen(screenId) { document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active')); document.getElementById(screenId).classList.add('active'); }
 function showHubSubpanel(panelId) { document.querySelectorAll('.hub-subpanel').forEach((p) => p.classList.remove('active')); document.getElementById(panelId).classList.add('active'); if (panelId === 'panel-map') renderStagesList(); if (panelId === 'panel-camp') renderCampUnits(); if (panelId === 'panel-shop') { updateCurrencyUI(); renderShopPanel(); } }
 function renderShopPanel() {
@@ -553,9 +512,6 @@ function renderShopPanel() {
   });
 }
 
-// =========================================================
-// CONTROL DE CAPÍTULOS Y DESBLOQUEO AL VENCER 0-10
-// =========================================================
 let activeChapter = 0;
 function isChapter1Unlocked() { return Array.isArray(saveData.clearedStages) && saveData.clearedStages.includes('0-10'); }
 function getStagesForChapter(chapterNum) { return chapterNum === 1 ? CHAPTER_1_STAGES : CHAPTER_0_STAGES; }
@@ -587,9 +543,6 @@ function renderStagesList() {
   });
 }
 
-// =========================================================
-// CAMPAMENTO: APARTADOS, ORDENAMIENTO Y FILTROS
-// =========================================================
 function ensureCampControls(panelCamp, grid) {
   let controlsRoot = document.getElementById('camp-controls-root');
   if (!controlsRoot) { controlsRoot = document.createElement('div'); controlsRoot.id = 'camp-controls-root'; controlsRoot.style.cssText = 'display:flex;flex-direction:column;gap:10px;margin-bottom:14px;'; panelCamp.insertBefore(controlsRoot, grid); }
@@ -635,13 +588,19 @@ function renderCampUnits() {
   });
 }
 
-// =========================================================
-// MOTOR DE SIMULACIÓN DE BATALLA CON ZOOM DINÁMICO EN STUDS
-// =========================================================
 const canvas = document.getElementById('battle-canvas'); const ctx = canvas.getContext('2d');
 const REFERENCE_STUDS = 100; const MIN_ZOOM = 0.78; const MAX_ZOOM = 1.35; const STUD_TO_PX = 8.0; const RANGE_TO_PX = STUD_TO_PX; const SPEED_TO_PX = 14;
 let battle = null; let animFrameId = null;
-function getArenaZoom(stageConfig) { const studs = stageConfig.arenaLengthStuds || 60; const rawZoom = REFERENCE_STUDS / studs; return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, rawZoom)); }
+function getArenaZoom(stageConfig) {
+  const studs = stageConfig.arenaLengthStuds || 60;
+  let rawZoom = REFERENCE_STUDS / studs;
+  const hasLargeUnit = saveData.loadout.some(id => {
+    const def = unitDB.allies[id] || FALLBACK_UNITS.allies[id];
+    return def && (def.scale || 1.0) >= 1.4;
+  });
+  if (hasLargeUnit && rawZoom > 1.05) { rawZoom = 1.05; }
+  return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, rawZoom));
+}
 function setBattleLog(msg) { document.getElementById('battle-log').textContent = msg; }
 function getStageEnemyMultiplier(stageConfig, unitDef) { if (typeof stageConfig.enemyMultiplier === 'number') return stageConfig.enemyMultiplier; if (stageConfig.chapter === 0) return unitDef.chapter0Multiplier ?? 0.5; return 1.0; }
 function startBattle(stageConfig) {
@@ -649,12 +608,14 @@ function startBattle(stageConfig) {
   const studs = stageConfig.arenaLengthStuds || 60; const zoom = getArenaZoom(stageConfig); const logicalWidth = canvas.width / zoom; const logicalHeight = canvas.height / zoom;
   const laneY = Math.round(logicalHeight * 0.69); const laneSpanPx = studs * STUD_TO_PX; const sideMargin = Math.max(65, (logicalWidth - laneSpanPx) / 2); const allyBaseX = sideMargin; const enemyBaseX = logicalWidth - sideMargin;
   const upg = saveData.shopUpgrades || {}; const maxWalletLevel = upg.investorGenerator ? 10 : upg.nextGenGenerator ? 7 : 5;
-  const startingEnergy = 60 + (upg.budgetBoostLevel || 0) * 50; const baseMaxEnergy = 300 + (upg.bagCapacityLevel || 0) * 100;
+  const startingEnergy = 60 + (upg.budgetBoostLevel || 0) * 50;
+  const storageBoxBonus = saveData.hasStorageBox ? 400 : 0;
+  const baseMaxEnergy = 300 + (upg.bagCapacityLevel || 0) * 100 + storageBoxBonus;
   const baseEnergyRate = (14 + (upg.strongerGeneratorLevel || 0) * 3 - (upg.investorGenerator ? 4 : 0)) * (upg.nextGenGenerator ? 1.5 : 1.0);
   const walletCostStep = 40 + (upg.strongerGeneratorLevel || 0) * 25; const deployCooldownMult = upg.nextGenGenerator ? 1.5 : 1.0;
   const hammerBaseHp = 450; const hammerMaxHp = hammerBaseHp * 1.5; const cooldowns = {}; saveData.loadout.forEach((id) => { cooldowns[id] = 0; });
   const usedGachaInLoadout = saveData.loadout.some((id) => { const def = unitDB.allies[id] || FALLBACK_UNITS.allies[id]; return isGachaCategory(getUnitCategory(def)); });
-  battle = { active: true, stage: stageConfig, studs, zoom, logicalWidth, logicalHeight, laneY, allyBaseX, enemyBaseX, elapsed: 0, cycleTimer: 0, triggeredInCycle: new Set(), permanentlyTriggered: new Set(), loopTimer: 0, lobitoStreakTimer: 0, lastFrameTime: performance.now(), energy: startingEnergy, maxEnergy: baseMaxEnergy, energyRate: baseEnergyRate, walletLevel: 1, maxWalletLevel, walletUpgradeCost: 50, walletCostStep, deployCooldownMult, ballistaTimer: 30.0, hammerTimer: 12.0, hasBallistaTower: Boolean(upg.ballistaTower), hammerTower: upg.hammerTower ? { hp: hammerMaxHp, maxHp: hammerMaxHp, active: true } : null, allyBase: { ...stageConfig.allyBase }, enemyBase: { ...stageConfig.enemyBase }, allies: [], enemies: [], projectiles: [], burstQueue: [], airSlashes: [], dashTrails: [], blastZones: [], clashBursts: [], cooldowns, floatingTexts: [], challengeTracker: { usedGachaUnit: usedGachaInLoadout, katanaSpawns: 0, katanaBaseHits: 0, katanaBossHits: 0, steelfangEncountered: false } };
+  battle = { active: true, stage: stageConfig, studs, zoom, logicalWidth, logicalHeight, laneY, allyBaseX, enemyBaseX, elapsed: 0, cycleTimer: 0, triggeredInCycle: new Set(), permanentlyTriggered: new Set(), loopTimer: 0, lobitoStreakTimer: 0, lastFrameTime: performance.now(), energy: startingEnergy, maxEnergy: baseMaxEnergy, energyRate: baseEnergyRate, walletLevel: 1, maxWalletLevel, walletUpgradeCost: 50, walletCostStep, deployCooldownMult, ballistaTimer: 30.0, hammerTimer: 12.0, hasBallistaTower: Boolean(upg.ballistaTower), hammerTower: upg.hammerTower ? { hp: hammerMaxHp, maxHp: hammerMaxHp, active: true } : null, allyBase: { ...stageConfig.allyBase }, enemyBase: { ...stageConfig.enemyBase }, allies: [], enemies: [], projectiles: [], elfGifts: [], burstQueue: [], airSlashes: [], dashTrails: [], blastZones: [], clashBursts: [], cooldowns, floatingTexts: [], challengeTracker: { usedGachaUnit: usedGachaInLoadout, katanaSpawns: 0, katanaBaseHits: 0, katanaBossHits: 0, steelfangEncountered: false } };
   const chapterNum = stageConfig.chapter ?? activeChapter ?? 0; document.getElementById('battle-stage-title').textContent = `Chapter ${chapterNum} • Stage ${stageConfig.stage}: ${stageConfig.name}`;
   buildDeployBar(); showScreen('screen-battle'); setBattleLog(`¡Comienza ${stageConfig.name}! Largo de arena: ${studs} studs.`); animFrameId = requestAnimationFrame(battleLoop);
 }
@@ -711,7 +672,6 @@ function applySkaterCollisionPush(skater, target, isAlly) { const skill = skater
 function applyStun(target, durationSeconds) { if (!target || target.hp <= 0 || target.isStructure) return false; if (target.immunities?.stun) return false; target.stunTimer = Math.max(target.stunTimer || 0, durationSeconds); return true; }
 function computeDamageToTarget(attacker, target, baseDamage) {
   if (target?.antiZombieMode === 'normal_damage_no_revive' && attacker?.traits?.includes('zombie')) return Math.max(1, Math.round(baseDamage * 10) / 10);
-  // Dodge de Trickpound mientras está en el aire
   if (target?.id === 'lobito_trickpound' && target.isAirborne && target.trickJumpSkill && Math.random() < target.trickJumpSkill.dodgeChance) { addFloatingText(target.x, target.y - 38, '❌ Miss!', '#94A3B8', 0.5); return 0; }
   let dmg = baseDamage; if (matchesAntiTrait(attacker?.antiTraits, target?.traits)) dmg *= attacker?.antiTraitBonus?.dmgMultiplier ?? 1.5;
   const attackerIsTraitless = !attacker?.traits || attacker.traits.length === 0; if (attackerIsTraitless && typeof target?.traitlessIncomingDamageMultiplier === 'number') dmg *= target.traitlessIncomingDamageMultiplier;
@@ -734,8 +694,10 @@ function checkAndTriggerLowHpBurst(unit, opposingUnits, opposingBase, opposingBa
 function applyDamageToUnit(attacker, target, rawDamage, textColor = '#38bdf8', suffix = '') {
   if (!target || target.hp <= 0) return 0; const wasAlive = target.hp > 0; recordMasteryDamage(attacker, rawDamage);
   const finalDmg = computeDamageToTarget(attacker, target, rawDamage); target.hp = Math.round((target.hp - finalDmg) * 10) / 10; addFloatingText(target.x, target.y - 28, `-${finalDmg}${suffix}`, textColor);
+  if (attacker?.id === 'cachorrito_elfo') applyElfLifesteal(attacker, finalDmg);
   if (target.offedefense?.enabled && target.offedefenseReady) { const healAmt = target.offedefense.healAmount ?? 15; target.hp = Math.min(target.maxHp, Math.round((target.hp + healAmt) * 10) / 10); target.offedefenseReady = false; target.offedefenseCooldown = target.offedefense.shieldCooldownSeconds ?? 5.0; addFloatingText(target.x, target.y - 46, `🛡️ +${healAmt} HP!`, '#4ADE80', 1.1); if (target.hp > 0 && attacker && attacker.hp > 0 && !attacker.isStructure) applyDamageToUnit(target, attacker, target.atk * (target.offedefense.counterMultiplier ?? 10), '#22C55E', ' OFFEDEFENSE x10'); }
   if (wasAlive && target.hp <= 0) recordMasteryKill(attacker, target);
+  if (wasAlive && target.hp <= 0 && attacker?.id === 'cachorrito_elfo') trySpawnElfHealingGift(attacker, target, attacker.faction === 'ALLY');
   if (attacker?.id === 'lobito_katana' && battle?.challengeTracker && target.id === 'steelfang') battle.challengeTracker.katanaBossHits += 1;
   if (target.hp > 0 && target.lowHpBurstSkill && !target.hasTriggeredLowHpBurst) { const targetIsAlly = target.faction === 'ALLY'; checkAndTriggerLowHpBurst(target, targetIsAlly ? battle.enemies : battle.allies, targetIsAlly ? battle.enemyBase : battle.allyBase, targetIsAlly ? battle.enemyBaseX : battle.allyBaseX, targetIsAlly); }
   return finalDmg;
@@ -800,508 +762,251 @@ function updateBurstQueue(dt) {
   battle.burstQueue = remaining;
 }
 function updateProjectiles(dt) {
-    for (const p of battle.projectiles) {
-        p.x += p.dir * p.speedPx * dt;
-        const totalSpan = Math.max(20, Math.abs(p.targetX - p.startX));
-        const traveled = Math.abs(p.x - p.startX);
-        const progress = Math.min(1, traveled / totalSpan);
-        const arcLift = Math.sin(progress * Math.PI) * 18;
-        p.renderY = p.y - arcLift;
-        const reachedTarget = p.dir === 1 ? p.x >= p.targetX : p.x <= p.targetX;
-        
-        if (!reachedTarget) continue;
-
-        // ✅ AQUÍ SE PROCESAN LOS PROYECTILES DE CURA DEL MÉDICO
-        if (p.isHeal) {
-            p.done = true;
-            const targetList = p.isAlly ? battle.allies : battle.enemies;
-            const target = targetList.find(u => u.instanceId === p.targetInstanceId);
-            
-            if (target && target.hp > 0) {
-                target.hp = Math.min(target.maxHp, Math.round((target.hp + p.healAmount) * 10) / 10);
-                addFloatingText(target.x, target.y - 38, `💚 +${p.healAmount}`, '#4ADE80', 0.8);
-            }
-            continue; // Saltar lógica de daño normal
-        }
-        // ✅ FIN DEL BLOQUE NUEVO
-
-        p.done = true;
-        const shooterList = p.isAlly ? battle.allies : battle.enemies;
-        const attacker = shooterList.find((u) => u.instanceId === p.attackerInstanceId) || { 
-            faction: p.isAlly ? 'ALLY' : 'ENEMY', 
-            traits: [], 
-            antiTraits: [], 
-            antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 } 
-        };
-        
-        if (p.hitsBase) {
-            const baseObj = p.isAlly ? battle.enemyBase : battle.allyBase;
-            const baseX = p.isAlly ? battle.enemyBaseX : battle.allyBaseX;
-            const baseMult = attacker.baseDamageMultiplier || 1;
-            baseObj.hp = Math.max(0, Math.round((baseObj.hp - p.damage * baseMult) * 10) / 10);
-            addFloatingText(baseX, battle.laneY - 75, `-${p.damage * baseMult}`, '#fbbf24');
-            if (attacker?.id === 'lobito_katana' && battle?.challengeTracker) {
-                battle.challengeTracker.katanaBaseHits += 1;
-            }
-        } else {
-            const opposingList = p.isAlly ? battle.enemies : battle.allies;
-            let target = opposingList.find((u) => u.instanceId === p.targetInstanceId && u.hp > 0);
-            if (!target) {
-                let bestDist = 32;
-                for (const candidate of opposingList) {
-                    if (candidate.hp <= 0) continue;
-                    const d = Math.abs(candidate.x - p.x);
-                    if (d <= bestDist) { bestDist = d; target = candidate; }
-                }
-            }
-            if (target) {
-                applyDamageToUnit(attacker, target, p.damage, p.isAlly ? '#38bdf8' : '#67C8F5');
-                if (p.knockbackOnHit?.enabled) {
-                    const pushed = applyKnockback(target, p.isAlly, p.knockbackOnHit.distancePx || 18);
-                    if (pushed) addFloatingText(target.x, target.y - 44, '↩', '#FB7185', 0.65);
-                }
-            }
-        }
+  for (const p of battle.projectiles) {
+    p.x += p.dir * p.speedPx * dt;
+    const totalSpan = Math.max(20, Math.abs(p.targetX - p.startX));
+    const traveled = Math.abs(p.x - p.startX);
+    const progress = Math.min(1, traveled / totalSpan);
+    const arcLift = Math.sin(progress * Math.PI) * 18;
+    p.renderY = p.y - arcLift;
+    const reachedTarget = p.dir === 1 ? p.x >= p.targetX : p.x <= p.targetX;
+    if (!reachedTarget) continue;
+    if (p.isHeal) {
+      p.done = true;
+      const targetList = p.isAlly ? battle.allies : battle.enemies;
+      const target = targetList.find(u => u.instanceId === p.targetInstanceId);
+      if (target && target.hp > 0) {
+        target.hp = Math.min(target.maxHp, Math.round((target.hp + p.healAmount) * 10) / 10);
+        addFloatingText(target.x, target.y - 38, `💚 +${p.healAmount}`, '#4ADE80', 0.8);
+      }
+      continue;
     }
-    battle.projectiles = battle.projectiles.filter((p) => !p.done);
+    p.done = true;
+    const shooterList = p.isAlly ? battle.allies : battle.enemies;
+    const attacker = shooterList.find((u) => u.instanceId === p.attackerInstanceId) || { faction: p.isAlly ? 'ALLY' : 'ENEMY', traits: [], antiTraits: [], antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 } };
+    if (p.hitsBase) {
+      const baseObj = p.isAlly ? battle.enemyBase : battle.allyBase;
+      const baseX = p.isAlly ? battle.enemyBaseX : battle.allyBaseX;
+      const baseMult = attacker.baseDamageMultiplier || 1;
+      baseObj.hp = Math.max(0, Math.round((baseObj.hp - p.damage * baseMult) * 10) / 10);
+      addFloatingText(baseX, battle.laneY - 75, `-${p.damage * baseMult}`, '#fbbf24');
+      if (attacker?.id === 'lobito_katana' && battle?.challengeTracker) battle.challengeTracker.katanaBaseHits += 1;
+    } else {
+      const opposingList = p.isAlly ? battle.enemies : battle.allies;
+      let target = opposingList.find((u) => u.instanceId === p.targetInstanceId && u.hp > 0);
+      if (!target) { let bestDist = 32; for (const candidate of opposingList) { if (candidate.hp <= 0) continue; const d = Math.abs(candidate.x - p.x); if (d <= bestDist) { bestDist = d; target = candidate; } } }
+      if (target) { applyDamageToUnit(attacker, target, p.damage, p.isAlly ? '#38bdf8' : '#67C8F5'); if (p.knockbackOnHit?.enabled) { const pushed = applyKnockback(target, p.isAlly, p.knockbackOnHit.distancePx || 18); if (pushed) addFloatingText(target.x, target.y - 44, '↩', '#FB7185', 0.65); } }
+    }
+  }
+  battle.projectiles = battle.projectiles.filter((p) => !p.done);
 }
-
 function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, isAlly, dt) {
-    const dir = isAlly ? 1 : -1;
-    
-    for (const unit of units) {
-        if (unit.hp <= 0) continue;
-
-        // =========================================================
-        // MECÁNICAS ESPECIALES PRIORITARIAS
-        // =========================================================
-        
-        // --- LOBITO HERBOOST (Soporte con facción estricta) ---
-        if (unit.id === 'lobito_herboost' && unit.burstHealSkill && !unit.isStructure) {
-            const skill = unit.burstHealSkill;
-            
-            if (typeof unit.healTicksUsed === 'undefined') unit.healTicksUsed = 0;
-            if (typeof unit.faintTimer === 'undefined') unit.faintTimer = 0;
-            if (typeof unit.lastTickTime === 'undefined') unit.lastTickTime = battle.elapsed;
-
-            // FASE 1: DESMAYO TOTAL
-            if (unit.faintTimer > 0) {
-                unit.faintTimer -= dt;
-                if (Math.random() < 0.05) addFloatingText(unit.x, unit.y - 44, '💤 Recargando...', '#84CC16', 0.3);
-                
-                if (unit.faintTimer <= 0) {
-                    unit.faintTimer = 0;
-                    unit.healTicksUsed = 0;
-                    unit.lastTickTime = battle.elapsed;
-                    addFloatingText(unit.x, unit.y - 50, '✅ ¡Despierto!', '#84CC16', 1.0);
-                }
-                continue; // NO SE MUEVE NI HACE NADA DURANTE EL DESMAYO
-            }
-
-            // 🔑 CLAVE: Filtrar SOLO unidades de la MISMA facción
-            const targetsToHeal = unit.faction === 'ALLY' ? battle.allies : battle.enemies;
-            const alliesInRange = targetsToHeal.filter(ally => 
-                ally.hp > 0 && 
-                !ally.isStructure && 
-                Math.abs(ally.x - unit.x) <= unit.range * RANGE_TO_PX && 
-                ally.hp < ally.maxHp
-            );
-            
-            const timeSinceLastTick = battle.elapsed - unit.lastTickTime;
-
-            // CASO A: Hay aliados/enemigos heridos EN RANGO → Cura activa
-            if (alliesInRange.length > 0 && unit.healTicksUsed < skill.maxTicks && timeSinceLastTick >= skill.tickInterval) {
-                const healAmount = Math.round(unit.atk * skill.healPerTickMultiplier * 10) / 10;
-                let healedCount = 0;
-                
-                for (const target of alliesInRange) {
-                    target.hp = Math.min(target.maxHp, Math.round((target.hp + healAmount) * 10) / 10);
-                    healedCount++;
-                }
-                
-                unit.healTicksUsed += 1;
-                unit.lastTickTime = battle.elapsed;
-                
-                if (healedCount > 0) addFloatingText(unit.x, unit.y - 38, `💚 +${healAmount} (${skill.maxTicks - unit.healTicksUsed} restantes)`, '#84CC16', 0.6);
-                
-                if (unit.healTicksUsed >= skill.maxTicks) {
-                    unit.faintTimer = skill.forcedRestSeconds || 5.0;
-                    addFloatingText(unit.x, unit.y - 50, `😴 AGOTADO ${skill.forcedRestSeconds}s`, '#EF4444', 1.2);
-                }
-                continue; // NO SE MUEVE MIENTRAS CURA
-            }
-
-            // CASO B: No hay objetivos heridos pero tiene ticks → Regen pasiva lenta
-            if (alliesInRange.length === 0 && unit.healTicksUsed > 0 && timeSinceLastTick >= 0.5) {
-                unit.healTicksUsed = Math.max(0, unit.healTicksUsed - 1);
-                unit.lastTickTime = battle.elapsed;
-                if (Math.random() < 0.1) addFloatingText(unit.x, unit.y - 44, '🔄 -1 Tick', '#94A3B8', 0.4);
-                continue; // TAMPOCO SE MUEVE
-            }
-            
-            // CASO C: Tiene todos los ticks disponibles → Se mueve normal (NO ponemos continue aquí)
-        }
-
-        // --- LOBITO TRICKPOUND (Salto proactivo al detectar enemigos) ---
-        if (unit.id === 'lobito_trickpound' && unit.trickJumpSkill && !unit.isStructure) {
-            const skill = unit.trickJumpSkill;
-            
-            if (typeof unit.isAirborne === 'undefined') unit.isAirborne = false;
-            if (typeof unit.airTimer === 'undefined') unit.airTimer = 0;
-            if (typeof unit.postLandTimer === 'undefined') unit.postLandTimer = 0;
-            if (typeof unit.jumpCooldown === 'undefined') unit.jumpCooldown = 0;
-
-            // FASE 1: EN EL AIRE
-            if (unit.isAirborne) {
-                unit.airTimer -= dt;
-                if (Math.random() < 0.05) addFloatingText(unit.x, unit.y - 44, '💨 Esquivando...', '#0655D4', 0.4);
-                
-                if (unit.airTimer <= 0) {
-                    unit.isAirborne = false;
-                    unit.airTimer = 0;
-                    
-                    // Daño de aterrizaje AoE
-                    const landingRangePx = (skill.aoeRadiusStuds || 2) * STUD_TO_PX;
-                    let hitCount = 0;
-                    for (const ally of opposingUnits) {
-                        if (ally.hp > 0 && !ally.isStructure && Math.abs(ally.x - unit.x) <= landingRangePx) {
-                            ally.hp = Math.max(0, Math.round((ally.hp - skill.landingDamage) * 10) / 10);
-                            addFloatingText(ally.x, ally.y - 28, `💥 -${skill.landingDamage}`, '#EF4444', 0.8);
-                            hitCount++;
-                        }
-                    }
-                    if (hitCount === 0) {
-                        const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
-                        if (distToBase <= landingRangePx) {
-                            opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - skill.landingDamage) * 10) / 10);
-                            addFloatingText(opposingBaseX, battle.laneY - 75, `💥 -${skill.landingDamage}`, '#FBBF24', 0.8);
-                        }
-                    }
-                    
-                    unit.postLandTimer = skill.postLandRest || 1.0;
-                    setBattleLog(`¡Lobito Trickpound aterrizó causando ${skill.landingDamage} DMG!`);
-                }
-                continue; // NO SE MUEVE EN EL AIRE
-            }
-
-            // FASE 2: RECARGA POST-ATERRIZAJE
-            if (unit.postLandTimer > 0) {
-                unit.postLandTimer -= dt;
-                if (unit.postLandTimer <= 0) unit.postLandTimer = 0;
-                continue;
-            }
-
-            // FASE 3: COOLDOWN DE SALTO
-            if (unit.jumpCooldown > 0) {
-                unit.jumpCooldown -= dt;
-            }
-
-            // FASE 4: INICIAR SALTO PROACTIVO
-            const jumpDetectionRangePx = (unit.range + 4) * RANGE_TO_PX;
-            let enemyNearby = false;
-            for (const foe of opposingUnits) {
-                if (foe.hp > 0 && !foe.isStructure) {
-                    const dist = Math.abs(foe.x - unit.x);
-                    if (dist <= jumpDetectionRangePx) {
-                        enemyNearby = true;
-                        break;
-                    }
-                }
-            }
-            
-            const distToEnemyBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
-            if (!enemyNearby && distToEnemyBase <= jumpDetectionRangePx) enemyNearby = true;
-
-            if (enemyNearby && unit.jumpCooldown <= 0 && !unit.isAirborne && unit.postLandTimer === 0) {
-                unit.isAirborne = true;
-                unit.airTimer = skill.airTimeSeconds || 2.0;
-                unit.jumpCooldown = (skill.airTimeSeconds || 2.0) + (skill.postLandRest || 1.0) + 0.5;
-                addFloatingText(unit.x, unit.y - 44, '⬆️ ¡Salto!', '#0655D4', 0.8);
-                continue; // Skip movimiento normal al saltar
-            }
-        }
-
-        // --- LOBITO MEDICO (Curación Manual + Movimiento de Vigilancia) ---
-        if (unit.id === 'lobito_medico' && unit.manualHealSkill && !unit.isStructure) {
-            const skill = unit.manualHealSkill;
-            
-            // Inicializar contadores si no existen
-            if (typeof unit.lastManualHealTime === 'undefined') unit.lastManualHealTime = -999;
-            if (typeof unit.pendingHealTargetId === 'undefined') unit.pendingHealTargetId = null;
-
-            let isBusy = false; // Bandera para saber si debe quedarse quieto curando
-
-            // Verificar si hay una orden de cura pendiente
-            if (unit.pendingHealTargetId) {
-                const now = battle.elapsed;
-                const timeSinceLastHeal = now - unit.lastManualHealTime;
-                
-                // Buscar al objetivo aliado
-                const targetAlly = battle.allies.find(a => a.instanceId === unit.pendingHealTargetId && a.hp > 0);
-                
-                // Si existe, está en rango y pasó el cooldown
-                if (targetAlly && timeSinceLastHeal >= skill.cooldownSeconds) {
-                    const dist = Math.abs(targetAlly.x - unit.x);
-                    const rangePx = skill.rangeStuds * RANGE_TO_PX;
-                    
-                    if (dist <= rangePx) {
-                        // LANZAR FRASCO DE JARABE
-                        const healAmount = Math.round(unit.atk * skill.healAmountMultiplier * 10) / 10;
-                        
-                        battle.projectiles.push({
-                            x: unit.x,
-                            y: unit.y - 16,
-                            startX: unit.x,
-                            targetX: targetAlly.x,
-                            dir: targetAlly.x > unit.x ? 1 : -1,
-                            speedPx: skill.projectileSpeedPx,
-                            radius: 5,
-                            color: skill.projectileColor,
-                            damage: 0, // No hace daño
-                            isHeal: true, // Bandera especial
-                            healAmount: healAmount,
-                            targetInstanceId: targetAlly.instanceId,
-                            isAlly: true,
-                            attackerInstanceId: unit.instanceId,
-                            hitsBase: false
-                        });
-                        
-                        unit.lastManualHealTime = now;
-                        unit.pendingHealTargetId = null; // Limpiar orden tras lanzar
-                        addFloatingText(unit.x, unit.y - 44, '💊 ¡Jarabe!', '#EC4899', 0.8);
-                        isBusy = true; // Se queda quieto un momento tras lanzar
-                    } else {
-                        // Si se salió de rango, cancelar orden
-                        unit.pendingHealTargetId = null;
-                    }
-                } else if (targetAlly) {
-                     isBusy = true; // Esperando cooldown, se queda mirando al aliado
-                }
-            }
-
-            // Si NO está ocupado curando, hace su movimiento de vigilancia
-            if (!isBusy) {
-                // Zona segura: entre 80 y 120 studs de la base aliada
-                const centerZone = battle.allyBaseX + 100; 
-                const patrolRange = 20 * STUD_TO_PX; // Rango de movimiento de 20 studs
-                
-                // Usar seno del tiempo para crear un movimiento oscilatorio suave
-                const wave = Math.sin(battle.elapsed * 2) * patrolRange;
-                
-                // Objetivo de posición actual
-                const targetX = centerZone + wave;
-                
-                // Moverse suavemente hacia ese punto (lerp simple)
-                const diff = targetX - unit.x;
-                if (Math.abs(diff) > 1) {
-                    // *0.5 para que sea más tranquilo, como vigilando
-                    unit.x += Math.sign(diff) * unit.speed * SPEED_TO_PX * dt * 0.5; 
-                }
-            }
-            
-            continue; // Saltar lógica de ataque normal (el médico nunca ataca)
-        }
-
-        // =========================================================
-        // LÓGICA GENERAL DE UNIDADES (RAGEFUEL, ESTRUCTURAS, COMBATE)
-        // =========================================================
-
-        // Actualizar recarga dinámica de Ragefuel
-        if (unit.dynamicReload && !unit.isStructure) {
-            const lostHp = unit.maxHp - unit.hp;
-            const stepsLost = Math.floor(lostHp / unit.dynamicReload.hpStep);
-            let newReload = unit.dynamicReload.baseReload - (stepsLost * unit.dynamicReload.reloadChangePerStep);
-            newReload = Math.max(unit.dynamicReload.minReload, Math.min(unit.dynamicReload.maxReload, newReload));
-            if (Math.abs(unit.reload - newReload) > 0.01) unit.reload = newReload;
-        }
-
-        // Manejo de estructuras temporales (Paredes)
-        if (typeof unit.ttl === 'number') {
-            unit.ttl -= dt;
-            if (unit.ttl <= 0) {
-                unit.hp = 0;
-                addFloatingText(unit.x, unit.y - 32, '💥 Pared expirada', '#94a3b8');
-                continue;
-            }
-        }
-        if (unit.isStructure) continue;
-
-        // Furia de Steelfang/Lil Steelfang
-        const comboKit = unit.steelfangKit || unit.lilSteelfangKit;
-        if (comboKit && !unit.hasEnraged && unit.hp <= unit.maxHp * (comboKit.enrageHpThresholdRatio ?? 0.2)) {
-            triggerSteelfangEnrage(unit, isAlly);
-        }
-
-        // Burst de bajo HP
-        if (unit.lowHpBurstSkill && !unit.hasTriggeredLowHpBurst) {
-            checkAndTriggerLowHpBurst(unit, opposingUnits, opposingBase, opposingBaseX, isAlly);
-            if (unit.hp <= 0) continue;
-        }
-
-        // Timers generales
-        if ((unit.restTimer || 0) > 0) { unit.restTimer = Math.max(0, unit.restTimer - dt); continue; }
-        if ((unit.weakenTimer || 0) > 0) unit.weakenTimer = Math.max(0, unit.weakenTimer - dt);
-        if ((unit.biograftAnimTimer || 0) > 0) unit.biograftAnimTimer = Math.max(0, unit.biograftAnimTimer - dt);
-        if (unit.offedefense?.enabled && !unit.offedefenseReady && unit.offedefenseCooldown > 0) {
-            unit.offedefenseCooldown = Math.max(0, unit.offedefenseCooldown - dt);
-            if (unit.offedefenseCooldown <= 0) unit.offedefenseReady = true;
-        }
-        if ((unit.stunTimer || 0) > 0) { unit.stunTimer = Math.max(0, unit.stunTimer - dt); continue; }
-
-        // Selección de objetivo
-        const rangePx = unit.range * RANGE_TO_PX;
-        let target = null;
-        
-        if (unit.targeting === 'furthest_or_boss') {
-            let bossTarget = null;
-            let furthestTarget = null;
-            let furthestX = isAlly ? -Infinity : Infinity;
-            for (const foe of opposingUnits) {
-                if (foe.hp <= 0) continue;
-                const dist = isAlly ? foe.x - unit.x : unit.x - foe.x;
-                if (dist >= -12 && dist <= rangePx) {
-                    if (foe.isBoss) { bossTarget = foe; break; }
-                    if ((isAlly && foe.x > furthestX) || (!isAlly && foe.x < furthestX)) {
-                        furthestX = foe.x;
-                        furthestTarget = foe;
-                    }
-                }
-            }
-            target = bossTarget || furthestTarget;
-        } else {
-            let closestDist = Infinity;
-            for (const foe of opposingUnits) {
-                if (foe.hp <= 0) continue;
-                const dist = isAlly ? foe.x - unit.x : unit.x - foe.x;
-                if (dist >= -12 && dist <= rangePx && dist < closestDist) {
-                    closestDist = dist;
-                    target = foe;
-                }
-            }
-        }
-
-        const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
-        const canHitBase = !target && distToBase <= rangePx;
-
-        // Combate o Movimiento
-        if (target || canHitBase) {
-            unit.attackTimer -= dt;
-            if (unit.attackTimer <= 0) {
-                // Combo de Steelfang
-                if (comboKit) {
-                    executeSteelfangComboStep(unit, opposingUnits, opposingBase, opposingBaseX, isAlly);
-                    unit.attackTimer = unit.reload;
-                    if (unit.wallSkill) {
-                        unit.attackCountSinceWall += 1;
-                        if (unit.attackCountSinceWall >= unit.wallSkill.everyAttacks) {
-                            unit.attackCountSinceWall = 0;
-                            tryConstructWall(unit);
-                        }
-                    }
-                    continue;
-                }
-
-                let nextReload = unit.reload;
-                let didDaggerDash = false;
-                
-                // Dash de Lobita Daga Ágil
-                if (unit.daggerDashSkill) {
-                    unit.attackCountSinceDash += 1;
-                    if (unit.attackCountSinceDash >= unit.daggerDashSkill.everyAttacks) {
-                        unit.attackCountSinceDash = 0;
-                        didDaggerDash = performDaggerDash(unit, opposingUnits, opposingBase, opposingBaseX, isAlly);
-                    }
-                }
-
-                if (!didDaggerDash) {
-                    if (unit.projectile) {
-                        if ((unit.projectile.burstCount || 1) > 1) queueProjectileBurst(unit, target, opposingBaseX, isAlly);
-                        else launchProjectile(unit, target, opposingBaseX, isAlly);
-                    } else {
-                        // Lógica de ataque cuerpo a cuerpo
-                        const batCfg = unit.batFrenzyVsKnockbackImmune;
-                        if (batCfg?.enabled && target && target.knockbackImmune) unit.frenzyTargetId = target.instanceId;
-                        
-                        let frenzyTarget = null;
-                        if (batCfg?.enabled && unit.frenzyTargetId) {
-                            frenzyTarget = opposingUnits.find((u) => u.instanceId === unit.frenzyTargetId && u.hp > 0) || null;
-                            if (!frenzyTarget) unit.frenzyTargetId = null;
-                        }
-                        
-                        const isAttackingKbImmune = Boolean(target?.knockbackImmune || frenzyTarget);
-                        if (batCfg?.enabled && isAttackingKbImmune) nextReload = batCfg.frenzyReload ?? 0.5;
-                        if (unit.reloadContraOscuros && target?.traits?.some((t) => t === 'dark' || t === 'black')) nextReload = unit.reloadContraOscuros;
-                        if (unit.id === 'gamma_w') unit.biograftAnimTimer = 0.45;
-
-                        let rawDmg = unit.atk;
-                        let triggeredAccidentalDropkick = false;
-                        const dropkickCfg = unit.hiddenMechanics?.accidentalDropkick;
-                        if (unit.id === 'lobito_callejero' && dropkickCfg && Math.random() < (dropkickCfg.chance ?? 0.01)) {
-                            triggeredAccidentalDropkick = true;
-                            rawDmg = unit.atk * (dropkickCfg.damageMultiplier ?? 10);
-                        }
-
-                        if (target) {
-                            applyDamageToUnit(unit, target, rawDmg, triggeredAccidentalDropkick ? '#FDE047' : isAttackingKbImmune ? '#2dd4bf' : isAlly ? '#38bdf8' : '#f87171');
-                            
-                            if (unit.skaterRecoilSkill) applySkaterCollisionPush(unit, target, isAlly);
-                            if (triggeredAccidentalDropkick) applyKnockback(target, isAlly, dropkickCfg.knockbackForce ?? 18);
-                            if (unit.weakenOnHit?.enabled) {
-                                target.weakenTimer = Math.max(target.weakenTimer || 0, unit.weakenOnHit.durationSeconds || 3.0);
-                                addFloatingText(target.x, target.y - 44, '☣️ WEAKEN', '#4ADE80', 0.8);
-                            }
-                            if (unit.stunOnHit?.enabled) applyStun(target, unit.stunOnHit.durationSeconds || 0.5);
-                            if (unit.knockbackOnHit?.enabled) applyKnockback(target, isAlly, unit.knockbackOnHit.distancePx || 18);
-                            
-                            // AoE estándar
-                            if (unit.aoeStuds) {
-                                const halfSpanPx = ((unit.aoeStuds.width || 2) * STUD_TO_PX) * 0.5;
-                                const splashMult = unit.aoeStuds.dmgMultiplier ?? 1.0;
-                                for (const foe of opposingUnits) {
-                                    if (foe.hp <= 0 || foe.instanceId === target.instanceId) continue;
-                                    if (Math.abs(foe.x - target.x) <= halfSpanPx) {
-                                        applyDamageToUnit(unit, foe, rawDmg * splashMult, '#fde047', ' AoE');
-                                        if (unit.stunOnHit?.enabled) applyStun(foe, unit.stunOnHit.durationSeconds || 0.5);
-                                    }
-                                }
-                            }
-                            
-                            // AoE de Bateador vs Knockback Immune
-                            const aoeAnchor = target?.knockbackImmune ? target : frenzyTarget;
-                            if (batCfg?.enabled && aoeAnchor) {
-                                const aoeRadius = batCfg.aoeRadiusPx || 48;
-                                const aoeMult = batCfg.aoeDamageMultiplier ?? 0.5;
-                                for (const foe of opposingUnits) {
-                                    if (foe.hp <= 0 || foe.instanceId === aoeAnchor.instanceId) continue;
-                                    if (Math.abs(foe.x - aoeAnchor.x) <= aoeRadius) {
-                                        applyDamageToUnit(unit, foe, rawDmg * aoeMult, '#5eead4', ' AoE');
-                                    }
-                                }
-                            }
-                        } else {
-                            // Daño a base
-                            const baseMult = unit.baseDamageMultiplier || 1;
-                            opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDmg * baseMult) * 10) / 10);
-                            addFloatingText(opposingBaseX, battle.laneY - 75, `-${rawDmg * baseMult}`, '#fbbf24');
-                            if (unit.id === 'lobito_katana' && battle?.challengeTracker) battle.challengeTracker.katanaBaseHits += 1;
-                        }
-                    }
-                }
-                
-                unit.attackTimer = nextReload;
-                if (unit.wallSkill) {
-                    unit.attackCountSinceWall += 1;
-                    if (unit.attackCountSinceWall >= unit.wallSkill.everyAttacks) {
-                        unit.attackCountSinceWall = 0;
-                        tryConstructWall(unit);
-                    }
-                }
-            }
-        } else {
-            // Movimiento normal si no hay objetivo
-            unit.x += dir * unit.speed * SPEED_TO_PX * dt;
-        }
+  const dir = isAlly ? 1 : -1;
+  for (const unit of units) {
+    if (unit.hp <= 0) continue;
+    if (unit.id === 'lobito_herboost' && unit.burstHealSkill && !unit.isStructure) {
+      const skill = unit.burstHealSkill;
+      if (typeof unit.healTicksUsed === 'undefined') unit.healTicksUsed = 0;
+      if (typeof unit.faintTimer === 'undefined') unit.faintTimer = 0;
+      if (typeof unit.lastTickTime === 'undefined') unit.lastTickTime = battle.elapsed;
+      if (unit.faintTimer > 0) {
+        unit.faintTimer -= dt;
+        if (Math.random() < 0.05) addFloatingText(unit.x, unit.y - 44, '💤 Recargando...', '#84CC16', 0.3);
+        if (unit.faintTimer <= 0) { unit.faintTimer = 0; unit.healTicksUsed = 0; unit.lastTickTime = battle.elapsed; addFloatingText(unit.x, unit.y - 50, '✅ ¡Despierto!', '#84CC16', 1.0); }
+        continue;
+      }
+      const targetsToHeal = unit.faction === 'ALLY' ? battle.allies : battle.enemies;
+      const alliesInRange = targetsToHeal.filter(ally => ally.hp > 0 && !ally.isStructure && Math.abs(ally.x - unit.x) <= unit.range * RANGE_TO_PX && ally.hp < ally.maxHp);
+      const timeSinceLastTick = battle.elapsed - unit.lastTickTime;
+      if (alliesInRange.length > 0 && unit.healTicksUsed < skill.maxTicks && timeSinceLastTick >= skill.tickInterval) {
+        const healAmount = Math.round(unit.atk * skill.healPerTickMultiplier * 10) / 10; let healedCount = 0;
+        for (const target of alliesInRange) { target.hp = Math.min(target.maxHp, Math.round((target.hp + healAmount) * 10) / 10); healedCount++; }
+        unit.healTicksUsed += 1; unit.lastTickTime = battle.elapsed;
+        if (healedCount > 0) addFloatingText(unit.x, unit.y - 38, `💚 +${healAmount} (${skill.maxTicks - unit.healTicksUsed} restantes)`, '#84CC16', 0.6);
+        if (unit.healTicksUsed >= skill.maxTicks) { unit.faintTimer = skill.forcedRestSeconds || 5.0; addFloatingText(unit.x, unit.y - 50, `😴 AGOTADO ${skill.forcedRestSeconds}s`, '#EF4444', 1.2); }
+        continue;
+      }
+      if (alliesInRange.length === 0 && unit.healTicksUsed > 0 && timeSinceLastTick >= 0.5) {
+        unit.healTicksUsed = Math.max(0, unit.healTicksUsed - 1); unit.lastTickTime = battle.elapsed;
+        if (Math.random() < 0.1) addFloatingText(unit.x, unit.y - 44, '🔄 -1 Tick', '#94A3B8', 0.4);
+        continue;
+      }
     }
+    if (unit.id === 'lobito_trickpound' && unit.trickJumpSkill && !unit.isStructure) {
+      const skill = unit.trickJumpSkill;
+      if (typeof unit.isAirborne === 'undefined') unit.isAirborne = false;
+      if (typeof unit.airTimer === 'undefined') unit.airTimer = 0;
+      if (typeof unit.postLandTimer === 'undefined') unit.postLandTimer = 0;
+      if (typeof unit.jumpCooldown === 'undefined') unit.jumpCooldown = 0;
+      if (unit.isAirborne) {
+        unit.airTimer -= dt;
+        if (Math.random() < 0.05) addFloatingText(unit.x, unit.y - 44, '💨 Esquivando...', '#0655D4', 0.4);
+        if (unit.airTimer <= 0) {
+          unit.isAirborne = false; unit.airTimer = 0;
+          const landingRangePx = (skill.aoeRadiusStuds || 2) * STUD_TO_PX; let hitCount = 0;
+          for (const ally of opposingUnits) { if (ally.hp > 0 && !ally.isStructure && Math.abs(ally.x - unit.x) <= landingRangePx) { ally.hp = Math.max(0, Math.round((ally.hp - skill.landingDamage) * 10) / 10); addFloatingText(ally.x, ally.y - 28, `💥 -${skill.landingDamage}`, '#EF4444', 0.8); hitCount++; } }
+          if (hitCount === 0) { const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX; if (distToBase <= landingRangePx) { opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - skill.landingDamage) * 10) / 10); addFloatingText(opposingBaseX, battle.laneY - 75, `💥 -${skill.landingDamage}`, '#FBBF24', 0.8); } }
+          unit.postLandTimer = skill.postLandRest || 1.0; setBattleLog(`¡Lobito Trickpound aterrizó causando ${skill.landingDamage} DMG!`);
+        }
+        continue;
+      }
+      if (unit.postLandTimer > 0) { unit.postLandTimer -= dt; if (unit.postLandTimer <= 0) unit.postLandTimer = 0; continue; }
+      if (unit.jumpCooldown > 0) unit.jumpCooldown -= dt;
+      const jumpDetectionRangePx = (unit.range + 4) * RANGE_TO_PX; let enemyNearby = false;
+      for (const foe of opposingUnits) { if (foe.hp > 0 && !foe.isStructure) { const dist = Math.abs(foe.x - unit.x); if (dist <= jumpDetectionRangePx) { enemyNearby = true; break; } } }
+      const distToEnemyBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+      if (!enemyNearby && distToEnemyBase <= jumpDetectionRangePx) enemyNearby = true;
+      if (enemyNearby && unit.jumpCooldown <= 0 && !unit.isAirborne && unit.postLandTimer === 0) {
+        unit.isAirborne = true; unit.airTimer = skill.airTimeSeconds || 2.0; unit.jumpCooldown = (skill.airTimeSeconds || 2.0) + (skill.postLandRest || 1.0) + 0.5;
+        addFloatingText(unit.x, unit.y - 44, '⬆️ ¡Salto!', '#0655D4', 0.8); continue;
+      }
+    }
+    if (unit.id === 'lobito_medico' && unit.manualHealSkill && !unit.isStructure) {
+      const skill = unit.manualHealSkill;
+      if (typeof unit.lastManualHealTime === 'undefined') unit.lastManualHealTime = -999;
+      if (typeof unit.pendingHealTargetId === 'undefined') unit.pendingHealTargetId = null;
+      let isBusy = false;
+      if (unit.pendingHealTargetId) {
+        const now = battle.elapsed; const timeSinceLastHeal = now - unit.lastManualHealTime;
+        const targetAlly = battle.allies.find(a => a.instanceId === unit.pendingHealTargetId && a.hp > 0);
+        if (targetAlly && timeSinceLastHeal >= skill.cooldownSeconds) {
+          const dist = Math.abs(targetAlly.x - unit.x); const rangePx = skill.rangeStuds * RANGE_TO_PX;
+          if (dist <= rangePx) {
+            const healAmount = Math.round(unit.atk * skill.healAmountMultiplier * 10) / 10;
+            battle.projectiles.push({ x: unit.x, y: unit.y - 16, startX: unit.x, targetX: targetAlly.x, dir: targetAlly.x > unit.x ? 1 : -1, speedPx: skill.projectileSpeedPx, radius: 5, color: skill.projectileColor, damage: 0, isHeal: true, healAmount: healAmount, targetInstanceId: targetAlly.instanceId, isAlly: true, attackerInstanceId: unit.instanceId, hitsBase: false });
+            unit.lastManualHealTime = now; unit.pendingHealTargetId = null;
+            addFloatingText(unit.x, unit.y - 44, '💊 ¡Jarabe!', '#EC4899', 0.8); isBusy = true;
+          } else { unit.pendingHealTargetId = null; }
+        } else if (targetAlly) { isBusy = true; }
+      }
+      if (!isBusy) {
+        const centerZone = battle.allyBaseX + 100; const patrolRange = 20 * STUD_TO_PX;
+        const wave = Math.sin(battle.elapsed * 2) * patrolRange; const targetX = centerZone + wave;
+        const diff = targetX - unit.x;
+        if (Math.abs(diff) > 1) unit.x += Math.sign(diff) * unit.speed * SPEED_TO_PX * dt * 0.5;
+      }
+      continue;
+    }
+    if (unit.id === 'mini_tanque_dextroyer' && !unit.isStructure) {
+      const kit = unit.dextroyerKit || {};
+      if (typeof unit.volleyTimer === 'undefined') unit.volleyTimer = 0;
+      if (typeof unit.volleyCount === 'undefined') unit.volleyCount = 0;
+      if (typeof unit.lowHpTimer === 'undefined') unit.lowHpTimer = 0;
+      if (typeof unit.destroyed === 'undefined') unit.destroyed = false;
+      if (unit.destroyed) continue;
+      const detectionRangePx = (kit.detectionRangeStuds || 30) * RANGE_TO_PX; let enemyInSight = false;
+      for (const foe of opposingUnits) { if (foe.hp > 0 && Math.abs(foe.x - unit.x) <= detectionRangePx) { enemyInSight = true; break; } }
+      if (!enemyInSight) { const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX; if (distToBase <= detectionRangePx) enemyInSight = true; }
+      if (enemyInSight) {
+        unit.volleyTimer += dt;
+        if (unit.volleyTimer >= (kit.volleyInterval || 8.0)) {
+          unit.volleyTimer = 0; unit.volleyCount += 1;
+          const zones = kit.volleyZones || [];
+          for (const zone of zones) {
+            const midStud = ((zone.minStuds || 0) + (zone.maxStuds || 10)) * 0.5;
+            const targetX = unit.x + (isAlly ? 1 : -1) * midStud * STUD_TO_PX;
+            battle.projectiles.push({ x: unit.x, y: unit.y - 24, startX: unit.x, targetX, dir: isAlly ? 1 : -1, speedPx: 300, radius: 8, color: '#78350F', damage: unit.atk * 0.8, isHeal: false, hitsBase: false, isAoE: true, aoeRadiusPx: ((zone.maxStuds - zone.minStuds) * 0.5 + 2) * STUD_TO_PX, attackerInstanceId: unit.instanceId, isAlly });
+          }
+          if (unit.volleyCount % (kit.everyVolleys || 2) === 0) {
+            const spawns = kit.volleySpawns || [];
+            for (const sp of spawns) {
+              const crewDef = unit.crewTemplates?.[sp.unitId] || FALLBACK_UNITS.allies?.[sp.unitId];
+              if (crewDef) { for (let i = 0; i < sp.count; i++) { const offsetX = (i - (sp.count - 1) / 2) * 24; const crewStats = getAllyStatsAtLevel(sp.unitId, unit.unitLevel); battle.allies.push(createUnitInstance(crewDef, crewStats, 'ALLY', unit.x + offsetX, unit.unitLevel)); } }
+            }
+          }
+        }
+      } else { unit.x += dir * unit.speed * SPEED_TO_PX * dt; }
+      if (unit.hp <= unit.maxHp * (kit.lowHpRatio || 0.25)) {
+        unit.lowHpTimer += dt;
+        if (unit.lowHpTimer >= (kit.lowHpInterval || 1.6)) {
+          unit.lowHpTimer = 0;
+          if (Math.random() < (kit.lowHpGrenadeChance || 0.55)) {
+            const grenadeX = unit.x + (isAlly ? 1 : -1) * (6 + Math.random() * 14) * STUD_TO_PX;
+            battle.projectiles.push({ x: unit.x, y: unit.y - 24, startX: unit.x, targetX: grenadeX, dir: isAlly ? 1 : -1, speedPx: 200, radius: 6, color: '#EA580C', damage: unit.atk * 0.4, isHeal: false, hitsBase: false, isAoE: true, aoeRadiusPx: 3 * STUD_TO_PX, fuseDelay: 0.5, attackerInstanceId: unit.instanceId, isAlly });
+          }
+          const pool = kit.lowHpSpawnPool || []; const totalW = pool.reduce((acc, p) => acc + p.weight, 0) || 1; let r = Math.random() * totalW; let chosenId = pool[0]?.unitId || 'cachorrito_obrero';
+          for (const p of pool) { r -= p.weight; if (r <= 0) { chosenId = p.unitId; break; } }
+          const crewDef = unit.crewTemplates?.[chosenId] || FALLBACK_UNITS.allies?.[chosenId];
+          if (crewDef) { const crewStats = getAllyStatsAtLevel(chosenId, unit.unitLevel); const flyingUnit = createUnitInstance(crewDef, crewStats, 'ALLY', unit.x, unit.y - 24, unit.unitLevel); flyingUnit.isAirborne = true; battle.allies.push(flyingUnit); }
+        }
+      }
+      continue;
+    }
+    if (unit.dynamicReload && !unit.isStructure) {
+      const lostHp = unit.maxHp - unit.hp; const stepsLost = Math.floor(lostHp / unit.dynamicReload.hpStep);
+      let newReload = unit.dynamicReload.baseReload - (stepsLost * unit.dynamicReload.reloadChangePerStep);
+      newReload = Math.max(unit.dynamicReload.minReload, Math.min(unit.dynamicReload.maxReload, newReload));
+      if (Math.abs(unit.reload - newReload) > 0.01) unit.reload = newReload;
+    }
+    if (typeof unit.ttl === 'number') { unit.ttl -= dt; if (unit.ttl <= 0) { unit.hp = 0; addFloatingText(unit.x, unit.y - 32, '💥 Pared expirada', '#94a3b8'); continue; } }
+    if (unit.isStructure) continue;
+    const comboKit = unit.steelfangKit || unit.lilSteelfangKit;
+    if (comboKit && !unit.hasEnraged && unit.hp <= unit.maxHp * (comboKit.enrageHpThresholdRatio ?? 0.2)) triggerSteelfangEnrage(unit, isAlly);
+    if (unit.lowHpBurstSkill && !unit.hasTriggeredLowHpBurst) { checkAndTriggerLowHpBurst(unit, opposingUnits, opposingBase, opposingBaseX, isAlly); if (unit.hp <= 0) continue; }
+    if ((unit.restTimer || 0) > 0) { unit.restTimer = Math.max(0, unit.restTimer - dt); continue; }
+    if ((unit.weakenTimer || 0) > 0) unit.weakenTimer = Math.max(0, unit.weakenTimer - dt);
+    if ((unit.biograftAnimTimer || 0) > 0) unit.biograftAnimTimer = Math.max(0, unit.biograftAnimTimer - dt);
+    if (unit.offedefense?.enabled && !unit.offedefenseReady && unit.offedefenseCooldown > 0) { unit.offedefenseCooldown = Math.max(0, unit.offedefenseCooldown - dt); if (unit.offedefenseCooldown <= 0) unit.offedefenseReady = true; }
+    if ((unit.stunTimer || 0) > 0) { unit.stunTimer = Math.max(0, unit.stunTimer - dt); continue; }
+    const rangePx = unit.range * RANGE_TO_PX; let target = null;
+    if (unit.targeting === 'furthest_or_boss') {
+      let bossTarget = null; let furthestTarget = null; let furthestX = isAlly ? -Infinity : Infinity;
+      for (const foe of opposingUnits) { if (foe.hp <= 0) continue; const dist = isAlly ? foe.x - unit.x : unit.x - foe.x; if (dist >= -12 && dist <= rangePx) { if (foe.isBoss) { bossTarget = foe; break; } if ((isAlly && foe.x > furthestX) || (!isAlly && foe.x < furthestX)) { furthestX = foe.x; furthestTarget = foe; } } }
+      target = bossTarget || furthestTarget;
+    } else {
+      let closestDist = Infinity;
+      for (const foe of opposingUnits) { if (foe.hp <= 0) continue; const dist = isAlly ? foe.x - unit.x : unit.x - foe.x; if (dist >= -12 && dist <= rangePx && dist < closestDist) { closestDist = dist; target = foe; } }
+    }
+    const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+    const canHitBase = !target && distToBase <= rangePx;
+    if (target || canHitBase) {
+      unit.attackTimer -= dt;
+      if (unit.attackTimer <= 0) {
+        if (comboKit) {
+          executeSteelfangComboStep(unit, opposingUnits, opposingBase, opposingBaseX, isAlly);
+          unit.attackTimer = unit.reload;
+          if (unit.wallSkill) { unit.attackCountSinceWall += 1; if (unit.attackCountSinceWall >= unit.wallSkill.everyAttacks) { unit.attackCountSinceWall = 0; tryConstructWall(unit); } }
+          continue;
+        }
+        let nextReload = unit.reload; let didDaggerDash = false;
+        if (unit.daggerDashSkill) { unit.attackCountSinceDash += 1; if (unit.attackCountSinceDash >= unit.daggerDashSkill.everyAttacks) { unit.attackCountSinceDash = 0; didDaggerDash = performDaggerDash(unit, opposingUnits, opposingBase, opposingBaseX, isAlly); } }
+        if (!didDaggerDash) {
+          if (unit.projectile) { if ((unit.projectile.burstCount || 1) > 1) queueProjectileBurst(unit, target, opposingBaseX, isAlly); else launchProjectile(unit, target, opposingBaseX, isAlly); }
+          else {
+            const batCfg = unit.batFrenzyVsKnockbackImmune;
+            if (batCfg?.enabled && target && target.knockbackImmune) unit.frenzyTargetId = target.instanceId;
+            let frenzyTarget = null;
+            if (batCfg?.enabled && unit.frenzyTargetId) { frenzyTarget = opposingUnits.find((u) => u.instanceId === unit.frenzyTargetId && u.hp > 0) || null; if (!frenzyTarget) unit.frenzyTargetId = null; }
+            const isAttackingKbImmune = Boolean(target?.knockbackImmune || frenzyTarget);
+            if (batCfg?.enabled && isAttackingKbImmune) nextReload = batCfg.frenzyReload ?? 0.5;
+            if (unit.reloadContraOscuros && target?.traits?.some((t) => t === 'dark' || t === 'black')) nextReload = unit.reloadContraOscuros;
+            if (unit.id === 'gamma_w') unit.biograftAnimTimer = 0.45;
+            let rawDmg = unit.atk; let triggeredAccidentalDropkick = false;
+            const dropkickCfg = unit.hiddenMechanics?.accidentalDropkick;
+            if (unit.id === 'lobito_callejero' && dropkickCfg && Math.random() < (dropkickCfg.chance ?? 0.01)) { triggeredAccidentalDropkick = true; rawDmg = unit.atk * (dropkickCfg.damageMultiplier ?? 10); }
+            if (target) {
+              applyDamageToUnit(unit, target, rawDmg, triggeredAccidentalDropkick ? '#FDE047' : isAttackingKbImmune ? '#2dd4bf' : isAlly ? '#38bdf8' : '#f87171');
+              if (unit.skaterRecoilSkill) applySkaterCollisionPush(unit, target, isAlly);
+              if (triggeredAccidentalDropkick) applyKnockback(target, isAlly, dropkickCfg.knockbackForce ?? 18);
+              if (unit.weakenOnHit?.enabled) { target.weakenTimer = Math.max(target.weakenTimer || 0, unit.weakenOnHit.durationSeconds || 3.0); addFloatingText(target.x, target.y - 44, '☣️ WEAKEN', '#4ADE80', 0.8); }
+              if (unit.stunOnHit?.enabled) applyStun(target, unit.stunOnHit.durationSeconds || 0.5);
+              if (unit.knockbackOnHit?.enabled) applyKnockback(target, isAlly, unit.knockbackOnHit.distancePx || 18);
+              if (unit.aoeStuds) { const halfSpanPx = ((unit.aoeStuds.width || 2) * STUD_TO_PX) * 0.5; const splashMult = unit.aoeStuds.dmgMultiplier ?? 1.0; for (const foe of opposingUnits) { if (foe.hp <= 0 || foe.instanceId === target.instanceId) continue; if (Math.abs(foe.x - target.x) <= halfSpanPx) { applyDamageToUnit(unit, foe, rawDmg * splashMult, '#fde047', ' AoE'); if (unit.stunOnHit?.enabled) applyStun(foe, unit.stunOnHit.durationSeconds || 0.5); } } }
+              const aoeAnchor = target?.knockbackImmune ? target : frenzyTarget;
+              if (batCfg?.enabled && aoeAnchor) { const aoeRadius = batCfg.aoeRadiusPx || 48; const aoeMult = batCfg.aoeDamageMultiplier ?? 0.5; for (const foe of opposingUnits) { if (foe.hp <= 0 || foe.instanceId === aoeAnchor.instanceId) continue; if (Math.abs(foe.x - aoeAnchor.x) <= aoeRadius) applyDamageToUnit(unit, foe, rawDmg * aoeMult, '#5eead4', ' AoE'); } }
+            } else {
+              const baseMult = unit.baseDamageMultiplier || 1;
+              opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDmg * baseMult) * 10) / 10);
+              addFloatingText(opposingBaseX, battle.laneY - 75, `-${rawDmg * baseMult}`, '#fbbf24');
+              if (unit.id === 'lobito_katana' && battle?.challengeTracker) battle.challengeTracker.katanaBaseHits += 1;
+            }
+          }
+        }
+        unit.attackTimer = nextReload;
+        if (unit.wallSkill) { unit.attackCountSinceWall += 1; if (unit.attackCountSinceWall >= unit.wallSkill.everyAttacks) { unit.attackCountSinceWall = 0; tryConstructWall(unit); } }
+      }
+    } else { unit.x += dir * unit.speed * SPEED_TO_PX * dt; }
+  }
 }
 function updateBattleHUD() {
   document.getElementById('battle-energy').textContent = Math.floor(battle.energy); document.getElementById('battle-max-energy').textContent = battle.maxEnergy;
@@ -1332,6 +1037,7 @@ function renderBattle() {
   battle.clashBursts.forEach((cb) => { ctx.save(); const alpha = Math.max(0, cb.life / 0.65); ctx.globalAlpha = alpha; ctx.strokeStyle = cb.color || '#93C5FD'; ctx.lineWidth = 3; for (let k = 0; k < 3; k++) { const ang = (k * Math.PI * 2) / 3 + (1 - alpha) * 1.4; ctx.beginPath(); ctx.moveTo(cb.x - Math.cos(ang) * 18, cb.y - Math.sin(ang) * 18); ctx.lineTo(cb.x + Math.cos(ang) * 18, cb.y + Math.sin(ang) * 18); ctx.stroke(); } ctx.restore(); });
   battle.airSlashes.forEach((s) => { ctx.save(); ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(s.x, s.y, 18, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke(); ctx.restore(); });
   battle.allies.forEach((u) => drawUnit(u, true)); battle.enemies.forEach((u) => drawUnit(u, false));
+  drawElfGifts();
   battle.projectiles.forEach((p) => { const py = p.renderY ?? p.y; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, py, p.radius, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.stroke(); });
   battle.floatingTexts.forEach((ft) => { ctx.save(); ctx.globalAlpha = Math.max(0, ft.life); ctx.fillStyle = ft.color; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore(); });
   ctx.restore();
@@ -1343,7 +1049,25 @@ function drawUnit(unit, isAlly) {
   let bobY = 0; let tilt = 0; if (unit.walkStyle === 'gorilla' && (unit.stunTimer || 0) <= 0) { const stride = (battle?.elapsed || 0) * Math.max(5, unit.speed * 0.9); bobY = Math.abs(Math.sin(stride)) * 6 * s; tilt = Math.sin(stride) * 0.1; }
   const ux = unit.x; const uy = unit.y - bobY; ctx.save(); ctx.translate(ux, uy); ctx.rotate(tilt);
   const hasZombieTrait = !isAlly && unit.traits?.includes('zombie'); const hasRedTrait = !isAlly && unit.traits?.includes('red'); const hasAngelTrait = !isAlly && unit.traits?.includes('angel');
-  // Renderizado personalizado para Lobito Patinador
+  if (unit.id === 'mini_tanque_dextroyer') {
+    const tankW = 46 * s; const tankH = 26 * s; const towerW = 24 * s; const towerH = 22 * s;
+    const isCritical = (unit.hp / unit.maxHp) <= 0.25;
+    const wobble = isCritical ? Math.sin((battle?.elapsed || 0) * 28) * 0.08 : 0;
+    ctx.save(); ctx.translate(0, 0); ctx.rotate(wobble);
+    ctx.fillStyle = '#78350F'; ctx.beginPath(); ctx.roundRect(-tankW / 2, -tankH, tankW, tankH, 5 * s); ctx.fill();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#65A30D'; ctx.fillRect(-tankW / 2 + 2, -tankH * 0.55, tankW - 4, 4 * s);
+    ctx.strokeStyle = '#334155'; ctx.strokeRect(-tankW / 2, -tankH, tankW, tankH);
+    ctx.fillStyle = '#92400E'; ctx.beginPath(); ctx.roundRect(-towerW / 2, -tankH - towerH + 4, towerW, towerH, 4 * s); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(dir === 1 ? towerW * 0.25 : -towerW * 0.25 - 16 * s, -tankH - towerH * 0.65, 16 * s, 6 * s);
+    ctx.fillStyle = '#F8FAFC'; ctx.beginPath(); ctx.arc(0, -tankH - towerH, 6.5 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.arc(0, -tankH - towerH - 2*s, 6.5 * s, Math.PI, 0); ctx.fill();
+    ctx.restore();
+    const barW = Math.max(36, 48 * s); const pct = Math.max(0, unit.hp / unit.maxHp);
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(-barW / 2, -tankH - towerH - 18, barW, 6);
+    ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; ctx.fillRect(-barW / 2, -tankH - towerH - 18, barW * pct, 6);
+    ctx.restore(); return;
+  }
   if (unit.id === 'lobito_patinador') {
     const skateLift = 6 * s; const wheelPulse = Math.sin((battle?.elapsed || 0) * 14) * 1.5 * s; const accentColor = isAlly ? '#38BDF8' : '#EF4444'; const skaterColor = unit.color || '#38BDF8';
     ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(2, 2.4 * s); ctx.beginPath(); ctx.moveTo(-halfW - 3 * s, -2 * s); ctx.lineTo(halfW + 3 * s, -2 * s); ctx.stroke();
@@ -1354,7 +1078,6 @@ function drawUnit(unit, isAlly) {
     ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(dir * 6 * s, bodyTop + h * 0.62, Math.max(1.8, 2.3 * s), 0, Math.PI * 2); ctx.fill();
     ctx.restore(); const barW = Math.max(22, 32 * s); const pct = Math.max(0, unit.hp / unit.maxHp); ctx.fillStyle = '#0f172a'; ctx.fillRect(ux - barW / 2, uy - h - skateLift - 12, barW, 5); ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; ctx.fillRect(ux - barW / 2, uy - h - skateLift - 12, barW * pct, 5); return;
   }
-  // Renderizado personalizado para Trickpound (efecto visual cuando está en el aire)
   if (unit.id === 'lobito_trickpound' && unit.isAirborne) {
     const jumpHeight = Math.sin((unit.airTimer / (unit.trickJumpSkill?.airTimeSeconds || 2.0)) * Math.PI) * 20 * s;
     ctx.fillStyle = unit.color || '#0655D4'; ctx.beginPath(); ctx.roundRect(-halfW, -h - jumpHeight, w, h, 7 * s); ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
@@ -1424,8 +1147,25 @@ function battleLoop(now) {
   battle.energy = Math.min(battle.maxEnergy, battle.energy + battle.energyRate * dt); for (const id of Object.keys(battle.cooldowns)) { if (battle.cooldowns[id] > 0) battle.cooldowns[id] = Math.max(0, battle.cooldowns[id] - dt); }
   handleSpawns(dt); updateLobitoSurvivalMastery(dt); updateBurstQueue(dt); updateShopTowers(dt);
   updateFactionUnits(battle.allies, battle.enemies, battle.enemyBase, battle.enemyBaseX, true, dt); updateFactionUnits(battle.enemies, battle.allies, battle.allyBase, battle.allyBaseX, false, dt);
-  updateProjectiles(dt); updateAirSlashes(dt);
-  battle.allies = battle.allies.filter((u) => u.hp > 0); battle.enemies = battle.enemies.filter((u) => u.hp > 0);
+  updateProjectiles(dt); updateAirSlashes(dt); updateElfGifts(dt);
+  battle.allies = battle.allies.filter((u) => u.hp > 0);
+  for (const u of battle.allies) {
+    if (u.id === 'mini_tanque_dextroyer' && u.hp <= 0 && !u.destroyed) {
+      u.destroyed = true;
+      const kit = u.dextroyerKit || {};
+      const onDestroy = kit.onDestroySpawns || [];
+      for (const sp of onDestroy) {
+        const crewDef = u.crewTemplates?.[sp.unitId] || FALLBACK_UNITS.allies?.[sp.unitId];
+        if (crewDef) { for (let i = 0; i < sp.count; i++) { const crewStats = getAllyStatsAtLevel(sp.unitId, u.unitLevel); const flyingUnit = createUnitInstance(crewDef, crewStats, 'ALLY', u.x + (Math.random() - 0.5) * 60, u.y - 20, u.unitLevel); flyingUnit.isAirborne = true; battle.allies.push(flyingUnit); } }
+      }
+      const expDmg = (kit.finalExplosionBaseDmg || 100) + (u.unitLevel - 1) * 35;
+      const expRadius = (kit.finalExplosionRadiusStuds || 6) * STUD_TO_PX;
+      battle.blastZones.push({ x1: u.x - expRadius, x2: u.x + expRadius, y: u.y - 12, color: '#EF4444', life: 0.6 });
+      for (const foe of battle.enemies) { if (foe.hp > 0 && Math.abs(foe.x - u.x) <= expRadius) applyDamageToUnit(u, foe, expDmg, '#FBBF24', ' EXPLOSIÓN FINAL'); }
+      addFloatingText(u.x, u.y - 44, '💥 BOOM!', '#EF4444', 1.5);
+    }
+  }
+  battle.enemies = battle.enemies.filter((u) => u.hp > 0);
   battle.dashTrails.forEach((tr) => { tr.life -= dt; }); battle.dashTrails = battle.dashTrails.filter((tr) => tr.life > 0);
   battle.clashBursts.forEach((cb) => { cb.life -= dt; }); battle.clashBursts = battle.clashBursts.filter((cb) => cb.life > 0);
   battle.blastZones.forEach((bz) => { bz.life -= dt; }); battle.blastZones = battle.blastZones.filter((bz) => bz.life > 0);
@@ -1435,9 +1175,6 @@ function battleLoop(now) {
   animFrameId = requestAnimationFrame(battleLoop);
 }
 
-// =========================================================
-// EVENTOS DE INTERFAZ
-// =========================================================
 function initEvents() {
   document.getElementById('btn-open-chapters').onclick = () => { updateCurrencyUI(); refreshChapterButtonsUI(); showScreen('screen-chapters'); };
   document.getElementById('btn-toggle-audio').onclick = (e) => { audioEnabled = !audioEnabled; if (audioEnabled) { e.target.textContent = 'Audio: ON'; if (!battle || !battle.active || !battle.stage.trackKey) playStageTrack('menu'); } else { e.target.textContent = 'Audio: OFF'; if (!battle || !battle.active || !battle.stage.trackKey) stopCurrentAudio(); } };
@@ -1449,45 +1186,210 @@ function initEvents() {
   document.getElementById('btn-reset-save').onclick = () => { activeChapter = 0; saveData = defaultSave(); persistSave(); refreshChapterButtonsUI(); renderStagesList(); renderCampUnits(); renderShopPanel(); showModal('Progreso reiniciado', 'Volviste al inicio del Chapter 0.'); };
   document.getElementById('btn-upgrade-wallet').onclick = () => { if (!battle || !battle.active || battle.walletLevel >= (battle.maxWalletLevel || 5)) return; if (battle.energy >= battle.walletUpgradeCost) { battle.energy -= battle.walletUpgradeCost; battle.walletLevel += 1; battle.maxEnergy += 120; battle.energyRate += 5; battle.walletUpgradeCost += battle.walletCostStep || 40; } };
   document.getElementById('btn-retreat').onclick = () => { const hadSpecialTrack = Boolean(battle?.stage?.trackKey); if (battle) battle.active = false; if (animFrameId) cancelAnimationFrame(animFrameId); if (hadSpecialTrack) restoreMenuTrackIfEnabled(); showScreen('screen-hub'); showHubSubpanel('panel-map'); };
-  
-  // Evento de clic en el canvas de batalla para seleccionar objetivo de cura (Lobito Medico)
+  initMailboxPatchCC1();
   canvas.addEventListener('click', (e) => {
     if (!battle || !battle.active) return;
-    
     const rect = canvas.getBoundingClientRect();
     const clickX = (e.clientX - rect.left) / battle.zoom;
     const clickY = (e.clientY - rect.top) / battle.zoom;
-    
-    // Buscar si se hizo clic en un aliado
     let clickedAlly = null;
     for (const ally of battle.allies) {
       if (ally.hp <= 0 || ally.isStructure) continue;
-      // Hitbox simple basada en escala
-      const w = 28 * (ally.scale || 1.0);
-      const h = 28 * (ally.scale || 1.0);
-      if (clickX >= ally.x - w/2 && clickX <= ally.x + w/2 &&
-          clickY >= ally.y - h && clickY <= ally.y) {
-        clickedAlly = ally;
-        break;
-      }
+      const w = 28 * (ally.scale || 1.0); const h = 28 * (ally.scale || 1.0);
+      if (clickX >= ally.x - w/2 && clickX <= ally.x + w/2 && clickY >= ally.y - h && clickY <= ally.y) { clickedAlly = ally; break; }
     }
-    
     if (clickedAlly) {
-      // Buscar si hay un Lobito Médico disponible (sin orden pendiente)
-      const medic = battle.allies.find(u => 
-        u.id === 'lobito_medico' && 
-        u.hp > 0 && 
-        !u.pendingHealTargetId &&
-        (battle.elapsed - (u.lastManualHealTime || -999)) >= u.manualHealSkill.cooldownSeconds
-      );
-      
-      if (medic) {
-        medic.pendingHealTargetId = clickedAlly.instanceId;
-        addFloatingText(medic.x, medic.y - 50, '🎯 ¡Orden recibida!', '#EC4899', 1.0);
-      } else {
-        setBattleLog("No hay Lobito Médico disponible para curar ahora.");
-      }
+      const medic = battle.allies.find(u => u.id === 'lobito_medico' && u.hp > 0 && !u.pendingHealTargetId && (battle.elapsed - (u.lastManualHealTime || -999)) >= u.manualHealSkill.cooldownSeconds);
+      if (medic) { medic.pendingHealTargetId = clickedAlly.instanceId; addFloatingText(medic.x, medic.y - 50, '🎯 ¡Orden recibida!', '#EC4899', 1.0); }
+      else { setBattleLog("No hay Lobito Médico disponible para curar ahora."); }
     }
   });
+}
+
+const WOLFY_WELCOME_GIFT = { id: 'wolfy_welcome_2026', title: 'REGALO DE WOLFY', message: 'Disculpa bro, andabamos haciendo unas mejoras, toma esto como un regalo', rewards: { goldenWhistles: 20, wolfilletes: 2026, wolfichas: 202600 } };
+const MOBILE_COMPENSATION_GIFT = { id: 'mobile_compensation_2026', title: 'Regalo de Wolfy (2026.12.08)', expiresAt: Date.now() + (2 * 24 * 60 * 60 * 1000), message: 'Lo siento mucho, amigos de móvil, tomen este regalo como una compensación, jeje, espero lo disfruten.', rewards: { unlockUnitId: 'mini_tanque_dextroyer', unitLevel: 1, specialItem: 'caja_almacenamiento' } };
+const COIL_CHAOS_7_DAYS = [
+  { day: 1, normalWhistles: 5, goldenWhistles: 0 }, { day: 2, normalWhistles: 5, goldenWhistles: 0 },
+  { day: 3, normalWhistles: 5, goldenWhistles: 0 }, { day: 4, normalWhistles: 5, goldenWhistles: 0 },
+  { day: 5, normalWhistles: 5, goldenWhistles: 0 }, { day: 6, normalWhistles: 5, goldenWhistles: 0 },
+  { day: 7, normalWhistles: 0, goldenWhistles: 10 }
+];
+const ADVENT_CALENDAR_24_DAYS = [
+  { day: 1, label: '25000 XP/Wolfichas + 50 Cascabeles', wolfichas: 25000, cascabeles: 50 },
+  { day: 2, label: '250 Wolfilletes + 75 Cascabeles', wolfilletes: 250, cascabeles: 75 },
+  { day: 3, label: '10 Silbatos Normales + 75 Cascabeles', normalWhistles: 10, cascabeles: 75 },
+  { day: 4, label: '30000 XP/Wolfichas + 100 Cascabeles', wolfichas: 30000, cascabeles: 100 },
+  { day: 5, label: '300 Wolfilletes + 150 Cascabeles', wolfilletes: 300, cascabeles: 150 },
+  { day: 6, label: '5 Silbatos Dorados + 150 Cascabeles', goldenWhistles: 5, cascabeles: 150 },
+  { day: 7, label: 'Unidad: Cachorrito Elfo', unlockUnitId: 'cachorrito_elfo' },
+  { day: 8, label: '45000 XP/Wolfichas + 200 Cascabeles', wolfichas: 45000, cascabeles: 200 },
+  { day: 9, label: '450 Wolfilletes + 200 Cascabeles', wolfilletes: 450, cascabeles: 200 },
+  { day: 10, label: '20 Silbatos Normales + 200 Cascabeles', normalWhistles: 20, cascabeles: 200 },
+  { day: 11, label: '60000 XP/Wolfichas + 200 Cascabeles', wolfichas: 60000, cascabeles: 200 },
+  { day: 12, label: 'Cañón "Laser de Santa"', specialItem: 'canon_laser_santa' },
+  { day: 13, label: '550 Wolfilletes + 200 Cascabeles', wolfilletes: 550, cascabeles: 200 },
+  { day: 14, label: '10 Silbatos Dorados + 200 Cascabeles', goldenWhistles: 10, cascabeles: 200 },
+  { day: 15, label: '1 Caja de Santa + 200 Cascabeles', specialItem: 'caja_de_santa', cascabeles: 200 },
+  { day: 16, label: '75000 XP/Wolfichas + 200 Cascabeles', wolfichas: 75000, cascabeles: 200 },
+  { day: 17, label: '700 Wolfilletes + 200 Cascabeles', wolfilletes: 700, cascabeles: 200 },
+  { day: 18, label: '30 Silbatos Normales + 200 Cascabeles', normalWhistles: 30, cascabeles: 200 },
+  { day: 19, label: 'Unidad: Lobito Regalo Sorpresa', unlockUnitId: 'lobito_regalo_sorpresa' },
+  { day: 20, label: '100000 XP/Wolfichas + 250 Cascabeles', wolfichas: 100000, cascabeles: 250 },
+  { day: 21, label: '15 Silbatos Dorados + 250 Cascabeles', goldenWhistles: 15, cascabeles: 250 },
+  { day: 22, label: '1000 Wolfilletes + 300 Cascabeles', wolfilletes: 1000, cascabeles: 300 },
+  { day: 23, label: '40 Silbatos Normales + 10 Silbatos Dorados + 300 Cascabeles', normalWhistles: 40, goldenWhistles: 10, cascabeles: 300 },
+  { day: 24, label: '202600 XP/Wolfichas + 2026 Wolfilletes + 20 Silbatos Dorados + 500 Cascabeles', wolfichas: 202600, wolfilletes: 2026, goldenWhistles: 20, cascabeles: 500 }
+];
+const SPECIAL_ITEM_LABELS = {
+  canon_laser_santa: 'Cañón "Laser de Santa"', caja_de_santa: 'Caja de Santa',
+  caja_almacenamiento: 'Tesoro "Caja de almacenamiento" (+400 Energía Max)'
+};
+let activeMailboxTab = 'wolfy';
+
+function ensureCC1SaveState() {
+  if (!Number.isFinite(saveData.goldenWhistles)) saveData.goldenWhistles = 0;
+  if (!Number.isFinite(saveData.cascabeles)) saveData.cascabeles = 0;
+  if (!Array.isArray(saveData.specialItems)) saveData.specialItems = [];
+  if (!saveData.hasStorageBox) saveData.hasStorageBox = false;
+  if (!saveData.mailbox || typeof saveData.mailbox !== 'object') {
+    saveData.mailbox = { wolfyClaimed: false, coilChaosClaimedDays: [], adventClaimedDays: [], adventUnlockedUpTo: 7, mobileCompensationClaimed: false };
+  }
+  if (!Array.isArray(saveData.mailbox.coilChaosClaimedDays)) saveData.mailbox.coilChaosClaimedDays = [];
+  if (!Array.isArray(saveData.mailbox.adventClaimedDays)) saveData.mailbox.adventClaimedDays = [];
+  if (!Number.isFinite(saveData.mailbox.adventUnlockedUpTo) || saveData.mailbox.adventUnlockedUpTo < 7) saveData.mailbox.adventUnlockedUpTo = 7;
+}
+function getPendingMailboxCount() {
+  ensureCC1SaveState(); let count = 0;
+  if (!saveData.mailbox.wolfyClaimed) count += 1;
+  COIL_CHAOS_7_DAYS.forEach((d) => { if (!saveData.mailbox.coilChaosClaimedDays.includes(d.day)) count += 1; });
+  ADVENT_CALENDAR_24_DAYS.forEach((d) => { const unlocked = d.day <= saveData.mailbox.adventUnlockedUpTo; const claimed = saveData.mailbox.adventClaimedDays.includes(d.day); if (unlocked && !claimed) count += 1; });
+  return count;
+}
+function updateMailboxBadgeUI() {
+  ensureCC1SaveState(); const badge = document.getElementById('mailbox-badge'); if (!badge) return;
+  const pending = getPendingMailboxCount();
+  if (pending > 0) { badge.textContent = String(pending); badge.classList.remove('claimed'); } else { badge.textContent = '✓'; badge.classList.add('claimed'); }
+}
+function applyRewardBundle(bundle = {}) {
+  ensureCC1SaveState(); const summary = [];
+  if (bundle.wolfichas) { saveData.wolfichas += bundle.wolfichas; summary.push(`+${bundle.wolfichas} XP/Wolfichas`); }
+  if (bundle.wolfilletes) { saveData.wolfilletes += bundle.wolfilletes; summary.push(`+${bundle.wolfilletes} Wolfilletes`); }
+  if (bundle.normalWhistles) { saveData.normalWhistles += bundle.normalWhistles; summary.push(`+${bundle.normalWhistles} Silbato${bundle.normalWhistles === 1 ? '' : 's'} Normal${bundle.normalWhistles === 1 ? '' : 'es'}`); }
+  if (bundle.goldenWhistles) { saveData.goldenWhistles += bundle.goldenWhistles; summary.push(`+${bundle.goldenWhistles} Silbato${bundle.goldenWhistles === 1 ? '' : 's'} Dorado${bundle.goldenWhistles === 1 ? '' : 's'}`); }
+  if (bundle.cascabeles) { saveData.cascabeles += bundle.cascabeles; summary.push(`+${bundle.cascabeles} Cascabeles`); }
+  if (bundle.unlockUnitId) {
+    if (!saveData.unlockedAllies.includes(bundle.unlockUnitId)) {
+      saveData.unlockedAllies.push(bundle.unlockUnitId);
+      if (!saveData.unitLevels[bundle.unlockUnitId]) saveData.unitLevels[bundle.unlockUnitId] = 1;
+      if (saveData.loadout.length < saveData.maxLoadoutSlots && !saveData.loadout.includes(bundle.unlockUnitId)) saveData.loadout.push(bundle.unlockUnitId);
+    }
+    const unitName = unitDB.allies[bundle.unlockUnitId]?.name || FALLBACK_UNITS.allies[bundle.unlockUnitId]?.name || bundle.unlockUnitId;
+    summary.push(`Unidad desbloqueada: ${unitName}`);
+  }
+  if (bundle.specialItem) {
+    if (!saveData.specialItems.includes(bundle.specialItem)) saveData.specialItems.push(bundle.specialItem);
+    if (bundle.specialItem === 'caja_almacenamiento') saveData.hasStorageBox = true;
+    summary.push(SPECIAL_ITEM_LABELS[bundle.specialItem] || bundle.specialItem);
+  }
+  return summary;
+}
+function renderMailboxPanel() {
+  ensureCC1SaveState(); const container = document.getElementById('mailbox-content'); if (!container) return; container.innerHTML = '';
+  document.querySelectorAll('#mailbox-tabs [data-mail-tab]').forEach((btn) => { btn.classList.toggle('active', btn.dataset.mailTab === activeMailboxTab); });
+  if (activeMailboxTab === 'wolfy') {
+    const mobGift = MOBILE_COMPENSATION_GIFT; const mobClaimed = Boolean(saveData.mailbox.mobileCompensationClaimed);
+    const isExpired = Date.now() > mobGift.expiresAt; const daysLeft = Math.max(0, Math.ceil((mobGift.expiresAt - Date.now()) / (1000 * 60 * 60 * 24)));
+    const mobCard = document.createElement('div'); mobCard.className = `mail-card ${mobClaimed ? 'claimed' : 'ready'}`; mobCard.style.borderColor = '#FACC15';
+    mobCard.innerHTML = `<div class="mail-header"><strong>📱 ${mobGift.title}</strong><span>${isExpired ? '⏰ Expirado' : mobClaimed ? '✅ Reclamado' : `⏳ Vence en ${daysLeft}d`}</span></div><p style="font-size:0.88rem;color:#cbd5e1;font-style:italic;margin:8px 0;">"${mobGift.message}"</p><div class="mail-rewards-list">• <strong>Mini-Tanque Dextroyer</strong> (Desbloqueado Lv.1)<br/>• <strong>Tesoro "Caja de almacenamiento"</strong> (+400 Energía Max)</div>`;
+    const mobBtn = document.createElement('button'); mobBtn.className = mobClaimed || isExpired ? 'btn btn-secondary' : 'btn btn-success'; mobBtn.disabled = mobClaimed || isExpired; mobBtn.textContent = mobClaimed ? 'Ya reclamado' : isExpired ? 'Expirado' : 'Reclamar Compensación';
+    mobBtn.onclick = () => {
+      if (mobClaimed || isExpired) return; saveData.mailbox.mobileCompensationClaimed = true;
+      applyRewardBundle(mobGift.rewards); persistSave(); renderMailboxPanel();
+      showModal('¡Compensación Móvil Reclamada!', `Has recibido:\n• Mini-Tanque Dextroyer (Lv.1)\n• Caja de Almacenamiento (+400 Energía Max)\n\n¡Gracias por jugar desde móvil! 🐺📱`);
+    };
+    mobCard.appendChild(mobBtn); container.appendChild(mobCard);
+    const separator = document.createElement('hr'); separator.style.cssText = 'border:none;border-top:1px solid rgba(148,163,184,0.2);margin:16px 0;'; container.appendChild(separator);
+    const claimed = Boolean(saveData.mailbox.wolfyClaimed); const card = document.createElement('div'); card.className = `mail-card ${claimed ? 'claimed' : 'ready'}`;
+    card.innerHTML = `<div class="mail-header"><strong>🎁 ${WOLFY_WELCOME_GIFT.title}</strong><span>${claimed ? '✅ Reclamado' : '📩 Disponible'}</span></div><p style="font-size:0.88rem;color:#cbd5e1;font-style:italic;">"${WOLFY_WELCOME_GIFT.message}"</p><div class="mail-rewards-list">• <strong>20</strong> Silbatos Dorados<br/>• <strong>2026</strong> Wolfilletes<br/>• <strong>202600</strong> XP / Wolfichas</div>`;
+    const btn = document.createElement('button'); btn.className = claimed ? 'btn btn-secondary' : 'btn btn-success'; btn.disabled = claimed; btn.textContent = claimed ? 'Ya reclamado' : 'Reclamar Regalo de Wolfy';
+    btn.onclick = () => { if (saveData.mailbox.wolfyClaimed) return; saveData.mailbox.wolfyClaimed = true; const got = applyRewardBundle(WOLFY_WELCOME_GIFT.rewards); persistSave(); renderMailboxPanel(); showModal('¡REGALO DE WOLFY!', `Recibiste:\n${got.join('\n')}`); };
+    card.appendChild(btn); container.appendChild(card); return;
+  }
+  if (activeMailboxTab === 'coil7') {
+    COIL_CHAOS_7_DAYS.forEach((entry) => {
+      const claimed = saveData.mailbox.coilChaosClaimedDays.includes(entry.day); const card = document.createElement('div'); card.className = `mail-card ${claimed ? 'claimed' : 'ready'}`;
+      const rewardText = entry.goldenWhistles > 0 ? `<strong>${entry.goldenWhistles} Silbatos Dorados</strong>` : `<strong>${entry.normalWhistles} Silbatos Normales</strong>`;
+      card.innerHTML = `<div class="mail-header"><strong>⚡ Coil Chaos — Día ${entry.day}/7</strong><span>${claimed ? '✅ Reclamado' : '📩 Entregado'}</span></div><div class="mail-rewards-list">Recompensa: ${rewardText}</div>`;
+      const btn = document.createElement('button'); btn.className = claimed ? 'btn btn-secondary' : 'btn btn-primary'; btn.disabled = claimed; btn.textContent = claimed ? 'Reclamado' : `Reclamar Día ${entry.day}`;
+      btn.onclick = () => { if (saveData.mailbox.coilChaosClaimedDays.includes(entry.day)) return; saveData.mailbox.coilChaosClaimedDays.push(entry.day); const got = applyRewardBundle(entry); persistSave(); renderMailboxPanel(); showModal(`Coil Chaos • Día ${entry.day}/7`, `Obtuviste: ${got.join(', ')}`); };
+      card.appendChild(btn); container.appendChild(card);
+    });
+    return;
+  }
+  ADVENT_CALENDAR_24_DAYS.forEach((entry) => {
+    const unlocked = entry.day <= saveData.mailbox.adventUnlockedUpTo; const claimed = saveData.mailbox.adventClaimedDays.includes(entry.day);
+    const stateClass = claimed ? 'claimed' : unlocked ? 'ready' : 'locked';
+    const statusLabel = claimed ? '✅ Reclamado' : unlocked ? (entry.day <= 7 ? '📬 En Buzón (Listo)' : '🎄 Desbloqueado') : '🔒 Por desbloquear';
+    const card = document.createElement('div'); card.className = `mail-card ${stateClass}`;
+    card.innerHTML = `<div class="mail-header"><strong>🎄 Adviento — Día ${String(entry.day).padStart(2, '0')}</strong><span>${statusLabel}</span></div><div class="mail-rewards-list">${entry.label}</div>`;
+    const btn = document.createElement('button'); btn.className = claimed ? 'btn btn-secondary' : unlocked ? 'btn btn-success' : 'btn btn-disabled'; btn.disabled = claimed || !unlocked;
+    btn.textContent = claimed ? 'Reclamado' : unlocked ? `Abrir Día ${entry.day}` : `Bloqueado (Día ${entry.day})`;
+    btn.onclick = () => { if (!unlocked || saveData.mailbox.adventClaimedDays.includes(entry.day)) return; saveData.mailbox.adventClaimedDays.push(entry.day); const got = applyRewardBundle(entry); persistSave(); renderMailboxPanel(); if (entry.unlockUnitId === 'cachorrito_elfo') { const elfDef = unitDB.allies.cachorrito_elfo || FALLBACK_UNITS.allies.cachorrito_elfo; playWhistleSummonScene(elfDef, '¡Se unió desde el Calendario de Adviento con robo de vida y regalos curativos!'); } else { showModal(`Calendario de Adviento • Día ${entry.day}`, `Recibiste:\n${got.join('\n')}`); } };
+    card.appendChild(btn); container.appendChild(card);
+  });
+}
+function applyElfLifesteal(elfUnit, damageDealt) {
+  if (!elfUnit || elfUnit.id !== 'cachorrito_elfo' || elfUnit.hp <= 0) return;
+  const ratio = elfUnit.elfHealSkill?.lifestealRatio ?? 1.0;
+  const healAmt = Math.max(1, Math.round(damageDealt * ratio * 10) / 10);
+  const prevHp = elfUnit.hp;
+  elfUnit.hp = Math.min(elfUnit.maxHp, Math.round((elfUnit.hp + healAmt) * 10) / 10);
+  if (elfUnit.hp > prevHp) addFloatingText(elfUnit.x, elfUnit.y - 38, `💚 +${healAmt}`, '#4ADE80', 0.75);
+}
+function trySpawnElfHealingGift(elfUnit, deadTarget, isAlly) {
+  if (!elfUnit || elfUnit.id !== 'cachorrito_elfo' || !deadTarget || deadTarget.hp > 0) return;
+  const cfg = elfUnit.elfHealSkill || {}; const chance = cfg.giftDropChance ?? 0.20;
+  if (Math.random() >= chance) return;
+  if (!Array.isArray(battle.elfGifts)) battle.elfGifts = [];
+  battle.elfGifts.push({ x: deadTarget.x, y: battle.laneY - 12, isAlly, fuseTimer: cfg.giftFuseSeconds ?? 1.6, maxFuse: cfg.giftFuseSeconds ?? 1.6, healRatio: cfg.giftHealRatio ?? 0.25, lowHpThreshold: cfg.lowHpThresholdRatio ?? 0.25 });
+  addFloatingText(deadTarget.x, battle.laneY - 34, '🎁 ¡Regalo Elfo!', '#22C55E', 0.85);
+}
+function detonateElfGift(gift) {
+  const recipients = gift.isAlly ? battle.allies : battle.enemies; let healedAny = false;
+  for (const unit of recipients) {
+    if (unit.hp <= 0 || unit.isStructure) continue;
+    const isVeryLowHp = unit.hp <= unit.maxHp * (gift.lowHpThreshold ?? 0.25); const prevHp = unit.hp;
+    if (isVeryLowHp) { unit.hp = unit.maxHp; } else { const bonusHeal = Math.round(unit.maxHp * (gift.healRatio ?? 0.25) * 10) / 10; unit.hp = Math.min(unit.maxHp, Math.round((unit.hp + bonusHeal) * 10) / 10); }
+    const gained = Math.round((unit.hp - prevHp) * 10) / 10;
+    if (gained > 0) { healedAny = true; addFloatingText(unit.x, unit.y - 42, isVeryLowHp ? `✨ FULL HP (+${gained})` : `🎁 +${gained} HP`, isVeryLowHp ? '#FDE047' : '#4ADE80', 0.95); }
+  }
+  battle.blastZones.push({ x1: gift.x - 28, x2: gift.x + 28, y: gift.y - 8, color: '#22C55E', life: 0.4 });
+  if (healedAny && battle.active) setBattleLog('¡El regalo de Cachorrito Elfo estalló curando a los aliados!');
+}
+function updateElfGifts(dt) {
+  if (!Array.isArray(battle?.elfGifts) || battle.elfGifts.length === 0) return;
+  const remaining = [];
+  for (const gift of battle.elfGifts) { gift.fuseTimer -= dt; if (gift.fuseTimer <= 0) { detonateElfGift(gift); } else { remaining.push(gift); } }
+  battle.elfGifts = remaining;
+}
+function drawElfGifts() {
+  if (!Array.isArray(battle?.elfGifts) || battle.elfGifts.length === 0) return;
+  for (const gift of battle.elfGifts) {
+    const pulse = 1 + Math.sin((battle.elapsed || 0) * 14) * 0.12;
+    ctx.save(); ctx.translate(gift.x, gift.y); ctx.scale(pulse, pulse);
+    ctx.fillStyle = '#EF4444'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-10, -18, 20, 18, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#22C55E'; ctx.fillRect(-2, -18, 4, 18); ctx.fillRect(-10, -11, 20, 4);
+    ctx.restore();
+    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`🎁 ${gift.fuseTimer.toFixed(1)}s`, gift.x, gift.y - 23);
+  }
+}
+function initMailboxPatchCC1() {
+  ensureCC1SaveState();
+  const openBtn = document.getElementById('hub-open-mailbox');
+  if (openBtn) openBtn.onclick = () => { showHubSubpanel('panel-mailbox'); renderMailboxPanel(); };
+  document.querySelectorAll('#mailbox-tabs [data-mail-tab]').forEach((btn) => { btn.onclick = () => { activeMailboxTab = btn.dataset.mailTab; renderMailboxPanel(); }; });
+  updateMailboxBadgeUI();
 }
 window.addEventListener('DOMContentLoaded', async () => { initEvents(); updateCurrencyUI(); refreshChapterButtonsUI(); await loadAllUnits(); });
