@@ -1274,6 +1274,111 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
             continue; // Saltar lógica de ataque normal (el médico nunca ataca)
         }
 
+      // --- MINI-TANQUE DEXTROYER (Torre-Tanque de Cachorritos) ---
+if (unit.id === 'mini_tanque_dextroyer' && !unit.isStructure) {
+    const kit = unit.dextroyerKit || {};
+    
+    // Inicializar contadores si no existen
+    if (typeof unit.volleyTimer === 'undefined') unit.volleyTimer = 0;
+    if (typeof unit.volleyCount === 'undefined') unit.volleyCount = 0;
+    if (typeof unit.lowHpTimer === 'undefined') unit.lowHpTimer = 0;
+    if (typeof unit.destroyed === 'undefined') unit.destroyed = false;
+
+    // Si ya fue destruido, no hace nada (la explosión final se maneja aparte)
+    if (unit.destroyed) continue;
+
+    // Salva Triple cada 8s si hay enemigos en rango de detección (30 studs)
+    const detectionRangePx = (kit.detectionRangeStuds || 30) * RANGE_TO_PX;
+    let enemyInSight = false;
+    for (const foe of opposingUnits) {
+        if (foe.hp > 0 && Math.abs(foe.x - unit.x) <= detectionRangePx) {
+            enemyInSight = true; break;
+        }
+    }
+    // También cuenta la base enemiga como objetivo
+    if (!enemyInSight) {
+        const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+        if (distToBase <= detectionRangePx) enemyInSight = true;
+    }
+
+    if (enemyInSight) {
+        unit.volleyTimer += dt;
+        if (unit.volleyTimer >= (kit.volleyInterval || 8.0)) {
+            unit.volleyTimer = 0;
+            unit.volleyCount += 1;
+            
+            // Disparar 3 balas de cañón en zonas: 0-10, 11-20, 21-30 studs
+            const zones = kit.volleyZones || [];
+            for (const zone of zones) {
+                const midStud = ((zone.minStuds || 0) + (zone.maxStuds || 10)) * 0.5;
+                const targetX = unit.x + (isAlly ? 1 : -1) * midStud * STUD_TO_PX;
+                
+                battle.projectiles.push({
+                    x: unit.x, y: unit.y - 24, startX: unit.x, targetX,
+                    dir: isAlly ? 1 : -1, speedPx: 300, radius: 8, color: '#78350F',
+                    damage: unit.atk * 0.8, isHeal: false, hitsBase: false,
+                    isAoE: true, aoeRadiusPx: ((zone.maxStuds - zone.minStuds) * 0.5 + 2) * STUD_TO_PX,
+                    attackerInstanceId: unit.instanceId, isAlly
+                });
+            }
+            
+            // Cada 2 descargas invocar tripulación
+            if (unit.volleyCount % (kit.everyVolleys || 2) === 0) {
+                const spawns = kit.volleySpawns || [];
+                for (const sp of spawns) {
+                    const crewDef = unit.crewTemplates?.[sp.unitId] || FALLBACK_UNITS.allies?.[sp.unitId];
+                    if (crewDef) {
+                        for (let i = 0; i < sp.count; i++) {
+                            const offsetX = (i - (sp.count - 1) / 2) * 24;
+                            const crewStats = getAllyStatsAtLevel(sp.unitId, unit.unitLevel);
+                            battle.allies.push(createUnitInstance(crewDef, crewStats, 'ALLY', unit.x + offsetX, unit.unitLevel));
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        // Moverse lentamente hacia adelante si no hay enemigos
+        unit.x += dir * unit.speed * SPEED_TO_PX * dt;
+    }
+
+    // Umbral crítico al 25% HP: tambaleo y lanzamiento de granadas/cachorritos
+    if (unit.hp <= unit.maxHp * (kit.lowHpRatio || 0.25)) {
+        unit.lowHpTimer += dt;
+        if (unit.lowHpTimer >= (kit.lowHpInterval || 1.6)) {
+            unit.lowHpTimer = 0;
+            // Lanzar granada o cachorrito volador aleatorio
+            if (Math.random() < (kit.lowHpGrenadeChance || 0.55)) {
+                const grenadeX = unit.x + (isAlly ? 1 : -1) * (6 + Math.random() * 14) * STUD_TO_PX;
+                battle.projectiles.push({
+                    x: unit.x, y: unit.y - 24, startX: unit.x, targetX: grenadeX,
+                    dir: isAlly ? 1 : -1, speedPx: 200, radius: 6, color: '#EA580C',
+                    damage: unit.atk * 0.4, isHeal: false, hitsBase: false,
+                    isAoE: true, aoeRadiusPx: 3 * STUD_TO_PX, fuseDelay: 0.5,
+                    attackerInstanceId: unit.instanceId, isAlly
+                });
+            }
+            // Invocar cachorrito volador
+            const pool = kit.lowHpSpawnPool || [];
+            const totalW = pool.reduce((acc, p) => acc + p.weight, 0) || 1;
+            let r = Math.random() * totalW;
+            let chosenId = pool[0]?.unitId || 'cachorrito_obrero';
+            for (const p of pool) { r -= p.weight; if (r <= 0) { chosenId = p.unitId; break; } }
+            
+            const crewDef = unit.crewTemplates?.[chosenId] || FALLBACK_UNITS.allies?.[chosenId];
+            if (crewDef) {
+                const crewStats = getAllyStatsAtLevel(chosenId, unit.unitLevel);
+                const flyingUnit = createUnitInstance(crewDef, crewStats, 'ALLY', unit.x, unit.y - 24, unit.unitLevel);
+                flyingUnit.isAirborne = true; // Marcador visual simple
+                battle.allies.push(flyingUnit);
+            }
+        }
+    }
+    
+    continue; // Saltar lógica de ataque/movimiento normal
+}
+
+
         // =========================================================
         // LÓGICA GENERAL DE UNIDADES (RAGEFUEL, ESTRUCTURAS, COMBATE)
         // =========================================================
@@ -2031,7 +2136,43 @@ function battleLoop(now) {
   handleSpawns(dt); updateLobitoSurvivalMastery(dt); updateBurstQueue(dt); updateShopTowers(dt);
   updateFactionUnits(battle.allies, battle.enemies, battle.enemyBase, battle.enemyBaseX, true, dt); updateFactionUnits(battle.enemies, battle.allies, battle.allyBase, battle.allyBaseX, false, dt);
   updateProjectiles(dt); updateAirSlashes(dt); updateElfGifts(dt);
-  battle.allies = battle.allies.filter((u) => u.hp > 0); battle.enemies = battle.enemies.filter((u) => u.hp > 0);
+  battle.allies = battle.allies.filter((u) => u.hp > 0);
+  // Manejar explosión final del Mini-Tanque Dextroyer
+for (const u of battle.allies) {
+    if (u.id === 'mini_tanque_dextroyer' && u.hp <= 0 && !u.destroyed) {
+        u.destroyed = true;
+        const kit = u.dextroyerKit || {};
+        
+        // Desbandada: invocar tripulación voladora
+        const onDestroy = kit.onDestroySpawns || [];
+        for (const sp of onDestroy) {
+            const crewDef = u.crewTemplates?.[sp.unitId] || FALLBACK_UNITS.allies?.[sp.unitId];
+            if (crewDef) {
+                for (let i = 0; i < sp.count; i++) {
+                    const crewStats = getAllyStatsAtLevel(sp.unitId, u.unitLevel);
+                    const flyingUnit = createUnitInstance(crewDef, crewStats, 'ALLY', 
+                        u.x + (Math.random() - 0.5) * 60, u.y - 20, u.unitLevel);
+                    flyingUnit.isAirborne = true;
+                    battle.allies.push(flyingUnit);
+                }
+            }
+        }
+        
+        // Explosión final AoE
+        const expDmg = (kit.finalExplosionBaseDmg || 100) + (u.unitLevel - 1) * 35;
+        const expRadius = (kit.finalExplosionRadiusStuds || 6) * STUD_TO_PX;
+        battle.blastZones.push({ x1: u.x - expRadius, x2: u.x + expRadius, y: u.y - 12, color: '#EF4444', life: 0.6 });
+        
+        // Aplicar daño a enemigos cercanos
+        for (const foe of battle.enemies) {
+            if (foe.hp > 0 && Math.abs(foe.x - u.x) <= expRadius) {
+                applyDamageToUnit(u, foe, expDmg, '#FBBF24', ' EXPLOSIÓN FINAL');
+            }
+        }
+        addFloatingText(u.x, u.y - 44, '💥 BOOM!', '#EF4444', 1.5);
+    }
+}
+battle.enemies = battle.enemies.filter((u) => u.hp > 0);
   battle.dashTrails.forEach((tr) => { tr.life -= dt; }); battle.dashTrails = battle.dashTrails.filter((tr) => tr.life > 0);
   battle.clashBursts.forEach((cb) => { cb.life -= dt; }); battle.clashBursts = battle.clashBursts.filter((cb) => cb.life > 0);
   battle.blastZones.forEach((bz) => { bz.life -= dt; }); battle.blastZones = battle.blastZones.filter((bz) => bz.life > 0);
