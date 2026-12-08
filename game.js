@@ -11,468 +11,381 @@ dcd: 'deploy-cooldown-icon.png',
 cost: 'cost-icon.png'
 };
 const UNIT_CATEGORIES = [
-'Adventure', 'Special', 'Common', 'Rare', 'Epic', 'Legendary', 'Mythic'
+  'Adventure', 'Special', 'Common', 'Rare', 'Epic', 'Legendary', 'Mythic'
 ];
 const CAMP_TABS = ['All', 'Adventure', 'Special', 'Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
 const CAMP_SORT_OPTIONS = [
-{  key: 'cost', label: 'Por Coste' },
-{ key: 'level', label: 'Por Nivel' },
-{ key: 'hp', label: 'Por HP' },
-{ key: 'atk', label: 'Por ATK' },
-{ key: 'speed', label: 'Por Velocidad' }, 
-{ key: 'dps', label: 'Por DPS' }
+  { key: 'cost', label: 'Por Coste' },
+  { key: 'level', label: 'Por Nivel' },
+  { key: 'hp', label: 'Por HP' },
+  { key: 'atk', label: 'Por ATK' },
+  { key: 'speed', label: 'Por Velocidad' },
+  { key: 'dps', label: 'Por DPS' }
 ];
 const CAMP_SPECIALTY_OPTIONS = [
-{ key: 'neutral', label: 'Neutro' },
-{ key: 'traitless', label: 'Traitless' },
-{ key: 'red', label: 'Rojos' }, 
-{ key: 'dark', label: 'Oscuros' },
-{ key: 'angel', label: 'Angeles' },
-{ key: 'zombie', label: 'Zombies' },
-{ key: 'multi', label: 'Multi-Especialidad' }
+  { key: 'neutral', label: 'Neutro' },
+  { key: 'traitless', label: 'Traitless' },
+  { key: 'red', label: 'Rojos' },
+  { key: 'dark', label: 'Oscuros' },
+  { key: 'angel', label: 'Angeles' },
+  { key: 'zombie', label: 'Zombies' },
+  { key: 'multi', label: 'Multi-Especialidad' }
 ];
 const GACHA_CATEGORY_WEIGHTS = { Common: 40, Rare: 20, Epic: 10, Legendary: 5 };
 const STAGE_TRACKS = {
-menu: { src: 'menu-ost/initiation_meadows_menu.mp3', forcePlay: false },
-hardstage: { src: 'menu-o st/initiation_meadows_hardstage.mp3', forcePlay: true },
-outside_the_woodhouse: { src: 'menu-ost/outside_the_woodhouse.mp3', forcePlay: true },
-steelfang_battle1: { src: 'menu-ost/ come_and_bite_hard_(steelfang_battle1).mp3', forcePlay: true },
-on_the_streets: { src: 'menu-ost/on_the_streets.mp3', forcePlay: true },
-its_challenge_time: { src: 'menu-ost/its_ch allenge_time.mp3', forcePlay: true },
-star_frenzy: { src: 'menu-ost/star_frenzy.mp3', forcePlay: true}
+  menu: { src: 'menu-ost/initiation_meadows_menu.mp3', forcePlay: false },
+  hardstage: { src: 'menu-ost/initiation_meadows_hardstage.mp3', forcePlay: true },
+  outside_the_woodhouse: { src: 'menu-ost/outside_the_woodhouse.mp3', forcePlay: true },
+  steelfang_battle1: { src: 'menu-ost/come_and_bite_hard_(steelfang_battle1).mp3', forcePlay: true },
+  on_the_streets: { src: 'menu-ost/on_the_streets.mp3', forcePlay: true },
+  its_challenge_time: { src: 'menu-ost/its_challenge_time.mp3', forcePlay: true },
+  star_frenzy: { src: 'menu-ost/star_frenzy.mp3', forcePlay: true }
 };
 const NORMAL_WHISTLE_POOL = [
-{ unitId: 'lobito_vagabundo', weight: 60 },
- { unitId: 'lobito_bateador', weight: 25 },
-{ unitId: 'lobito_primitivo', weight: 15 }
+  { unitId: 'lobito_vagabundo', weight: 60 },
+  { unitId: 'lobito_bateador', weight: 25 },
+  { unitId: 'lobito_primitivo', weight: 15 }
 ];
 const DAILY_REWARDS = [
-{ day: 1, wolfilletes: 25, normalWhistles: 1 },
-{ day: 2, wolfillet es: 25, normalWhistles: 1 },
-{ day: 3, wolfilletes: 50, normalWhistles: 2 },
-{ day: 4, wolfilletes: 50, normalWhistles: 2 },
-{ day: 5, wolfilletes: 75, normalWhistles: 2 },
-{ day:  6, wolfilletes: 75, normalWhistles: 2 },
-{ day: 7, wolfilletes: 100, normalWhistles: 5 }
+  { day: 1, wolfilletes: 25, normalWhistles: 1 },
+  { day: 2, wolfilletes: 25, normalWhistles: 1 },
+  { day: 3, wolfilletes: 50, normalWhistles: 2 },
+  { day: 4, wolfilletes: 50, normalWhistles: 2 },
+  { day: 5, wolfilletes: 75, normalWhistles: 2 },
+  { day: 6, wolfilletes: 75, normalWhistles: 2 },
+  { day: 7, wolfilletes: 100, normalWhistles: 5 }
 ];
 const SHOP_CATALOG = {
-strongerGenerator: { id: 'strongerGenerator', name: 'Generador Má s Potente', maxLevel: 5, getCost: (lvl) = > 350 + lvl * 300, currency: 'wolfichas', desc: 'Aumenta +3 de energía/s por nivel, pero sube +25 el incremento de coste de cada mejora de bolsa.' },
-bagCapacity: { id: 'bagCapacit y', name: 'Capacidad de Bolsa', maxLevel: 5, getCost: (lvl) = > 300 + lvl * 250, currency: 'wolfichas', desc: 'Aumenta +100 la capacidad máxima de energía de tu bolsa por nivel.' },
-budgetBoost: { id: 'budgetBoost', name: 'Impulso de Presupue sto', maxLevel: 5, getCost: (lvl) = > 400 + lvl * 350, currency: 'wolfichas', desc: 'Suma +50 de energía inicial al empezar cada batalla por nivel.' },
-ballistaTower: { id: 'ballistaTower', name: 'Torreta Ballestera' , cost: 100, currency: 'wolfilletes', desc: 'Cada 30s hace 50 DMG a 3 enemigos al azar (1.er tiro prioriza a un jefe).' },
-investorGenerator: { id: 'investorGenerator', name: 'Gene rador Inversionista', cost: 100, currency: 'wolfilletes', desc: 'Produce menos al principio (-4 energía/s base), pero permite hasta 10 niveles de bolsa en vez de 5.' },
-hammerTower : { id: 'hammerTower', name: 'Torreta Martillo', cost: 250, currency: 'wolfilletes', desc: 'Cada 12s empuja 20 studs atrás y hace 300 DMG a enemigos a hasta 20 studs de tu base. Ti ene x1.5 HP.' },
-nextGenGenerator: { id: 'nextGenGenerator', name: 'Generador De Última Generación', cost: 250, currency: 'wolfilletes', desc: 'Genera x1.5 energía y llega a 7 nive les, pero el DCD entre invocaciones tarda +50%.' }
+  strongerGenerator: { id: 'strongerGenerator', name: 'Generador Más Potente', maxLevel: 5, getCost: (lvl) => 350 + lvl * 300, currency: 'wolfichas', desc: 'Aumenta +3 de energía/s por nivel, pero sube +25 el incremento de coste de cada mejora de bolsa.' },
+  bagCapacity: { id: 'bagCapacity', name: 'Capacidad de Bolsa', maxLevel: 5, getCost: (lvl) => 300 + lvl * 250, currency: 'wolfichas', desc: 'Aumenta +100 la capacidad máxima de energía de tu bolsa por nivel.' },
+  budgetBoost: { id: 'budgetBoost', name: 'Impulso de Presupuesto', maxLevel: 5, getCost: (lvl) => 400 + lvl * 350, currency: 'wolfichas', desc: 'Suma +50 de energía inicial al empezar cada batalla por nivel.' },
+  ballistaTower: { id: 'ballistaTower', name: 'Torreta Ballestera', cost: 100, currency: 'wolfilletes', desc: 'Cada 30s hace 50 DMG a 3 enemigos al azar (1.er tiro prioriza a un jefe).' },
+  investorGenerator: { id: 'investorGenerator', name: 'Generador Inversionista', cost: 100, currency: 'wolfilletes', desc: 'Produce menos al principio (-4 energía/s base), pero permite hasta 10 niveles de bolsa en vez de 5.' },
+  hammerTower: { id: 'hammerTower', name: 'Torreta Martillo', cost: 250, currency: 'wolfilletes', desc: 'Cada 12s empuja 20 studs atrás y hace 300 DMG a enemigos a hasta 20 studs de tu base. Tiene x1.5 HP.' },
+  nextGenGenerator: { id: 'nextGenGenerator', name: 'Generador De Última Generación', cost: 250, currency: 'wolfilletes', desc: 'Genera x1.5 energía y llega a 7 niveles, pero el DCD entre invocaciones tarda +50%.' }
 };
 const UNIT_PATHS = {
-allies: {
-lobito: 'units/allies/lobito.json',
-lobito_obrero: 'units/allies/lobito_obrero.json',
-lobito_es padachin: 'units/allies/lobito_espadachin.json',
-lobito_resortero: 'units/allies/lobito_resortero.json',
-lobito_bateador: 'units/allies/lobito_bateador.json',
-lobito_vagabundo: 'un its/allies/lobito_vagabundo.json',
-lobito_primitivo: 'units/allies/lobito_primitivo.json',
-lobita_daga_agil: 'units/allies/lobita_daga_agil.json',
-lobito_katana: 'units/allies/lobi to_katana.json',
-lobito_dodgeball: 'units/allies/lobito_dodgeball.json',
-lobito_paintball: 'units/allies/lobito_paintball.json',
-lobito_callejero: 'units/allies/alt-forms/lobito_ca llejero.json',
-lil_steelfang: 'units/allies/lil_steelfang.json',
-lobita_volleyball: 'units/allies/lobita_volleyball.json',
-lobito_trainee: 'units/allies/lobito_trainee.json',
-gamma _w: 'units/allies/gamma_w.json',
-lobito_medico: 'units/allies/lobito_medico.json',
-lobito_demoledor: 'units/allies/lobito_demoledor.json',
-cachorrito_elfo: 'units/allies/cachorrito _elfo.json',
-lobito_regalo_sorpresa: 'units/allies/lobito_regalo_sorpresa.json',
-mini_tanque_dextroyer: 'units/allies/mini_tanque_dextroyer.json' // ✅ NUEVO
-},
-enemies: {
-lobito: ' units/enemies/lobito.json',
-lobito_obrero: 'units/enemies/lobito_obrero.json',
-lobito_espadachin: 'units/enemies/lobito_espadachin.json',
-lobito_resortero: 'units/enemies/lobito_re sortero.json',
-cachorrito_travieso: 'units/enemies/cachorrito_travieso.json',
-lobito_dodgeball: 'units/enemies/lobito_dodgeball.json',
-lobito_paintball: 'units/enemies/lobito_paint ball.json',
-lobita_daga_agil: 'units/enemies/lobita_daga_agil.json',
-lobito_katana: 'units/enemies/lobito_katana.json',
-kitsunito_ninja: 'units/enemies/kitsunito_ninja.json',
-lobit o_espadachin_dual: 'units/enemies/lobito_espadachin_dual.json',
-lobito_patinador: 'units/enemies/lobito_patinador.json',
-lobito_demoledor: 'units/enemies/lobito_demoledor.json',
-lo bito_ragefuel: 'units/enemies/lobito_ragefuel.json',
-lobito_herboost: 'units/enemies/lobito_herboost.json',
-lobito_trickpound: 'units/enemies/lobito_trickpound.json',
-steelfang: 'u nits/enemies/steelfang.json'
-}
+  allies: {
+    lobito: 'units/allies/lobito.json',
+    lobito_obrero: 'units/allies/lobito_obrero.json',
+    lobito_espadachin: 'units/allies/lobito_espadachin.json',
+    lobito_resortero: 'units/allies/lobito_resortero.json',
+    lobito_bateador: 'units/allies/lobito_bateador.json',
+    lobito_vagabundo: 'units/allies/lobito_vagabundo.json',
+    lobito_primitivo: 'units/allies/lobito_primitivo.json',
+    lobita_daga_agil: 'units/allies/lobita_daga_agil.json',
+    lobito_katana: 'units/allies/lobito_katana.json',
+    lobito_dodgeball: 'units/allies/lobito_dodgeball.json',
+    lobito_paintball: 'units/allies/lobito_paintball.json',
+    lobito_callejero: 'units/allies/alt-forms/lobito_callejero.json',
+    lil_steelfang: 'units/allies/lil_steelfang.json',
+    lobita_volleyball: 'units/allies/lobita_volleyball.json',
+    lobito_trainee: 'units/allies/lobito_trainee.json',
+    gamma_w: 'units/allies/gamma_w.json',
+    lobito_medico: 'units/allies/lobito_medico.json',
+    lobito_demoledor: 'units/allies/lobito_demoledor.json',
+    cachorrito_elfo: 'units/allies/cachorrito_elfo.json',
+    lobito_regalo_sorpresa: 'units/allies/lobito_regalo_sorpresa.json',
+    mini_tanque_dextroyer: 'units/allies/mini_tanque_dextroyer.json'
+  },
+  enemies: {
+    lobito: 'units/enemies/lobito.json',
+    lobito_obrero: 'units/enemies/lobito_obrero.json',
+    lobito_espadachin: 'units/enemies/lobito_espadachin.json',
+    lobito_resortero: 'units/enemies/lobito_resortero.json',
+    cachorrito_travieso: 'units/enemies/cachorrito_travieso.json',
+    lobito_dodgeball: 'units/enemies/lobito_dodgeball.json',
+    lobito_paintball: 'units/enemies/lobito_paintball.json',
+    lobita_daga_agil: 'units/enemies/lobita_daga_agil.json',
+    lobito_katana: 'units/enemies/lobito_katana.json',
+    kitsunito_ninja: 'units/enemies/kitsunito_ninja.json',
+    lobito_espadachin_dual: 'units/enemies/lobito_espadachin_dual.json',
+    lobito_patinador: 'units/enemies/lobito_patinador.json',
+    lobito_demoledor: 'units/enemies/lobito_demoledor.json',
+    lobito_ragefuel: 'units/enemies/lobito_ragefuel.json',
+    lobito_herboost: 'units/enemies/lobito_herboost.json',
+    lobito_trickpound: 'units/enemies/lobito_trickpound.json',
+    steelfang: 'units/enemies/steelfang.json'
+  }
 };
+
 const FALLBACK_UNITS = {
-allies: {
-lobito: { id: 'lobito', name: 'Lobito', faction: 'ALLY', category: 'Adventure', color: '#FDFDFD', stats: { hp:  50, atk: 10, armor: 0, resistance: 0, speed: 4, range: 3, reload: 2.0, dcd: 3.0, cost: 50 }, level10: { hp: 250, atk: 45 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Explorad or ágil de la manada. Rápido, económico e ideal para presionar al Lobito Obrero.' },
-lobito_obrero: { id: 'lobito_obrero', name: 'Lobito Obrero', faction: 'ALLY', category: 'Advent ure', color: '#F59E0B', unlockRequirement: { stageCleared: '0-2', cost: 0 }, stats: { hp: 30, atk: 4, armor: 0, resistance: 0, speed: 3, range: 4, reload: 4.0, dcd: 4.0, cost: 100  }, level10: { hp: 180, atk: 14 }, wallSkill: { wallId: 'pared_concreto', wallName: 'Pared de Concreto', everyAttacks: 3, startCharged: true, hpMultiplier: 3, durationSeconds: 11.0  }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Construye una Pared de Concreto (x3 HP, 11s) cada 3 golpes. Arranca con la carga lista.' },
-lobito_espadachin: { id: 'lobito_espa dachin', name: 'Lobito Espadachín', faction: 'ALLY', category: 'Adventure', color: '#DE6294', antiTraits: ['red'], antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 },  unlockRequirement: { stageCleared: '0-3', cost: 750 }, stats: { hp: 70, atk: 15, armor: 0, resistance: 0, speed: 4, range: 5, reload: 1.0, dcd: 5.0, cost: 150 }, level10: { hp: 310 , atk: 55 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Duelista veloz anti-Rojos con alcance medio (5) y ataques cada 1s. Ideal para limpiar enjambres y enemigos Rojos.' },
-l obito_resortero: { id: 'lobito_resortero', name: 'Lobito Resortero', faction: 'ALLY', category: 'Adventure', color: '#67C8F5', unlockRequirement: { stageCleared: '0-4', cost: 1200  }, projectile: { type: 'pelotita', speedPx: 480, radius: 4, color: '#67C8F5' }, stats: { hp: 40, atk: 8, armor: 0, resistance: 0, speed: 4, range: 12, reload: 0.5, dcd: 6.0, cost:  200 }, level10: { hp: 190, atk: 32 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Artillero de largo alcance (12). Lanza pelotitas cada 0.5s desde la retaguardia.' },
-lobito_ba teador: { id: 'lobito_bateador', name: 'Lobito Bateador', faction: 'ALLY', category: 'Rare', rarity: 'Rare', color: '#14B8A6', unlockMethod: 'normal_whistle', antiTraits: ['angel'] , antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 }, knockbackImmune: true, batFrenzyVsKnockbackImmune: { enabled: true, frenzyReload: 0.5, aoeRadiusPx: 48, aoeDamage Multiplier: 0.5 }, stats: { hp: 70, atk: 15, armor: 0, resistance: 0, speed: 4, range: 5, reload: 1.5, dcd: 9.0, cost: 300 }, level10: { hp: 320, atk: 65 }, icons: { ...DEFAULT_STA T_ICONS }, description: 'Rare anti-ángeles e inmune al knockback. Contra enemigos inmunes acelera su recarga a 0.5s y golpea en área (x0.5 DMG) a los cercanos.' },
-lobito_vagabundo : { id: 'lobito_vagabundo', name: 'Lobito Vagabundo', faction: 'ALLY', category: 'Common', rarity: 'Common', color: '#DEDBD8', spotsColor: '#59514C', scale: 0.78, antiTraits: ['zom bie'], antiZombieMode: 'normal_damage_no_revive', cannotBecomeZombie: true, stats: { hp: 30, atk: 5, armor: 0, resistance: -0.2, speed: 6, range: 2, reload: 0.75, dcd: 1.5, cost: 3 0 }, level10: { hp: 135, atk: 20 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Common anti-zombis: recibe daño normal de zombis y no revive como zombi, pero tiene -20% Resista nce, Rango 2 y tamaño intermedio.' },
-lobito_primitivo: { id: 'lobito_primitivo', name: 'Lobito Primitivo', faction: 'ALLY', category: 'Epic', rarity: 'Epic', color: '#DFE3D3', sca le: 1.5, walkStyle: 'gorilla', antiTraits: ['red'], antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 }, stunOnHit: { enabled: true, durationSeconds: 0.5 }, aoeStuds: {  width: 2, height: 2, dmgMultiplier: 1.0 }, immunities: { stun: true, knockback: true, freeze: true }, knockbackImmune: true, stats: { hp: 120, atk: 15, armor: 10, resistance: 0, s peed: 9, range: 4, reload: 3.0, dcd: 15.0, cost: 540 }, level10: { hp: 540, atk: 60 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Epic por sus stats locos post-nerfeo: x1.5 ta maño, caminata tipo gorila, anti-Rojos, AoE de 2x2 studs que stunea 0.5s e inmune a stun, knockback y freeze.' },
-lobita_daga_agil: { id: 'lobita_daga_agil', name: 'Lobita Daga Ági l', faction: 'ALLY', category: 'Adventure', color: '#8074E7', unlockRequirement: { stageCleared: '0-7', currency: 'wolfilletes', cost: 50 }, daggerDashSkill: { everyAttacks: 10, st artCharged: true, jumpStuds: 10, damageMultiplier: 3.0 }, stats: { hp: 40, atk: 10, armor: 0, resistance: 0, speed: 5, range: 4, reload: 1.0, dcd: 5.0, cost: 180 }, level10: { hp:  185, atk: 42 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Al atacar por primera vez y cada 10 golpes, salta 10 studs adelante e impacta con x3 DMG si hay un enemigo en el ate rrizaje.' },
-lobito_katana: { id: 'lobito_katana', name: 'Lobito Katana', faction: 'ALLY', category: 'Adventure', color: '#F43F5E', antiTraits: ['dark'], antiTraitBonus: { dmgMulti plier: 1.5, defenseMultiplier: 1.25 }, unlockRequirement: { stageCleared: '0-10', currency: 'wolfilletes', cost: 100 }, stats: { hp: 80, atk: 10, armor: 0, resistance: 0, speed: 6,  range: 4, reload: 1.0, dcd: 7.0, cost: 240 }, level10: { hp: 360, atk: 45 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Espadachín veloz (Speed 6) de corte preciso (Rango 4,  Reload 1s) y anti-Oscuros. Se habilita tras superar la Stage 10 por 100 Wolfilletes.' },
-lobito_dodgeball: { id: 'lobito_dodgeball', name: 'Lobito Dodgeball', faction: 'ALLY', cate gory: 'Adventure', color: '#FB7185', unlockRequirement: { stageCleared: '0-6', currency: 'wolfichas', cost: 2500 }, knockbackOnHit: { enabled: true, distancePx: 18 }, projectile: {  type: 'dodgeball', speedPx: 440, radius: 6, color: '#FB7185' }, stats: { hp: 80, atk: 20, armor: 0, resistance: 0, speed: 2, range: 15, reload: 3.0, dcd: 8.0, cost: 300 }, level10 : { hp: 360, atk: 85 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Artillero de largo alcance (15) con pelotazos que aplican knockback. Se habilita tras superar la Stage 6 por  2500 Wolfichas.' },
-lobito_paintball: { id: 'lobito_paintball', name: 'Lobito Paintball', faction: 'ALLY', category: 'Adventure', color: '#A855F7', antiTraits: ['red'], antiTraitB onus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 }, unlockRequirement: { stageCleared: '1-1', currency: 'wolfichas', cost: 400 }, projectile: { type: 'paintball', speedPx: 460,  radius: 5, color: '#A855F7' }, stats: { hp: 30, atk: 20, armor: 0, resistance: 0, speed: 2, range: 30, reload: 4.0, dcd: 10.0, cost: 400 }, level10: { hp: 135, atk: 78 }, icons: {  ...DEFAULT_STAT_ICONS }, description: 'Tirador de élite anti-Rojos: dispara pintura a 30 studs con 20 DMG cada 4s. Lento (Speed 2) y frágil (30 HP), pero letal desde la retaguardia . Se habilita tras superar End Of Beginning por 400 ¢.' },
-lobito_callejero: { id: 'lobito_callejero', name: 'Lobito Callejero', baseUnitId: 'lobito', isAltForm: true, faction: 'AL LY', category: 'Adventure', color: '#5BC0EB', quote: 'Eh?, ¿solo cabello? ¿NI SIQUIERA MUSCULATURA?', stats: { hp: 75, atk: 15, armor: 0, resistance: 0, speed: 4, range: 3, reload:  1.5, dcd: 3.0, cost: 50 }, level10: { hp: 310, atk: 58 }, icons: { ...DEFAULT_STAT_ICONS }, canvasRender: { enabled: true, rendererKey: 'lobito_callejero', palette: { baseColor: ' #5BC0EB', furPrimary: '#8C96A6', furSecondary: '#646E7D', hairColor: '#3E4654', collarColor: '#5BC0EB', outline: '#1C2028' }, features: { messyHairOverEyes: true, lightBlueCollar:  true } }, unlock: { type: 'mastery', targetUnitId: 'lobito', missions: { survive20sStreak: { targetSeconds: 20, requiredCompletions: 2, doubleCompletionProgress: 200 }, enemyLobitosDefeatedByLobito: { targetCount: 20, enemyUnitId: 'lobito', attackerUnitId: 'lobito' }, totalDamageDealt: { targetDamage: 20000, specialUnitId: 'lobito', specialMultiplier: 10 } }  }, hiddenMechanics: { accidentalDropkick: { chance: 0.01, damageMultiplier: 10, knockbackForce: 18, announceInUi: false } }, description: 'Forma alternativa callejera de Lobito. D esbloqueable por maestría con cabello desordenado sobre los ojos y collarcito celeste.' },
-lil_steelfang: { id: 'lil_steelfang', name: 'Lil´ Steelfang', faction: 'ALLY', category:  'Special', rarity: 'Special', isLilBoss: true, motto: 'Ready For Anything, Master', color: '#2563EB', beltColor: '#7C4A21', scale: 0.92, antiTraits: ['traitless'], antiTraitBonus:  { dmgMultiplier: 2.0, defenseMultiplier: 1.0 }, traitlessIncomingDamageMultiplier: 0.5, unlockChallenge: { bossId: 'steelfang', noGachaUnits: true, katanaUnitId: 'lobito_katana', m inKatanaSpawns: 3, minKatanaBaseHits: 1, minKatanaBossHits: 1 }, lilSteelfangKit: { restSeconds: 5.0, backflipStuds: 10, airSlashTravelStuds: 30, airSlashDamageMultiplier: 0.45, ai rSlashKnockbackStuds: 4, enrageHpThresholdRatio: 0.4, enrageReload: 0.5, enrageRestSeconds: 2.0, combosPerSummon: 3, summonCount: 2 }, stats: { hp: 400, atk: 20, armor: 0, resistan ce: 0, speed: 4, range: 4, reload: 0.75, dcd: 30.0, cost: 500 }, level10: { hp: 1650, atk: 78 }, icons: { ...DEFAULT_STAT_ICONS }, description: ' "Ready For Anything, Master ". Heredero azur con cinta marrón: Anti-Traitless (x2 DMG / 0.5x daño recibido de sin rasgos), combo irregular de 4 pasos, descanso 5s, furia permanente ≤40% HP y cada 3 combos cho ca sus 3 katanas e invoca 2 Lobitos desbloqueados al nivel de Lil´ Steelfang sin gastar dinero.' },
-lobita_volleyball: { id: 'lobita_volleyball', name: 'Lobita Volleyball', subtitl e: 'Precisión en la cancha', faction: 'ALLY', category: 'Common', rarity: 'Common', color: '#4AFFFF', targeting: 'furthest_or_boss', projectile: { type: 'volleyball', speedPx: 450,  radius: 6, color: '#4AFFFF' }, stats: { hp: 40, atk: 15, armor: 0, resistance: 0, speed: 3, range: 32, reload: 2.0, dcd: 7.0, cost: 300 }, level10: { hp: 165, atk: 55 }, icons: {  ...DEFAULT_STAT_ICONS }, description: 'Precisión Irregular: apunta al enemigo más retrasado dentro de su rango (32); si hay un jefe, prioriza automáticamente al jefe (Single Target ).' },
-lobito_trainee: { id: 'lobito_trainee', name: 'Lobito Trainee', subtitle: '¿Cómo se disparaba? T~T', faction: 'ALLY', category: 'Common', rarity: 'Common', color: '#86A7B0',  antiTraits: ['dark'], antiTraitBonus: { dmgMultiplier: 1.0, defenseMultiplier: 1.0 }, projectile: { type: 'bullet', speedPx: 540, radius: 3, color: '#86A7B0' }, stats: { hp: 30, a tk: 5, armor: 0, resistance: 0, speed: 4, range: 12, reload: 0.6, reloadContraOscuros: 0.45, dcd: 2.0, cost: 50 }, level10: { hp: 125, atk: 20 }, icons: { ...DEFAULT_STAT_ICONS },  description: ' "¿Cómo se disparaba? T~T ". Económico y spameable. Su envidia competitiva frente a enemigos Oscuros reduce su recarga a 0.45s contra ellos.' },
-gamma_w: { id: 'gamma_w', name: 'Gamma-W', subtitle: 'Evan Mo rgan Walker - Gammalord Wolfbrid', faction: 'ALLY', category: 'Legendary', rarity: 'Legendary', color: '#048724', weakenOnHit: { enabled: true, durationSeconds: 3.0 }, offedefense:  { enabled: true, healAmount: 15, counterMultiplier: 10, shieldCooldownSeconds: 5.0 }, stats: { hp: 100, atk: 15, armor: 0, resistance: -0.2, speed: 6, range: 5, reload: 1.0, dcd:  10.0, cost: 400 }, level10: { hp: 420, atk: 60 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Evan Morgan Walker - Gammalord Wolfbrid. Híbrido experimental con espada Biograft  verde: aplica Weaken (+50% daño recibido) y Offedefense (+15 HP tras el primer golpe y contraataque x10 ATK, apagando su escudo 5s).' },
-lobito_medico: {
-id: 'lobito_medico',
-name:  'Lobito Medico',
-subtitle: ' "¡Toma tu jarabe! "',
-faction: 'ALLY',
-category: 'Common',
-rarity: 'Common',
-color: '#EC4899', // Rosa médico
-unlockRequirement: { stageCleared: '1-2', currency: 'wolfichas', cost: 600 },
-// Mecánica única: Curación manual por clic
-manualHealSkill: {
-healAmountMultiplier: 1.0,
-rangeStuds: 15,
-cooldownSeconds: 2.0,
-projectileSpeedPx: 400,
-projectileColor: '#F472B6'
-},
-stats: {
-hp: 30,
-atk: 6,
-armor: 0,
-resistance: 0,
-speed: 6,
-range: 15,
-reload: 2.0,
-dcd: 4.0,
-cost: 90
-},
-level10: { hp: 120, atk: 24 },
-icons: { ...DEFAULT_STAT_ICONS },
-descripti on: 'Soporte táctico: no ataca. Lanza frascos de jarabe a aliados clickeados dentro de 15 studs. Cura cantidad igual a su ATK.'
-},
-lobito_demoledor: {
-id: 'lobito_demoledor',
-name:  'Lobito Demoledor',
-faction: 'ALLY',
-category: 'Adventure',
-color: '#7C3AED',
-scale: 1.15,
-structureDamageMultiplier: 3,
-baseDamageMultiplier: 3,
-aoeStuds: { width: 2, height: 2,  dmgMultiplier: 1.0 },
-unlockRequirement: { stageCleared: '1-4', cost: 3000 },
-stats: { hp: 100, atk: 10, armor: 5, resistance: 0, speed: 3, range: 5, reload: 2.0, dcd: 6.0, cost: 2 50 },
-level10: { hp: 400, atk: 60, armor: 30},
-icons: { ...DEFAULT_STAT_ICONS },
-description: 'Tanque lento con martillo de trineo: x3 daño contra estructuras y base, plus AoE de 2 x2 studs.'
-},
-cachorrito_elfo: {
-id: 'cachorrito_elfo',
-name: 'Cachorrito Elfo',
-subtitle: 'Espadita navideña y regalos curativos',
-faction: 'ALLY',
-category: 'Special',
-rarity: 'S pecial',
-color: '#22C55E',
-elfHealSkill: {
-lifestealRatio: 1.0,
-giftDropChance: 0.20,
-giftFuseSeconds: 1.6,
-giftHealRatio: 0.25,
-lowHpThresholdRatio: 0.25
-},
-stats: {
-hp: 50,
-atk:  15,
-armor: 0,
-resistance: 0,
-speed: 6,
-range: 4,
-reload: 0.75,
-dcd: 10.0,
-cost: 120
-},
-level10: { hp: 220, atk: 65, armor: 0 },
-icons: { ...DEFAULT_STAT_ICONS },
-description: 'Cura  el 100% del daño infligido en cada golpe. Cada baja tiene 20% de soltar un regalo que estalla y cura 25% HP (o cura al 100% si el aliado tiene HP muy bajo).'
-},
-lobito_regalo_sorp resa: {
-id: 'lobito_regalo_sorpresa',
-name: 'Lobito Regalo Sorpresa',
-subtitle: '¡Sorpresa festiva en el campo!',
-faction: 'ALLY',
-category: 'Special',
-rarity: 'Special',
-color: '# EF4444',
-stats: {
-hp: 110,
-atk: 20,
-armor: 5,
-resistance: 0,
-speed: 5,
-range: 4,
-reload: 1.2,
-dcd: 12.0,
-cost: 180
-},
-level10: { hp: 460, atk: 80, armor: 15 },
-icons: { ...DEFAULT_ STAT_ICONS },
-description: 'Unidad especial del Calendario de Adviento con espíritu navideño combativo.'
-},
-// --- MINI-TANQUE DEXTROYER Y SU TRIPULACIÓN ---
-mini_tanque_dextroyer:  {
-id: 'mini_tanque_dextroyer',
-name: 'Mini-Tanque Dextroyer',
-subtitle: 'Torre-Tanque de Cachorritos Constructores',
-faction: 'ALLY',
-category: 'Mythic',
-rarity: 'Mythic',
-exclusi veBanner: 'destruyelo_todo',
-color: '#78350F',
-scale: 1.6,
-stats: { hp: 420, atk: 140, armor: 18, resistance: 0.15, speed: 2, range: 30, reload: 8.0, dcd: 26.0, cost: 1200 },
-level 10: { hp: 1850, atk: 560, armor: 45 },
-scaling: { finalExplosionBaseDmg: 100, finalExplosionPerLevel: 35 },
-dextroyerKit: {
-volleyInterval: 8.0, detectionRangeStuds: 30,
-volleyZone s: [
-{ id: 'close', minStuds: 0, maxStuds: 10, label: 'Frente/Ex-punto ciego' },
-{ id: 'mid', minStuds: 11, maxStuds: 20, label: 'Centro' },
-{ id: 'far', minStuds: 21, maxStuds: 30 , label: 'Línea 30 studs' }
-],
-everyVolleys: 2,
-volleySpawns: [
-{ unitId: 'cachorrito_obrero', count: 2 },
-{ unitId: 'cachorro_demoledor', count: 1 }
-],
-lowHpRatio: 0.25, lowHpInte rval: 1.6, lowHpGrenadeChance: 0.55,
-lowHpSpawnPool: [
-{ unitId: 'cachorrito_obrero', weight: 0.55 },
-{ unitId: 'cachorro_demoledor', weight: 0.20 },
-{ unitId: 'cachorrito_asaltant e', weight: 0.15 },
-{ unitId: 'cachorrito_granadero', weight: 0.10 }
-],
-onDestroySpawns: [
-{ unitId: 'cachorrito_asaltante', count: 3 },
-{ unitId: 'cachorrito_granadero', count: 3  },
-{ unitId: 'cachorro_demoledor', count: 5 },
-{ unitId: 'cachorrito_obrero', count: 10 }
-],
-finalExplosionRadiusStuds: 6
-},
-icons: { ...DEFAULT_STAT_ICONS },
-description: 'Torre-t anque de madera/bambú/hierro. Salva triple (0-10, 11-20, 21-30 studs) cada 8s. Invoca 2 Obreros + 1 Demoledor cada 2 descargas. Tambalea al 25% HP lanzando granadas/cachorritos. Ex plosión final + desbandada al morir.'
-},
-// Sub-unidades de la tripulación (para invocaciones internas)
-cachorrito_obrero: {
-id: 'cachorrito_obrero', name: 'Cachorrito Obrero', fac tion: 'ALLY', category: 'Common', color: '#F8FAFC', scale: 0.72,
-stats: { hp: 30, atk: 5, armor: 5, resistance: 0, speed: 8, range: 2, reload: 0.5, dcd: 4.0, cost: 0 },
-level10: {  hp: 120, atk: 20, armor: 15 },
-icons: { ...DEFAULT_STAT_ICONS }, description: 'Obrero rápido de la tripulación del Dextroyer.'
-},
-cachorro_demoledor: {
-id: 'cachorro_demoledor', na me: 'Cachorro Demoledor', faction: 'ALLY', category: 'Rare', color: '#F8FAFC', scale: 1.05,
-aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 },
-stats: { hp: 70, atk: 10, armor:  5, resistance: 0, speed: 5, range: 3, reload: 1.5, dcd: 8.0, cost: 0 },
-level10: { hp: 280, atk: 40, armor: 15 },
-icons: { ...DEFAULT_STAT_ICONS }, description: 'Demoledor con mart illo de trineo de la tripulación.'
-},
-cachorrito_asaltante: {
-id: 'cachorrito_asaltante', name: 'Cachorrito Asaltante', faction: 'ALLY', category: 'Epic', color: '#F8FAFC', scale:  0.85,
-magazine: { capacity: 60, reloadSeconds: 3.0 },
-stats: { hp: 30, atk: 4, armor: 5, resistance: 0, speed: 2, range: 10, reload: 0.15, dcd: 10.0, cost: 0 },
-level10: { hp: 120,  atk: 16, armor: 15 },
-icons: { ...DEFAULT_STAT_ICONS }, description: 'Asaltante con rifle automático de la tripulación.'
-},
-cachorrito_granadero: {
-id: 'cachorrito_granadero', nam e: 'Cachorrito Granadero', faction: 'ALLY', category: 'Epic', color: '#F8FAFC', scale: 0.85,
-aoeStuds: { width: 4, height: 4, delaySeconds: 1.0, dmgMultiplier: 1.0 },
-stats: { hp:  30, atk: 20, armor: 5, resistance: 0, speed: 4, range: 15, reload: 4.0, dcd: 12.0, cost: 0 },
-level10: { hp: 120, atk: 80, armor: 15 },
-icons: { ...DEFAULT_STAT_ICONS }, descriptio n: 'Granadero con AoE retardado de la tripulación.'
-},
-},
-enemies: {
-lobito: { id: 'lobito', name: 'Lobito', faction: 'ENEMY', traits: [], color: '#E2E8F0', chapter0Multiplier: 0.5, stats: { hp: 50, atk: 10, armor: 0, resistance: 0, sp eed: 4, range: 3, reload: 2.0, dcd: 3.0, cost: 50 }, icons: { ...DEFAULT_STAT_ICONS } },
-lobito_obrero: { id: 'lobito_obrero', name: 'Lobito Obrero', faction: 'ENEMY', traits: [],  color: '#F59E0B', chapter0Multiplier: 0.5, stats: { hp: 30, atk: 4, armor: 0, resistance: 0, speed: 3, range: 4, reload: 4.0, dcd: 4.0, cost: 100 }, wallSkill: { wallId: 'pared_con creto', wallName: 'Pared de Concreto', everyAttacks: 3, startCharged: true, hpMultiplier: 3, durationSeconds: 11.0 }, icons: { ...DEFAULT_STAT_ICONS } },
-lobito_espadachin: { id: ' lobito_espadachin', name: 'Lobito Espadachín', faction: 'ENEMY', traits: [], color: '#DE6294', chapter0Multiplier: 0.5, stats: { hp: 70, atk: 15, armor: 0, resistance: 0, speed: 4,  range: 5, reload: 1.0, dcd: 5.0, cost: 150 }, icons: { ...DEFAULT_STAT_ICONS } },
-lobito_resortero: { id: 'lobito_resortero', name: 'Lobito Resortero', faction: 'ENEMY', traits: [ ], color: '#67C8F5', chapter0Multiplier: 0.5, projectile: { type: 'pelotita', speedPx: 480, radius: 4, color: '#67C8F5' }, stats: { hp: 40, atk: 8, armor: 0, resistance: 0, speed:  4, range: 12, reload: 0.5, dcd: 6.0, cost: 200 }, icons: { ...DEFAULT_STAT_ICONS } },
-cachorrito_travieso: { id: 'cachorrito_travieso', name: 'Cachorrito Travieso', faction: 'ENEMY ', traits: [], color: '#FFF7F0', scale: 0.68, chapter0Multiplier: 0.5, stats: { hp: 20, atk: 4, armor: 0, resistance: 0, speed: 8, range: 2, reload: 0.4, dcd: 1.0, cost: 20 }, icon s: { ...DEFAULT_STAT_ICONS } },
-lobito_dodgeball: { id: 'lobito_dodgeball', name: 'Lobito Dodgeball', faction: 'ENEMY', traits: [], color: '#FB7185', chapter0Multiplier: 0.5, knock backOnHit: { enabled: true, distancePx: 18 }, projectile: { type: 'dodgeball', speedPx: 440, radius: 6, color: '#FB7185' }, stats: { hp: 80, atk: 20, armor: 0, resistance: 0, speed : 2, range: 15, reload: 3.0, dcd: 8.0, cost: 300 }, icons: { ...DEFAULT_STAT_ICONS } },
-lobito_paintball: { id: 'lobito_paintball', name: 'Lobito Paintball', faction: 'ENEMY', trai ts: [], color: '#A855F7', chapter0Multiplier: 0.5, projectile: { type: 'paintball', speedPx: 460, radius: 5, color: '#A855F7' }, stats: { hp: 30, atk: 20, armor: 0, resistance: 0,  speed: 2, range: 30, reload: 4.0 }, icons: { ...DEFAULT_STAT_ICONS } },
-lobita_daga_agil: { id: 'lobita_daga_agil', name: 'Lobita Daga Ágil', faction: 'ENEMY', traits: [], color: ' #8074E7', chapter0Multiplier: 0.5, daggerDashSkill: { everyAttacks: 10, startCharged: true, jumpStuds: 10, damageMultiplier: 3.0 }, stats: { hp: 40, atk: 10, armor: 0, resistance:  0, speed: 5, range: 4, reload: 1.0, dcd: 5.0, cost: 180 }, icons: { ...DEFAULT_STAT_ICONS } },
-lobito_katana: { id: 'lobito_katana', name: 'Lobito Katana', faction: 'ENEMY', traits : [], color: '#F43F5E', chapter0Multiplier: 0.5, stats: { hp: 80, atk: 10, armor: 0, resistance: 0, speed: 6, range: 4, reload: 1.0, dcd: 7.0, cost: 240 }, icons: { ...DEFAULT_STAT _ICONS } },
-lobito_patinador: { id: 'lobito_patinador', name: 'Lobito Patinador', faction: 'ENEMY', traits: [], color: '#38BDF8', chapter0Multiplier: 0.5, skaterRecoilSkill: { self PushStuds: 4, targetPushStuds: 8 }, stats: { hp: 70, atk: 20, armor: 10, resistance: 0, speed: 8, range: 2, reload: 2.0, dcd: 6.0, cost: 200 }, icons: { ...DEFAULT_STAT_ICONS } },
- lobito_demoledor: { id: 'lobito_demoledor', name: 'Lobito Demoledor', faction: 'ENEMY', traits: [], color: '#7C3AED', scale: 1.15, structureDamageMultiplier: 3, baseDamageMultiplie r: 3, aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 }, stats: { hp: 100, atk: 10, armor: 5, resistance: 0, speed: 3, range: 5, reload: 2.0, dcd: 6.0, cost: 250 }, icons: { .. .DEFAULT_STAT_ICONS }, description: 'Tanque lento con martillo de trineo: x3 daño contra estructuras y base, plus AoE de 2x2 studs.' },
-lobito_ragefuel: { id: 'lobito_ragefuel', na me: 'Lobito Ragefuel', faction: 'ENEMY', traits: [], color: '#EA580C', dynamicReload: { baseReload: 0.75, minReload: 0.3, maxReload: 0.75, hpStep: 15, reloadChangePerStep: 0.05 },  stats: { hp: 300, atk: 15, armor: 10, resistance: 0, speed: 5, range: 3, reload: 0.75, dcd: 6.0, cost: 400 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Tanque agresivo: su re carga se acelera (-0.05s) cada 15 HP perdidos y se ralentiza (+0.05s) cada 15 HP recuperados. Rango: 0.3s - 0.75s.' },
-lobito_herboost: { id: 'lobito_herboost', name: 'Lobito Herbo ost', faction: 'ENEMY', traits: [], color: '#84CC16', subtitle: ' "We are together and bulletproof "', burstHealSkill: { maxTicks: 60, tickInterval: 0.2, healPerTickMultiplier: 1.0, forcedRestSeconds: 5.0, restDurationPerTickUsed: 0.5 }, stats: { hp: 150, atk: 5, armor: 0, resis tance: 0, speed: 8, range: 15, reload: 0.2, dcd: 15.0, cost: 400 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Soporte enemigo: cura aliados cercanos cada 0.2s. Si agota sus 6 0 ticks, se desmaya 5s + 0.5s por tick usado.' },
-lobito_trickpound: { id: 'lobito_trickpound', name: 'Lobito Trickpound', faction: 'ENEMY', traits: [], color: '#0655D4', subtitle:  ' "¿Me ves? ¡JAJA! "', trickJumpSkill: { airTimeSeconds: 2.0, dodgeChance: 0.5, landingDamage: 10, aoeRadiusStuds: 2, postLandRest: 1.0 }, stats: { hp: 225, atk: 10, armor: 0, resistance: 0, speed: 6 , range: 2, reload: 3.0, dcd: 8.0, cost: 300 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Saltador evasivo: permanece en el aire 2s con 50% dodge. Al aterrizar hace 10 DMG fi jo + AoE de 2 studs. Ciclo: 2s aire + 1s descanso.' },
-kitsunito_ninja: { id: 'kitsunito_ninja', name: 'Kitsunito Ninja', faction: 'ENEMY', traits: ['red'], color: '#EF4444', chapt er0Multiplier: 0.5, projectile: { type: 'shuriken', speedPx: 520, radius: 5, color: '#F87171', burstCount: 3, burstInterval: 0.1 }, lowHpBurstSkill: { hpThresholdRatio: 0.5, atkMul tiplier: 1.5, blastForwardStuds: 5, blastBackwardStuds: 5, blastDamageMultiplier: 3.0 }, stats: { hp: 100, atk: 5, armor: 0, resistance: 0, speed: 6, range: 9, reload: 1.0 }, icons : { ...DEFAULT_STAT_ICONS } },
-lobito_espadachin_dual: { id: 'lobito_espadachin_dual', name: 'Lobito Espadachín Dual', faction: 'ENEMY', enemyExclusive: true, traits: [], color: '# EC4899', chapter0Multiplier: 0.5, immunities: { stun: true, knockback: true, freeze: false }, knockbackImmune: true, stats: { hp: 300, atk: 20, armor: 0, resistance: 0, speed: 2, r ange: 5, reload: 0.75 }, icons: { ...DEFAULT_STAT_ICONS } },
-steelfang: { id: 'steelfang', name: 'Steelfang', faction: 'ENEMY', isBoss: true, traits: [], color: '#64748B', scale: 1 .35, chapter0Multiplier: 1.0, immunities: { stun: true, knockback: true, freeze: false }, knockbackImmune: true, steelfangKit: { restSeconds: 5.0, backflipStuds: 10, airSlashTravel Studs: 30, airSlashDamageMultiplier: 0.45, airSlashKnockbackStuds: 4, enrageHpThresholdRatio: 0.2, enrageReload: 0.5, enrageRestSeconds: 2.0, enrageSummons: [{ unitId: 'lobito_espa dachin_dual', count: 2 }, { unitId: 'kitsunito_ninja', count: 2 }] }, stats: { hp: 1000, atk: 50, armor: 0, resistance: 0, speed: 2, range: 5, reload: 1.0 }, icons: { ...DEFAULT_ST AT_ICONS } }
-}
+  allies: {
+    lobito: { id: 'lobito', name: 'Lobito', faction: 'ALLY', category: 'Adventure', color: '#FDFDFD', stats: { hp: 50, atk: 10, armor: 0, resistance: 0, speed: 4, range: 3, reload: 2.0, dcd: 3.0, cost: 50 }, level10: { hp: 250, atk: 45 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Explorador ágil de la manada. Rápido, económico e ideal para presionar al Lobito Obrero.' },
+    lobito_obrero: { id: 'lobito_obrero', name: 'Lobito Obrero', faction: 'ALLY', category: 'Adventure', color: '#F59E0B', unlockRequirement: { stageCleared: '0-2', cost: 0 }, stats: { hp: 30, atk: 4, armor: 0, resistance: 0, speed: 3, range: 4, reload: 4.0, dcd: 4.0, cost: 100 }, level10: { hp: 180, atk: 14 }, wallSkill: { wallId: 'pared_concreto', wallName: 'Pared de Concreto', everyAttacks: 3, startCharged: true, hpMultiplier: 3, durationSeconds: 11.0 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Construye una Pared de Concreto (x3 HP, 11s) cada 3 golpes. Arranca con la carga lista.' },
+    lobito_espadachin: { id: 'lobito_espadachin', name: 'Lobito Espadachín', faction: 'ALLY', category: 'Adventure', color: '#DE6294', antiTraits: ['red'], antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 }, unlockRequirement: { stageCleared: '0-3', cost: 750 }, stats: { hp: 70, atk: 15, armor: 0, resistance: 0, speed: 4, range: 5, reload: 1.0, dcd: 5.0, cost: 150 }, level10: { hp: 310, atk: 55 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Duelista veloz anti-Rojos con alcance medio (5) y ataques cada 1s. Ideal para limpiar enjambres y enemigos Rojos.' },
+    lobito_resortero: { id: 'lobito_resortero', name: 'Lobito Resortero', faction: 'ALLY', category: 'Adventure', color: '#67C8F5', unlockRequirement: { stageCleared: '0-4', cost: 1200 }, projectile: { type: 'pelotita', speedPx: 480, radius: 4, color: '#67C8F5' }, stats: { hp: 40, atk: 8, armor: 0, resistance: 0, speed: 4, range: 12, reload: 0.5, dcd: 6.0, cost: 200 }, level10: { hp: 190, atk: 32 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Artillero de largo alcance (12). Lanza pelotitas cada 0.5s desde la retaguardia.' },
+    lobito_bateador: { id: 'lobito_bateador', name: 'Lobito Bateador', faction: 'ALLY', category: 'Rare', rarity: 'Rare', color: '#14B8A6', unlockMethod: 'normal_whistle', antiTraits: ['angel'], antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 }, knockbackImmune: true, batFrenzyVsKnockbackImmune: { enabled: true, frenzyReload: 0.5, aoeRadiusPx: 48, aoeDamageMultiplier: 0.5 }, stats: { hp: 70, atk: 15, armor: 0, resistance: 0, speed: 4, range: 5, reload: 1.5, dcd: 9.0, cost: 300 }, level10: { hp: 320, atk: 65 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Rare anti-ángeles e inmune al knockback. Contra enemigos inmunes acelera su recarga a 0.5s y golpea en área (x0.5 DMG) a los cercanos.' },
+    lobito_vagabundo: { id: 'lobito_vagabundo', name: 'Lobito Vagabundo', faction: 'ALLY', category: 'Common', rarity: 'Common', color: '#DEDBD8', spotsColor: '#59514C', scale: 0.78, antiTraits: ['zombie'], antiZombieMode: 'normal_damage_no_revive', cannotBecomeZombie: true, stats: { hp: 30, atk: 5, armor: 0, resistance: -0.2, speed: 6, range: 2, reload: 0.75, dcd: 1.5, cost: 30 }, level10: { hp: 135, atk: 20 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Common anti-zombis: recibe daño normal de zombis y no revive como zombi, pero tiene -20% Resistance, Rango 2 y tamaño intermedio.' },
+    lobito_primitivo: { id: 'lobito_primitivo', name: 'Lobito Primitivo', faction: 'ALLY', category: 'Epic', rarity: 'Epic', color: '#DFE3D3', scale: 1.5, walkStyle: 'gorilla', antiTraits: ['red'], antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 }, stunOnHit: { enabled: true, durationSeconds: 0.5 }, aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 }, immunities: { stun: true, knockback: true, freeze: true }, knockbackImmune: true, stats: { hp: 120, atk: 15, armor: 10, resistance: 0, speed: 9, range: 4, reload: 3.0, dcd: 15.0, cost: 540 }, level10: { hp: 540, atk: 60 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Epic por sus stats locos post-nerfeo: x1.5 tamaño, caminata tipo gorila, anti-Rojos, AoE de 2x2 studs que stunea 0.5s e inmune a stun, knockback y freeze.' },
+    lobita_daga_agil: { id: 'lobita_daga_agil', name: 'Lobita Daga Ágil', faction: 'ALLY', category: 'Adventure', color: '#8074E7', unlockRequirement: { stageCleared: '0-7', currency: 'wolfilletes', cost: 50 }, daggerDashSkill: { everyAttacks: 10, startCharged: true, jumpStuds: 10, damageMultiplier: 3.0 }, stats: { hp: 40, atk: 10, armor: 0, resistance: 0, speed: 5, range: 4, reload: 1.0, dcd: 5.0, cost: 180 }, level10: { hp: 185, atk: 42 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Al atacar por primera vez y cada 10 golpes, salta 10 studs adelante e impacta con x3 DMG si hay un enemigo en el aterrizaje.' },
+    lobito_katana: { id: 'lobito_katana', name: 'Lobito Katana', faction: 'ALLY', category: 'Adventure', color: '#F43F5E', antiTraits: ['dark'], antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 }, unlockRequirement: { stageCleared: '0-10', currency: 'wolfilletes', cost: 100 }, stats: { hp: 80, atk: 10, armor: 0, resistance: 0, speed: 6, range: 4, reload: 1.0, dcd: 7.0, cost: 240 }, level10: { hp: 360, atk: 45 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Espadachín veloz (Speed 6) de corte preciso (Rango 4, Reload 1s) y anti-Oscuros. Se habilita tras superar la Stage 10 por 100 Wolfilletes.' },
+    lobito_dodgeball: { id: 'lobito_dodgeball', name: 'Lobito Dodgeball', faction: 'ALLY', category: 'Adventure', color: '#FB7185', unlockRequirement: { stageCleared: '0-6', currency: 'wolfichas', cost: 2500 }, knockbackOnHit: { enabled: true, distancePx: 18 }, projectile: { type: 'dodgeball', speedPx: 440, radius: 6, color: '#FB7185' }, stats: { hp: 80, atk: 20, armor: 0, resistance: 0, speed: 2, range: 15, reload: 3.0, dcd: 8.0, cost: 300 }, level10: { hp: 360, atk: 85 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Artillero de largo alcance (15) con pelotazos que aplican knockback. Se habilita tras superar la Stage 6 por 2500 Wolfichas.' },
+    lobito_paintball: { id: 'lobito_paintball', name: 'Lobito Paintball', faction: 'ALLY', category: 'Adventure', color: '#A855F7', antiTraits: ['red'], antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 }, unlockRequirement: { stageCleared: '1-1', currency: 'wolfichas', cost: 400 }, projectile: { type: 'paintball', speedPx: 460, radius: 5, color: '#A855F7' }, stats: { hp: 30, atk: 20, armor: 0, resistance: 0, speed: 2, range: 30, reload: 4.0, dcd: 10.0, cost: 400 }, level10: { hp: 135, atk: 78 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Tirador de élite anti-Rojos: dispara pintura a 30 studs con 20 DMG cada 4s. Lento (Speed 2) y frágil (30 HP), pero letal desde la retaguardia. Se habilita tras superar End Of Beginning por 400 ¢.' },
+    lobito_callejero: { id: 'lobito_callejero', name: 'Lobito Callejero', baseUnitId: 'lobito', isAltForm: true, faction: 'ALLY', category: 'Adventure', color: '#5BC0EB', quote: 'Eh?, ¿solo cabello? ¿NI SIQUIERA MUSCULATURA?', stats: { hp: 75, atk: 15, armor: 0, resistance: 0, speed: 4, range: 3, reload: 1.5, dcd: 3.0, cost: 50 }, level10: { hp: 310, atk: 58 }, icons: { ...DEFAULT_STAT_ICONS }, canvasRender: { enabled: true, rendererKey: 'lobito_callejero', palette: { baseColor: '#5BC0EB', furPrimary: '#8C96A6', furSecondary: '#646E7D', hairColor: '#3E4654', collarColor: '#5BC0EB', outline: '#1C2028' }, features: { messyHairOverEyes: true, lightBlueCollar: true } }, unlock: { type: 'mastery', targetUnitId: 'lobito', missions: { survive20sStreak: { targetSeconds: 20, requiredCompletions: 2, doubleCompletionProgress: 200 }, enemyLobitosDefeatedByLobito: { targetCount: 20, enemyUnitId: 'lobito', attackerUnitId: 'lobito' }, totalDamageDealt: { targetDamage: 20000, specialUnitId: 'lobito', specialMultiplier: 10 } } }, hiddenMechanics: { accidentalDropkick: { chance: 0.01, damageMultiplier: 10, knockbackForce: 18, announceInUi: false } }, description: 'Forma alternativa callejera de Lobito. Desbloqueable por maestría con cabello desordenado sobre los ojos y collarcito celeste.' },
+    lil_steelfang: { id: 'lil_steelfang', name: 'Lil´ Steelfang', faction: 'ALLY', category: 'Special', rarity: 'Special', isLilBoss: true, motto: 'Ready For Anything, Master', color: '#2563EB', beltColor: '#7C4A21', scale: 0.92, antiTraits: ['traitless'], antiTraitBonus: { dmgMultiplier: 2.0, defenseMultiplier: 1.0 }, traitlessIncomingDamageMultiplier: 0.5, unlockChallenge: { bossId: 'steelfang', noGachaUnits: true, katanaUnitId: 'lobito_katana', minKatanaSpawns: 3, minKatanaBaseHits: 1, minKatanaBossHits: 1 }, lilSteelfangKit: { restSeconds: 5.0, backflipStuds: 10, airSlashTravelStuds: 30, airSlashDamageMultiplier: 0.45, airSlashKnockbackStuds: 4, enrageHpThresholdRatio: 0.4, enrageReload: 0.5, enrageRestSeconds: 2.0, combosPerSummon: 3, summonCount: 2 }, stats: { hp: 400, atk: 20, armor: 0, resistance: 0, speed: 4, range: 4, reload: 0.75, dcd: 30.0, cost: 500 }, level10: { hp: 1650, atk: 78 }, icons: { ...DEFAULT_STAT_ICONS }, description: '"Ready For Anything, Master". Heredero azur con cinta marrón: Anti-Traitless (x2 DMG / 0.5x daño recibido de sin rasgos), combo irregular de 4 pasos, descanso 5s, furia permanente ≤40% HP y cada 3 combos choca sus 3 katanas e invoca 2 Lobitos desbloqueados al nivel de Lil´ Steelfang sin gastar dinero.' },
+    lobita_volleyball: { id: 'lobita_volleyball', name: 'Lobita Volleyball', subtitle: 'Precisión en la cancha', faction: 'ALLY', category: 'Common', rarity: 'Common', color: '#4AFFFF', targeting: 'furthest_or_boss', projectile: { type: 'volleyball', speedPx: 450, radius: 6, color: '#4AFFFF' }, stats: { hp: 40, atk: 15, armor: 0, resistance: 0, speed: 3, range: 32, reload: 2.0, dcd: 7.0, cost: 300 }, level10: { hp: 165, atk: 55 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Precisión Irregular: apunta al enemigo más retrasado dentro de su rango (32); si hay un jefe, prioriza automáticamente al jefe (Single Target).' },
+    lobito_trainee: { id: 'lobito_trainee', name: 'Lobito Trainee', subtitle: '¿Cómo se disparaba? T~T', faction: 'ALLY', category: 'Common', rarity: 'Common', color: '#86A7B0', antiTraits: ['dark'], antiTraitBonus: { dmgMultiplier: 1.0, defenseMultiplier: 1.0 }, projectile: { type: 'bullet', speedPx: 540, radius: 3, color: '#86A7B0' }, stats: { hp: 30, atk: 5, armor: 0, resistance: 0, speed: 4, range: 12, reload: 0.6, reloadContraOscuros: 0.45, dcd: 2.0, cost: 50 }, level10: { hp: 125, atk: 20 }, icons: { ...DEFAULT_STAT_ICONS }, description: '"¿Cómo se disparaba? T~T". Económico y spameable. Su envidia competitiva frente a enemigos Oscuros reduce su recarga a 0.45s contra ellos.' },
+    gamma_w: { id: 'gamma_w', name: 'Gamma-W', subtitle: 'Evan Morgan Walker - Gammalord Wolfbrid', faction: 'ALLY', category: 'Legendary', rarity: 'Legendary', color: '#048724', weakenOnHit: { enabled: true, durationSeconds: 3.0 }, offedefense: { enabled: true, healAmount: 15, counterMultiplier: 10, shieldCooldownSeconds: 5.0 }, stats: { hp: 100, atk: 15, armor: 0, resistance: -0.2, speed: 6, range: 5, reload: 1.0, dcd: 10.0, cost: 400 }, level10: { hp: 420, atk: 60 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Evan Morgan Walker - Gammalord Wolfbrid. Híbrido experimental con espada Biograft verde: aplica Weaken (+50% daño recibido) y Offedefense (+15 HP tras el primer golpe y contraataque x10 ATK, apagando su escudo 5s).' },
+    lobito_medico: {
+      id: 'lobito_medico', name: 'Lobito Medico', subtitle: '"¡Toma tu jarabe!"', faction: 'ALLY', category: 'Common', rarity: 'Common', color: '#EC4899',
+      unlockRequirement: { stageCleared: '1-2', currency: 'wolfichas', cost: 600 },
+      manualHealSkill: { healAmountMultiplier: 1.0, rangeStuds: 15, cooldownSeconds: 2.0, projectileSpeedPx: 400, projectileColor: '#F472B6' },
+      stats: { hp: 30, atk: 6, armor: 0, resistance: 0, speed: 6, range: 15, reload: 2.0, dcd: 4.0, cost: 90 },
+      level10: { hp: 120, atk: 24 }, icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Soporte táctico: no ataca. Lanza frascos de jarabe a aliados clickeados dentro de 15 studs. Cura cantidad igual a su ATK.'
+    },
+    lobito_demoledor: {
+      id: 'lobito_demoledor', name: 'Lobito Demoledor', faction: 'ALLY', category: 'Adventure', color: '#7C3AED', scale: 1.15,
+      structureDamageMultiplier: 3, baseDamageMultiplier: 3, aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 },
+      unlockRequirement: { stageCleared: '1-4', cost: 3000 },
+      stats: { hp: 100, atk: 10, armor: 5, resistance: 0, speed: 3, range: 5, reload: 2.0, dcd: 6.0, cost: 250 },
+      level10: { hp: 400, atk: 60, armor: 30 }, icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Tanque lento con martillo de trineo: x3 daño contra estructuras y base, plus AoE de 2x2 studs.'
+    },
+    cachorrito_elfo: {
+      id: 'cachorrito_elfo', name: 'Cachorrito Elfo', subtitle: 'Espadita navideña y regalos curativos', faction: 'ALLY', category: 'Special', rarity: 'Special', color: '#22C55E',
+      elfHealSkill: { lifestealRatio: 1.0, giftDropChance: 0.20, giftFuseSeconds: 1.6, giftHealRatio: 0.25, lowHpThresholdRatio: 0.25 },
+      stats: { hp: 50, atk: 15, armor: 0, resistance: 0, speed: 6, range: 4, reload: 0.75, dcd: 10.0, cost: 120 },
+      level10: { hp: 220, atk: 65, armor: 0 }, icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Cura el 100% del daño infligido en cada golpe. Cada baja tiene 20% de soltar un regalo que estalla y cura 25% HP (o cura al 100% si el aliado tiene HP muy bajo).'
+    },
+    lobito_regalo_sorpresa: {
+      id: 'lobito_regalo_sorpresa', name: 'Lobito Regalo Sorpresa', subtitle: '¡Sorpresa festiva en el campo!', faction: 'ALLY', category: 'Special', rarity: 'Special', color: '#EF4444',
+      stats: { hp: 110, atk: 20, armor: 5, resistance: 0, speed: 5, range: 4, reload: 1.2, dcd: 12.0, cost: 180 },
+      level10: { hp: 460, atk: 80, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Unidad especial del Calendario de Adviento con espíritu navideño combativo.'
+    },
+    // --- MINI-TANQUE DEXTROYER Y SU TRIPULACIÓN ---
+    mini_tanque_dextroyer: {
+      id: 'mini_tanque_dextroyer', name: 'Mini-Tanque Dextroyer', subtitle: 'Torre-Tanque de Cachorritos Constructores', faction: 'ALLY', category: 'Mythic', rarity: 'Mythic', exclusiveBanner: 'destruyelo_todo', color: '#78350F', scale: 1.6,
+      stats: { hp: 420, atk: 140, armor: 18, resistance: 0.15, speed: 2, range: 30, reload: 8.0, dcd: 26.0, cost: 1200 },
+      level10: { hp: 1850, atk: 560, armor: 45 },
+      scaling: { finalExplosionBaseDmg: 100, finalExplosionPerLevel: 35 },
+      dextroyerKit: {
+        volleyInterval: 8.0, detectionRangeStuds: 30,
+        volleyZones: [
+          { id: 'close', minStuds: 0, maxStuds: 10, label: 'Frente/Ex-punto ciego' },
+          { id: 'mid', minStuds: 11, maxStuds: 20, label: 'Centro' },
+          { id: 'far', minStuds: 21, maxStuds: 30, label: 'Línea 30 studs' }
+        ],
+        everyVolleys: 2,
+        volleySpawns: [ { unitId: 'cachorrito_obrero', count: 2 }, { unitId: 'cachorro_demoledor', count: 1 } ],
+        lowHpRatio: 0.25, lowHpInterval: 1.6, lowHpGrenadeChance: 0.55,
+        lowHpSpawnPool: [
+          { unitId: 'cachorrito_obrero', weight: 0.55 }, { unitId: 'cachorro_demoledor', weight: 0.20 },
+          { unitId: 'cachorrito_asaltante', weight: 0.15 }, { unitId: 'cachorrito_granadero', weight: 0.10 }
+        ],
+        onDestroySpawns: [
+          { unitId: 'cachorrito_asaltante', count: 3 }, { unitId: 'cachorrito_granadero', count: 3 },
+          { unitId: 'cachorro_demoledor', count: 5 }, { unitId: 'cachorrito_obrero', count: 10 }
+        ],
+        finalExplosionRadiusStuds: 6
+      },
+      icons: { ...DEFAULT_STAT_ICONS },
+      description: 'Torre-tanque de madera/bambú/hierro. Salva triple (0-10, 11-20, 21-30 studs) cada 8s. Invoca 2 Obreros + 1 Demoledor cada 2 descargas. Tambalea al 25% HP lanzando granadas/cachorritos. Explosión final + desbandada al morir.'
+    },
+    cachorrito_obrero: {
+      id: 'cachorrito_obrero', name: 'Cachorrito Obrero', faction: 'ALLY', category: 'Common', color: '#F8FAFC', scale: 0.72,
+      stats: { hp: 30, atk: 5, armor: 5, resistance: 0, speed: 8, range: 2, reload: 0.5, dcd: 4.0, cost: 0 },
+      level10: { hp: 120, atk: 20, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Obrero rápido de la tripulación del Dextroyer.'
+    },
+    cachorro_demoledor: {
+      id: 'cachorro_demoledor', name: 'Cachorro Demoledor', faction: 'ALLY', category: 'Rare', color: '#F8FAFC', scale: 1.05,
+      aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 },
+      stats: { hp: 70, atk: 10, armor: 5, resistance: 0, speed: 5, range: 3, reload: 1.5, dcd: 8.0, cost: 0 },
+      level10: { hp: 280, atk: 40, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Demoledor con martillo de trineo de la tripulación.'
+    },
+    cachorrito_asaltante: {
+      id: 'cachorrito_asaltante', name: 'Cachorrito Asaltante', faction: 'ALLY', category: 'Epic', color: '#F8FAFC', scale: 0.85,
+      magazine: { capacity: 60, reloadSeconds: 3.0 },
+      stats: { hp: 30, atk: 4, armor: 5, resistance: 0, speed: 2, range: 10, reload: 0.15, dcd: 10.0, cost: 0 },
+      level10: { hp: 120, atk: 16, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Asaltante con rifle automático de la tripulación.'
+    },
+    cachorrito_granadero: {
+      id: 'cachorrito_granadero', name: 'Cachorrito Granadero', faction: 'ALLY', category: 'Epic', color: '#F8FAFC', scale: 0.85,
+      aoeStuds: { width: 4, height: 4, delaySeconds: 1.0, dmgMultiplier: 1.0 },
+      stats: { hp: 30, atk: 20, armor: 5, resistance: 0, speed: 4, range: 15, reload: 4.0, dcd: 12.0, cost: 0 },
+      level10: { hp: 120, atk: 80, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Granadero con AoE retardado de la tripulación.'
+    }
+  },
+  enemies: {
+    lobito: { id: 'lobito', name: 'Lobito', faction: 'ENEMY', traits: [], color: '#E2E8F0', chapter0Multiplier: 0.5, stats: { hp: 50, atk: 10, armor: 0, resistance: 0, speed: 4, range: 3, reload: 2.0, dcd: 3.0, cost: 50 }, icons: { ...DEFAULT_STAT_ICONS } },
+    lobito_obrero: { id: 'lobito_obrero', name: 'Lobito Obrero', faction: 'ENEMY', traits: [], color: '#F59E0B', chapter0Multiplier: 0.5, stats: { hp: 30, atk: 4, armor: 0, resistance: 0, speed: 3, range: 4, reload: 4.0, dcd: 4.0, cost: 100 }, wallSkill: { wallId: 'pared_concreto', wallName: 'Pared de Concreto', everyAttacks: 3, startCharged: true, hpMultiplier: 3, durationSeconds: 11.0 }, icons: { ...DEFAULT_STAT_ICONS } },
+    lobito_espadachin: { id: 'lobito_espadachin', name: 'Lobito Espadachín', faction: 'ENEMY', traits: [], color: '#DE6294', chapter0Multiplier: 0.5, stats: { hp: 70, atk: 15, armor: 0, resistance: 0, speed: 4, range: 5, reload: 1.0, dcd: 5.0, cost: 150 }, icons: { ...DEFAULT_STAT_ICONS } },
+    lobito_resortero: { id: 'lobito_resortero', name: 'Lobito Resortero', faction: 'ENEMY', traits: [], color: '#67C8F5', chapter0Multiplier: 0.5, projectile: { type: 'pelotita', speedPx: 480, radius: 4, color: '#67C8F5' }, stats: { hp: 40, atk: 8, armor: 0, resistance: 0, speed: 4, range: 12, reload: 0.5, dcd: 6.0, cost: 200 }, icons: { ...DEFAULT_STAT_ICONS } },
+    cachorrito_travieso: { id: 'cachorrito_travieso', name: 'Cachorrito Travieso', faction: 'ENEMY', traits: [], color: '#FFF7F0', scale: 0.68, chapter0Multiplier: 0.5, stats: { hp: 20, atk: 4, armor: 0, resistance: 0, speed: 8, range: 2, reload: 0.4, dcd: 1.0, cost: 20 }, icons: { ...DEFAULT_STAT_ICONS } },
+    lobito_dodgeball: { id: 'lobito_dodgeball', name: 'Lobito Dodgeball', faction: 'ENEMY', traits: [], color: '#FB7185', chapter0Multiplier: 0.5, knockbackOnHit: { enabled: true, distancePx: 18 }, projectile: { type: 'dodgeball', speedPx: 440, radius: 6, color: '#FB7185' }, stats: { hp: 80, atk: 20, armor: 0, resistance: 0, speed: 2, range: 15, reload: 3.0, dcd: 8.0, cost: 300 }, icons: { ...DEFAULT_STAT_ICONS } },
+    lobito_paintball: { id: 'lobito_paintball', name: 'Lobito Paintball', faction: 'ENEMY', traits: [], color: '#A855F7', chapter0Multiplier: 0.5, projectile: { type: 'paintball', speedPx: 460, radius: 5, color: '#A855F7' }, stats: { hp: 30, atk: 20, armor: 0, resistance: 0, speed: 2, range: 30, reload: 4.0 }, icons: { ...DEFAULT_STAT_ICONS } },
+    lobita_daga_agil: { id: 'lobita_daga_agil', name: 'Lobita Daga Ágil', faction: 'ENEMY', traits: [], color: '#8074E7', chapter0Multiplier: 0.5, daggerDashSkill: { everyAttacks: 10, startCharged: true, jumpStuds: 10, damageMultiplier: 3.0 }, stats: { hp: 40, atk: 10, armor: 0, resistance: 0, speed: 5, range: 4, reload: 1.0, dcd: 5.0, cost: 180 }, icons: { ...DEFAULT_STAT_ICONS } },
+    lobito_katana: { id: 'lobito_katana', name: 'Lobito Katana', faction: 'ENEMY', traits: [], color: '#F43F5E', chapter0Multiplier: 0.5, stats: { hp: 80, atk: 10, armor: 0, resistance: 0, speed: 6, range: 4, reload: 1.0, dcd: 7.0, cost: 240 }, icons: { ...DEFAULT_STAT_ICONS } },
+    lobito_patinador: { id: 'lobito_patinador', name: 'Lobito Patinador', faction: 'ENEMY', traits: [], color: '#38BDF8', chapter0Multiplier: 0.5, skaterRecoilSkill: { selfPushStuds: 4, targetPushStuds: 8 }, stats: { hp: 70, atk: 20, armor: 10, resistance: 0, speed: 8, range: 2, reload: 2.0, dcd: 6.0, cost: 200 }, icons: { ...DEFAULT_STAT_ICONS } },
+    lobito_demoledor: { id: 'lobito_demoledor', name: 'Lobito Demoledor', faction: 'ENEMY', traits: [], color: '#7C3AED', scale: 1.15, structureDamageMultiplier: 3, baseDamageMultiplier: 3, aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 }, stats: { hp: 100, atk: 10, armor: 5, resistance: 0, speed: 3, range: 5, reload: 2.0, dcd: 6.0, cost: 250 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Tanque lento con martillo de trineo: x3 daño contra estructuras y base, plus AoE de 2x2 studs.' },
+    lobito_ragefuel: { id: 'lobito_ragefuel', name: 'Lobito Ragefuel', faction: 'ENEMY', traits: [], color: '#EA580C', dynamicReload: { baseReload: 0.75, minReload: 0.3, maxReload: 0.75, hpStep: 15, reloadChangePerStep: 0.05 }, stats: { hp: 300, atk: 15, armor: 10, resistance: 0, speed: 5, range: 3, reload: 0.75, dcd: 6.0, cost: 400 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Tanque agresivo: su recarga se acelera (-0.05s) cada 15 HP perdidos y se ralentiza (+0.05s) cada 15 HP recuperados. Rango: 0.3s - 0.75s.' },
+    lobito_herboost: { id: 'lobito_herboost', name: 'Lobito Herboost', faction: 'ENEMY', traits: [], color: '#84CC16', subtitle: '"We are together and bulletproof"', burstHealSkill: { maxTicks: 60, tickInterval: 0.2, healPerTickMultiplier: 1.0, forcedRestSeconds: 5.0, restDurationPerTickUsed: 0.5 }, stats: { hp: 150, atk: 5, armor: 0, resistance: 0, speed: 8, range: 15, reload: 0.2, dcd: 15.0, cost: 400 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Soporte enemigo: cura aliados cercanos cada 0.2s. Si agota sus 60 ticks, se desmaya 5s + 0.5s por tick usado.' },
+    lobito_trickpound: { id: 'lobito_trickpound', name: 'Lobito Trickpound', faction: 'ENEMY', traits: [], color: '#0655D4', subtitle: '"¿Me ves? ¡JAJA!"', trickJumpSkill: { airTimeSeconds: 2.0, dodgeChance: 0.5, landingDamage: 10, aoeRadiusStuds: 2, postLandRest: 1.0 }, stats: { hp: 225, atk: 10, armor: 0, resistance: 0, speed: 6, range: 2, reload: 3.0, dcd: 8.0, cost: 300 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Saltador evasivo: permanece en el aire 2s con 50% dodge. Al aterrizar hace 10 DMG fijo + AoE de 2 studs. Ciclo: 2s aire + 1s descanso.' },
+    kitsunito_ninja: { id: 'kitsunito_ninja', name: 'Kitsunito Ninja', faction: 'ENEMY', traits: ['red'], color: '#EF4444', chapter0Multiplier: 0.5, projectile: { type: 'shuriken', speedPx: 520, radius: 5, color: '#F87171', burstCount: 3, burstInterval: 0.1 }, lowHpBurstSkill: { hpThresholdRatio: 0.5, atkMultiplier: 1.5, blastForwardStuds: 5, blastBackwardStuds: 5, blastDamageMultiplier: 3.0 }, stats: { hp: 100, atk: 5, armor: 0, resistance: 0, speed: 6, range: 9, reload: 1.0 }, icons: { ...DEFAULT_STAT_ICONS } },
+    lobito_espadachin_dual: { id: 'lobito_espadachin_dual', name: 'Lobito Espadachín Dual', faction: 'ENEMY', enemyExclusive: true, traits: [], color: '#EC4899', chapter0Multiplier: 0.5, immunities: { stun: true, knockback: true, freeze: false }, knockbackImmune: true, stats: { hp: 300, atk: 20, armor: 0, resistance: 0, speed: 2, range: 5, reload: 0.75 }, icons: { ...DEFAULT_STAT_ICONS } },
+    steelfang: { id: 'steelfang', name: 'Steelfang', faction: 'ENEMY', isBoss: true, traits: [], color: '#64748B', scale: 1.35, chapter0Multiplier: 1.0, immunities: { stun: true, knockback: true, freeze: false }, knockbackImmune: true, steelfangKit: { restSeconds: 5.0, backflipStuds: 10, airSlashTravelStuds: 30, airSlashDamageMultiplier: 0.45, airSlashKnockbackStuds: 4, enrageHpThresholdRatio: 0.2, enrageReload: 0.5, enrageRestSeconds: 2.0, enrageSummons: [{ unitId: 'lobito_espadachin_dual', count: 2 }, { unitId: 'kitsunito_ninja', count: 2 }] }, stats: { hp: 1000, atk: 50, armor: 0, resistance: 0, speed: 2, range: 5, reload: 1.0 }, icons: { ...DEFAULT_STAT_ICONS } }
+  }
 };
+
 const CHAPTER_0_STAGES = [
-{ chapter: 0, stage: 1, name: 'Hello World', arenaLengthStuds: 40, description: 'Tu primera escaramuza en Initiation Meadows. Límite de  3 enemigos.', rewardCoins: 1000, replayCoins: 300, enemyMultiplier: 0.5, enemyBase: { hp: 250, maxHp: 250 }, allyBase: { hp: 250, maxHp: 250 }, fieldLimits: { maxEnemiesInField: 3 , perUnitLimit: {} }, spawns: { mode: 'loop', interval: 5.0, unitId: 'lobito' } },
-{ chapter: 0, stage: 2, name: 'Concrete Paws', arenaLengthStuds: 50, description: '5 Lobitos + 1  Lobito Obrero + su Pared de Concreto ocupan exactamente los 7 cupos.', rewardCoins: 1500, replayCoins: 450, unlockReward: 'lobito_obrero', enemyMultiplier: 0.5, enemyBase: { hp: 35 0, maxHp: 350 }, allyBase: { hp: 300, maxHp: 300 }, fieldLimits: { maxEnemiesInField: 7, perUnitLimit: { lobito: 5, lobito_obrero: 1 } }, spawns: { mode: 'pattern', loop: true, cyc leDuration: 12.0, events: [{ at: 4.0, unitId: 'lobito', count: 1 }, { at: 8.0, unitId: 'lobito', count: 1 }, { at: 12.0, unitId: 'lobito_obrero', count: 1 }] } },
-{ chapter: 0, sta ge: 3, name: 'Sharp Claws', arenaLengthStuds: 60, description: 'Cuidado con el Lobito Espadachín (rango 5, recarga 1s). Al ganar podrás reclutarlo por 750 ¢.', rewardCoins: 2000, r eplayCoins: 600, shopUnlockAvailable: 'lobito_espadachin', enemyMultiplier: 0.5, enemyBase: { hp: 450, maxHp: 450 }, allyBase: { hp: 350, maxHp: 350 }, fieldLimits: { maxEnemiesInF ield: 6, perUnitLimit: { lobito_espadachin: 1 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 12.0, events: [{ at: 4.0, unitId: 'lobito', count: 1 }, { at: 8.0, unitId:  'lobito', count: 1 }, { at: 12.0, unitId: 'lobito_espadachin', count: 1 }] } },
-{ chapter: 0, stage: 4, name: 'Playful Rush', arenaLengthStuds: 80, description: 'Enjambre veloz de  Cachorritos Traviesos y Lobitos Resorteros. Habilita Lobito Resortero (1200 ¢).', rewardCoins: 2500, replayCoins: 750, shopUnlockAvailable: 'lobito_resortero', enemyMultiplier: 0.5 , enemyBase: { hp: 550, maxHp: 550 }, allyBase: { hp: 400, maxHp: 400 }, fieldLimits: { maxEnemiesInField: 10, perUnitLimit: { lobito_resortero: 2, lobito: 2 } }, spawns: { mode: ' pattern', loop: true, cycleDuration: 12.0, events: [{ at: 4.0, unitId: 'lobito', count: 1 }, { at: 6.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 7.0, unitId: 'cachorrito_tr avieso', count: 1 }, { at: 9.0, unitId: 'cachorrito_travieso', count: 1, shout: 'Hey, esperenme', logMsg: 'Cachorrito Travieso:  "¡Hey, esperenme! "' }, { at: 12.0, unitId: 'lobito_resortero', count: 1 }] } },
-{ chapter: 0, stage: 5, name: 'Four Of A Kind', arenaLengthStuds: 120, description: '¡Alerta del Lobito Oficial! Enem igos al 100% de stats base en una arena larga de 120 studs.', rewardCoins: 5000, replayCoins: 1500, firstClearExtras: { normalWhistles: 1, wolfilletes: 50, unlockFifthSlot: true },  trackKey: 'hardstage', enemyMultiplier: 1.0, enemyBase: { hp: 750, maxHp: 750 }, allyBase: { hp: 500, maxHp: 500 }, fieldLimits: { maxEnemiesInField: 6, perUnitLimit: {} }, spawns : { mode: 'pattern', loop: true, cycleDuration: 11.5, events: [{ at: 4.0, unitId: 'lobito', count: 1 }, { at: 6.5, unitId: 'lobito_obrero', count: 1 }, { at: 9.0, unitId: 'lobito_e spadachin', count: 1 }, { at: 11.5, unitId: 'lobito_resortero', count: 1 }] } },
-{ chapter: 0, stage: 6, name: 'Chaotic Celebration', arenaLengthStuds: 100, description: 'Avalancha  de 5 Cachorritos Traviesos, Resortero y el debut de Lobito Dodgeball. Habilita reclutarlo por 2500 ¢.', rewardCoins: 2800, replayCoins: 850, shopUnlockAvailable: 'lobito_dodgeball ', enemyMultiplier: 0.5, enemyBase: { hp: 650, maxHp: 650 }, allyBase: { hp: 450, maxHp: 450 }, fieldLimits: { maxEnemiesInField: 12, perUnitLimit: { lobito_dodgeball: 1 } }, spawn s: { mode: 'pattern', loop: true, cycleDuration: 12.0, events: [{ at: 3.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 3.2, unitId: 'cachorrito_travieso', count: 1 }, { at: 3. 4, unitId: 'cachorrito_travieso', count: 1 }, { at: 3.6, unitId: 'cachorrito_travieso', count: 1 }, { at: 3.8, unitId: 'cachorrito_travieso', count: 1 }, { at: 4.0, unitId: 'lobito _resortero', count: 1 }, { at: 4.5, unitId: 'lobito_dodgeball', count: 1 }] } },
-{ chapter: 0, stage: 7, name: 'Knives  & Swords', arenaLengthStuds: 100, description: 'Duelo de filos: Lobitos Espadachines y el debut de Lobita Daga Ágil. Habilita reclutarla por 50 Wolfilletes.', rewardCoins: 3200, re playCoins: 950, firstClearExtras: { normalWhistles: 1 }, shopUnlockAvailable: 'lobita_daga_agil', enemyMultiplier: 0.5, enemyBase: { hp: 720, maxHp: 720 }, allyBase: { hp: 500, max Hp: 500 }, fieldLimits: { maxEnemiesInField: 12, perUnitLimit: { lobito_espadachin: 5 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 22.0, events: [{ at: 4.0, unitId: ' lobito', count: 1 }, { at: 8.0, unitId: 'lobito_espadachin', count: 1 }, { at: 10.0, unitId: 'lobita_daga_agil', count: 1, logMsg: '¡Lobita Daga Ágil irrumpe en el escenario!' }, {  at: 13.0, unitId: 'lobito_espadachin', count: 1 }, { at: 15.0, unitId: 'lobito_espadachin', count: 1 }, { at: 19.0, unitId: 'lobito', count: 1 }, { at: 22.0, unitId: 'lobita_daga_ agil', count: 1 }] } },
-{ chapter: 0, stage: 8, name: 'Slashmania', arenaLengthStuds: 120, description: '¡Tormenta de hojas y el debut del primer enemigo Rojo: Kitsunito Ninja! Ene migos al 80% de stats base.', rewardCoins: 3800, replayCoins: 1150, enemyMultiplier: 0.8, enemyBase: { hp: 850, maxHp: 850 }, allyBase: { hp: 550, maxHp: 550 }, fieldLimits: { maxE nemiesInField: 15, perUnitLimit: { kitsunito_ninja: 2, lobito_espadachin: 4 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 14.0, events: [{ at: 3.0, unitId: 'lobito_kat ana', count: 1 }, { at: 5.0, unitId: 'lobito_espadachin', count: 1 }, { at: 6.0, unitId: 'lobito_espadachin', count: 1 }, { at: 9.0, unitId: 'kitsunito_ninja', count: 1, logMsg: '¡ Kitsunito Ninja (Rojo) entra en escena!' }, { at: 11.0, unitId: 'lobita_daga_agil', count: 1 }, { at: 12.0, unitId: 'lobita_daga_agil', count: 1 }, { at: 14.0, unitId: 'lobito_kata na', count: 1 }] } },
-{ chapter: 0, stage: 9, name: 'Last Sunset, Last Trial', theme: 'last_sunset', trackKey: 'outside_the_woodhouse', arenaLengthStuds: 150, description: 'El sol  cae sobre la pradera en una arena de 150 studs: 100% stats enemigos, hasta 20 en campo, regreso de Cachorritos Traviesos y el debut de Lobito Espadachín Dual.', rewardCoins: 4500,  replayCoins: 1400, enemyMultiplier: 1.0, enemyBase: { hp: 1000, maxHp: 1000 }, allyBase: { hp: 600, maxHp: 600 }, fieldLimits: { maxEnemiesInField: 20, perUnitLimit: {} }, spawns:  { mode: 'pattern', loop: true, cycleDuration: 30.0, events: [{ at: 5.0, unitId: 'lobito_espadachin', count: 1 }, { at: 6.0, unitId: 'lobito_espadachin', count: 1 }, { at: 7.0, unit Id: 'lobito_espadachin', count: 1 }, { at: 9.0, unitId: 'cachorrito_travieso', count: 1, logMsg: '¡Los Cachorritos Traviesos regresan en manada al atardecer!' }, { at: 9.5, unitId:  'cachorrito_travieso', count: 1 }, { at: 10.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 10.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 11.0, unitId: 'cachorrito_tr avieso', count: 1 }, { at: 14.0, unitId: 'lobita_daga_agil', count: 1 }, { at: 16.0, unitId: 'lobita_daga_agil', count: 1 }, { at: 19.0, unitId: 'lobito_resortero', count: 1 }, { a t: 20.0, unitId: 'lobito_resortero', count: 1 }, { at: 23.0, unitId: 'lobito_dodgeball', count: 1 }, { at: 24.0, unitId: 'lobito_dodgeball', count: 1 }, { at: 30.0, unitId: 'lobito _espadachin_dual', count: 1, logMsg: '¡Lobito Espadachín Dual entra en escena!' }] } },
-{ chapter: 0, stage: 10, name: 'Initiation Woodhouse', theme: 'initiation_woodhouse', trackK ey: 'steelfang_battle1', arenaLengthStuds: 160, description: '¡Batalla final del Chapter 0 en el dojo de Initiation Woodhouse! Steelfang lidera al 125% de stats y al 20% HP convoca  refuerzos rompiendo el límite.', rewardCoins: 6500, replayCoins: 2000, firstClearExtras: { normalWhistles: 2, wolfilletes: 100 }, shopUnlockAvailable: 'lobito_katana', enemyMultip lier: 1.25, enemyBase: { hp: 1500, maxHp: 1500 }, allyBase: { hp: 700, maxHp: 700 }, fieldLimits: { maxEnemiesInField: 18, perUnitLimit: { steelfang: 1, lobito_espadachin_dual: 2,  kitsunito_ninja: 2, lobito_dodgeball: 2 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 30.0, events: [{ at: 0.0, unitId: 'steelfang', count: 1, spawnOnce: true, dialogu e: 'Steelfang:  "prepare yourself, grasshopper!! "' }, { at: 2.0, unitId: 'lobito_espadachin_dual', count: 1, logMsg: '¡Lobito Espadachín Dual sigue el paso de Steelfang!' }, { at: 4.0, unitId: 'cachorrito_travieso', count: 1 },  { at: 4.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 5.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 5.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 8.0, unitId:  'lobito_katana', count: 1 }, { at: 9.5, unitId: 'lobito_katana', count: 1 }, { at: 11.5, unitId: 'lobita_daga_agil', count: 1 }, { at: 13.5, unitId: 'lobita_daga_agil', count: 1 } , { at: 16.5, unitId: 'lobito_resortero', count: 1 }, { at: 18.0, unitId: 'lobito_resortero', count: 1 }, { at: 19.5, unitId: 'lobito_resortero', count: 1 }, { at: 21.0, unitId: 'k itsunito_ninja', count: 1 }, { at: 25.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 26.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 28.0, unitId: 'cachorrito_travieso' , count: 1 }, { at: 30.0, unitId: 'lobito_dodgeball', count: 1 }] } },
-{ chapter: 0, stage: 11, name:  "Vagabond's Twilight ", theme: 'last_sunset', trackKey: 'outside_the_woodhouse', arenaLengthStuds: 170, description: 'Tras la caída de Steelfang, un enigmático Lobito Vagabundo aparece al anochecer. En emigos al 110% de stats: sobrevive a su emboscada para ganarte su lealtad (se habilita en la tienda por 150 Wolfilletes).', rewardCoins: 7000, replayCoins: 2200, firstClearExtras:  { normalWhistles: 1, wolfilletes: 150 }, shopUnlockAvailable: 'lobito_vagabundo', enemyMultiplier: 1.1, enemyBase: { hp: 1600, maxHp: 1600 }, allyBase: { hp: 750, maxHp: 750 }, fie ldLimits: { maxEnemiesInField: 16, perUnitLimit: { lobito_vagabundo: 1, kitsunito_ninja: 2, lobita_daga_agil: 3 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 26.0, eve nts: [{ at: 0.0, unitId: 'lobito', count: 1 }, { at: 2.0, unitId: 'lobito', count: 1 }, { at: 4.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 4.5, unitId: 'cachorrito_travies o', count: 1 }, { at: 7.0, unitId: 'kitsunito_ninja', count: 1, logMsg: '¡Kitsunito Ninja acecha entre las sombras del atardecer!' }, { at: 9.0, unitId: 'lobita_daga_agil', count:  1 }, { at: 11.0, unitId: 'lobito_espadachin', count: 1 }, { at: 13.0, unitId: 'lobita_daga_agil', count: 1 }, { at: 15.0, unitId: 'lobito_resortero', count: 1 }, { at: 17.0, unitId : 'lobito_vagabundo', count: 1, spawnOnce: true, dialogue: 'Lobito Vagabundo:  "no busco pelea... pero tampoco huyo de ella. "', logMsg: '¡Un misterioso Lobito Vagabundo entra en escena!' }, { at: 19.0, unitId: 'kitsunito_ninja', count: 1 }, { at: 21.0, unitId: 'lobita_daga_agil', count: 1 }, { at: 23.0,  unitId: 'lobito_dodgeball', count: 1 }, { at: 26.0, unitId: 'lobito_katana', count: 1 }] } }
+  { chapter: 0, stage: 1, name: 'Hello World', arenaLengthStuds: 40, description: 'Tu primera escaramuza en Initiation Meadows. Límite de 3 enemigos.', rewardCoins: 1000, replayCoins: 300, enemyMultiplier: 0.5, enemyBase: { hp: 250, maxHp: 250 }, allyBase: { hp: 250, maxHp: 250 }, fieldLimits: { maxEnemiesInField: 3, perUnitLimit: {} }, spawns: { mode: 'loop', interval: 5.0, unitId: 'lobito' } },
+  { chapter: 0, stage: 2, name: 'Concrete Paws', arenaLengthStuds: 50, description: '5 Lobitos + 1 Lobito Obrero + su Pared de Concreto ocupan exactamente los 7 cupos.', rewardCoins: 1500, replayCoins: 450, unlockReward: 'lobito_obrero', enemyMultiplier: 0.5, enemyBase: { hp: 350, maxHp: 350 }, allyBase: { hp: 300, maxHp: 300 }, fieldLimits: { maxEnemiesInField: 7, perUnitLimit: { lobito: 5, lobito_obrero: 1 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 12.0, events: [{ at: 4.0, unitId: 'lobito', count: 1 }, { at: 8.0, unitId: 'lobito', count: 1 }, { at: 12.0, unitId: 'lobito_obrero', count: 1 }] } },
+  { chapter: 0, stage: 3, name: 'Sharp Claws', arenaLengthStuds: 60, description: 'Cuidado con el Lobito Espadachín (rango 5, recarga 1s). Al ganar podrás reclutarlo por 750 ¢.', rewardCoins: 2000, replayCoins: 600, shopUnlockAvailable: 'lobito_espadachin', enemyMultiplier: 0.5, enemyBase: { hp: 450, maxHp: 450 }, allyBase: { hp: 350, maxHp: 350 }, fieldLimits: { maxEnemiesInField: 6, perUnitLimit: { lobito_espadachin: 1 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 12.0, events: [{ at: 4.0, unitId: 'lobito', count: 1 }, { at: 8.0, unitId: 'lobito', count: 1 }, { at: 12.0, unitId: 'lobito_espadachin', count: 1 }] } },
+  { chapter: 0, stage: 4, name: 'Playful Rush', arenaLengthStuds: 80, description: 'Enjambre veloz de Cachorritos Traviesos y Lobitos Resorteros. Habilita Lobito Resortero (1200 ¢).', rewardCoins: 2500, replayCoins: 750, shopUnlockAvailable: 'lobito_resortero', enemyMultiplier: 0.5, enemyBase: { hp: 550, maxHp: 550 }, allyBase: { hp: 400, maxHp: 400 }, fieldLimits: { maxEnemiesInField: 10, perUnitLimit: { lobito_resortero: 2, lobito: 2 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 12.0, events: [{ at: 4.0, unitId: 'lobito', count: 1 }, { at: 6.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 7.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 9.0, unitId: 'cachorrito_travieso', count: 1, shout: 'Hey, esperenme', logMsg: 'Cachorrito Travieso: "¡Hey, esperenme!"' }, { at: 12.0, unitId: 'lobito_resortero', count: 1 }] } },
+  { chapter: 0, stage: 5, name: 'Four Of A Kind', arenaLengthStuds: 120, description: '¡Alerta del Lobito Oficial! Enemigos al 100% de stats base en una arena larga de 120 studs.', rewardCoins: 5000, replayCoins: 1500, firstClearExtras: { normalWhistles: 1, wolfilletes: 50, unlockFifthSlot: true }, trackKey: 'hardstage', enemyMultiplier: 1.0, enemyBase: { hp: 750, maxHp: 750 }, allyBase: { hp: 500, maxHp: 500 }, fieldLimits: { maxEnemiesInField: 6, perUnitLimit: {} }, spawns: { mode: 'pattern', loop: true, cycleDuration: 11.5, events: [{ at: 4.0, unitId: 'lobito', count: 1 }, { at: 6.5, unitId: 'lobito_obrero', count: 1 }, { at: 9.0, unitId: 'lobito_espadachin', count: 1 }, { at: 11.5, unitId: 'lobito_resortero', count: 1 }] } },
+  { chapter: 0, stage: 6, name: 'Chaotic Celebration', arenaLengthStuds: 100, description: 'Avalancha de 5 Cachorritos Traviesos, Resortero y el debut de Lobito Dodgeball. Habilita reclutarlo por 2500 ¢.', rewardCoins: 2800, replayCoins: 850, shopUnlockAvailable: 'lobito_dodgeball', enemyMultiplier: 0.5, enemyBase: { hp: 650, maxHp: 650 }, allyBase: { hp: 450, maxHp: 450 }, fieldLimits: { maxEnemiesInField: 12, perUnitLimit: { lobito_dodgeball: 1 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 12.0, events: [{ at: 3.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 3.2, unitId: 'cachorrito_travieso', count: 1 }, { at: 3.4, unitId: 'cachorrito_travieso', count: 1 }, { at: 3.6, unitId: 'cachorrito_travieso', count: 1 }, { at: 3.8, unitId: 'cachorrito_travieso', count: 1 }, { at: 4.0, unitId: 'lobito_resortero', count: 1 }, { at: 4.5, unitId: 'lobito_dodgeball', count: 1 }] } },
+  { chapter: 0, stage: 7, name: 'Knives & Swords', arenaLengthStuds: 100, description: 'Duelo de filos: Lobitos Espadachines y el debut de Lobita Daga Ágil. Habilita reclutarla por 50 Wolfilletes.', rewardCoins: 3200, replayCoins: 950, firstClearExtras: { normalWhistles: 1 }, shopUnlockAvailable: 'lobita_daga_agil', enemyMultiplier: 0.5, enemyBase: { hp: 720, maxHp: 720 }, allyBase: { hp: 500, maxHp: 500 }, fieldLimits: { maxEnemiesInField: 12, perUnitLimit: { lobito_espadachin: 5 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 22.0, events: [{ at: 4.0, unitId: 'lobito', count: 1 }, { at: 8.0, unitId: 'lobito_espadachin', count: 1 }, { at: 10.0, unitId: 'lobita_daga_agil', count: 1, logMsg: '¡Lobita Daga Ágil irrumpe en el escenario!' }, { at: 13.0, unitId: 'lobito_espadachin', count: 1 }, { at: 15.0, unitId: 'lobito_espadachin', count: 1 }, { at: 19.0, unitId: 'lobito', count: 1 }, { at: 22.0, unitId: 'lobita_daga_agil', count: 1 }] } },
+  { chapter: 0, stage: 8, name: 'Slashmania', arenaLengthStuds: 120, description: '¡Tormenta de hojas y el debut del primer enemigo Rojo: Kitsunito Ninja! Enemigos al 80% de stats base.', rewardCoins: 3800, replayCoins: 1150, enemyMultiplier: 0.8, enemyBase: { hp: 850, maxHp: 850 }, allyBase: { hp: 550, maxHp: 550 }, fieldLimits: { maxEnemiesInField: 15, perUnitLimit: { kitsunito_ninja: 2, lobito_espadachin: 4 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 14.0, events: [{ at: 3.0, unitId: 'lobito_katana', count: 1 }, { at: 5.0, unitId: 'lobito_espadachin', count: 1 }, { at: 6.0, unitId: 'lobito_espadachin', count: 1 }, { at: 9.0, unitId: 'kitsunito_ninja', count: 1, logMsg: '¡Kitsunito Ninja (Rojo) entra en escena!' }, { at: 11.0, unitId: 'lobita_daga_agil', count: 1 }, { at: 12.0, unitId: 'lobita_daga_agil', count: 1 }, { at: 14.0, unitId: 'lobito_katana', count: 1 }] } },
+  { chapter: 0, stage: 9, name: 'Last Sunset, Last Trial', theme: 'last_sunset', trackKey: 'outside_the_woodhouse', arenaLengthStuds: 150, description: 'El sol cae sobre la pradera en una arena de 150 studs: 100% stats enemigos, hasta 20 en campo, regreso de Cachorritos Traviesos y el debut de Lobito Espadachín Dual.', rewardCoins: 4500, replayCoins: 1400, enemyMultiplier: 1.0, enemyBase: { hp: 1000, maxHp: 1000 }, allyBase: { hp: 600, maxHp: 600 }, fieldLimits: { maxEnemiesInField: 20, perUnitLimit: {} }, spawns: { mode: 'pattern', loop: true, cycleDuration: 30.0, events: [{ at: 5.0, unitId: 'lobito_espadachin', count: 1 }, { at: 6.0, unitId: 'lobito_espadachin', count: 1 }, { at: 7.0, unitId: 'lobito_espadachin', count: 1 }, { at: 9.0, unitId: 'cachorrito_travieso', count: 1, logMsg: '¡Los Cachorritos Traviesos regresan en manada al atardecer!' }, { at: 9.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 10.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 10.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 11.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 14.0, unitId: 'lobita_daga_agil', count: 1 }, { at: 16.0, unitId: 'lobita_daga_agil', count: 1 }, { at: 19.0, unitId: 'lobito_resortero', count: 1 }, { at: 20.0, unitId: 'lobito_resortero', count: 1 }, { at: 23.0, unitId: 'lobito_dodgeball', count: 1 }, { at: 24.0, unitId: 'lobito_dodgeball', count: 1 }, { at: 30.0, unitId: 'lobito_espadachin_dual', count: 1, logMsg: '¡Lobito Espadachín Dual entra en escena!' }] } },
+  { chapter: 0, stage: 10, name: 'Initiation Woodhouse', theme: 'initiation_woodhouse', trackKey: 'steelfang_battle1', arenaLengthStuds: 160, description: '¡Batalla final del Chapter 0 en el dojo de Initiation Woodhouse! Steelfang lidera al 125% de stats y al 20% HP convoca refuerzos rompiendo el límite.', rewardCoins: 6500, replayCoins: 2000, firstClearExtras: { normalWhistles: 2, wolfilletes: 100 }, shopUnlockAvailable: 'lobito_katana', enemyMultiplier: 1.25, enemyBase: { hp: 1500, maxHp: 1500 }, allyBase: { hp: 700, maxHp: 700 }, fieldLimits: { maxEnemiesInField: 18, perUnitLimit: { steelfang: 1, lobito_espadachin_dual: 2, kitsunito_ninja: 2, lobito_dodgeball: 2 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 30.0, events: [{ at: 0.0, unitId: 'steelfang', count: 1, spawnOnce: true, dialogue: 'Steelfang: "prepare yourself, grasshopper!!"' }, { at: 2.0, unitId: 'lobito_espadachin_dual', count: 1, logMsg: '¡Lobito Espadachín Dual sigue el paso de Steelfang!' }, { at: 4.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 4.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 5.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 5.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 8.0, unitId: 'lobito_katana', count: 1 }, { at: 9.5, unitId: 'lobito_katana', count: 1 }, { at: 11.5, unitId: 'lobita_daga_agil', count: 1 }, { at: 13.5, unitId: 'lobita_daga_agil', count: 1 }, { at: 16.5, unitId: 'lobito_resortero', count: 1 }, { at: 18.0, unitId: 'lobito_resortero', count: 1 }, { at: 19.5, unitId: 'lobito_resortero', count: 1 }, { at: 21.0, unitId: 'kitsunito_ninja', count: 1 }, { at: 25.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 26.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 28.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 30.0, unitId: 'lobito_dodgeball', count: 1 }] } },
+  { chapter: 0, stage: 11, name: "Vagabond's Twilight", theme: 'last_sunset', trackKey: 'outside_the_woodhouse', arenaLengthStuds: 170, description: 'Tras la caída de Steelfang, un enigmático Lobito Vagabundo aparece al anochecer. Enemigos al 110% de stats: sobrevive a su emboscada para ganarte su lealtad (se habilita en la tienda por 150 Wolfilletes).', rewardCoins: 7000, replayCoins: 2200, firstClearExtras: { normalWhistles: 1, wolfilletes: 150 }, shopUnlockAvailable: 'lobito_vagabundo', enemyMultiplier: 1.1, enemyBase: { hp: 1600, maxHp: 1600 }, allyBase: { hp: 750, maxHp: 750 }, fieldLimits: { maxEnemiesInField: 16, perUnitLimit: { lobito_vagabundo: 1, kitsunito_ninja: 2, lobita_daga_agil: 3 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 26.0, events: [{ at: 0.0, unitId: 'lobito', count: 1 }, { at: 2.0, unitId: 'lobito', count: 1 }, { at: 4.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 4.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 7.0, unitId: 'kitsunito_ninja', count: 1, logMsg: '¡Kitsunito Ninja acecha entre las sombras del atardecer!' }, { at: 9.0, unitId: 'lobita_daga_agil', count: 1 }, { at: 11.0, unitId: 'lobito_espadachin', count: 1 }, { at: 13.0, unitId: 'lobita_daga_agil', count: 1 }, { at: 15.0, unitId: 'lobito_resortero', count: 1 }, { at: 17.0, unitId: 'lobito_vagabundo', count: 1, spawnOnce: true, dialogue: 'Lobito Vagabundo: "no busco pelea... pero tampoco huyo de ella."', logMsg: '¡Un misterioso Lobito Vagabundo entra en escena!' }, { at: 19.0, unitId: 'kitsunito_ninja', count: 1 }, { at: 21.0, unitId: 'lobita_daga_agil', count: 1 }, { at: 23.0, unitId: 'lobito_dodgeball', count: 1 }, { at: 26.0, unitId: 'lobito_katana', count: 1 }] } }
 ];
+
 const CHAPTER_1_STAGES = [
-{ chapter: 1, stage: 1, name: 'End Of Beginning', theme:  'on_the_streets', trackKey: 'on_the_streets', arenaLengthStuds: 90, description: 'Primera etapa de The Battle Begins: Lobitos, un Obrero y el debut del temible Lobito Paintball (R ango 30). Al vencerlo podrás reclutarlo por 400 ¢.', rewardCoins: 3000, replayCoins: 900, shopUnlockAvailable: 'lobito_paintball', enemyMultiplier: 1.0, enemyBase: { hp: 900, maxHp : 900 }, allyBase: { hp: 650, maxHp: 650 }, fieldLimits: { maxEnemiesInField: 10, perUnitLimit: { lobito_paintball: 1 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 13. 0, events: [{ at: 3.0, unitId: 'lobito', count: 1 }, { at: 4.0, unitId: 'lobito', count: 1 }, { at: 6.0, unitId: 'lobito_obrero', count: 1 }, { at: 10.0, unitId: 'cachorrito_travie so', count: 1 }, { at: 10.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 11.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 13.0, unitId: 'lobito_paintball', count: 1, log Msg: '¡Lobito Paintball entra en escena! Cuidado: dispara desde 30 studs.' }] } },
-{ chapter: 1, stage: 2, name: 'Painting Walls', theme: 'on_the_streets', trackKey: 'on_the_street s', arenaLengthStuds: 105, description: 'El vecindario se llena de trazos y paredes: Cachorritos Traviesos en ráfaga, Lobito Obrero con su Pared de Concreto y Lobito Paintball al 1 00% de stats.', rewardCoins: 3600, replayCoins: 1100, enemyMultiplier: 1.0, enemyBase: { hp: 1100, maxHp: 1100 }, allyBase: { hp: 700, maxHp: 700 }, fieldLimits: { maxEnemiesInFiel d: 12, perUnitLimit: { lobito_obrero: 2, lobito_paintball: 2 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 18.0, events: [{ at: 2.5, unitId: 'cachorrito_travieso', cou nt: 1 }, { at: 3.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 3.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 6.0, unitId: 'lobito_obrero', count: 1, logMsg: '¡Lobito  Obrero llega listo para levantar paredes!' }, { at: 9.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 10.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 13.0, unitId: 'lobi to_paintball', count: 1, logMsg: '¡Lobito Paintball toma posición desde lejos!' }, { at: 15.5, unitId: 'lobito_obrero', count: 1 }, { at: 18.0, unitId: 'lobito_paintball', count: 1  }] } },
-{ chapter: 1, stage: 3, name: 'Keep Rolling', theme: 'on_the_streets', trackKey: 'on_the_streets', arenaLengthStuds: 120, description: '¡No pares de rodar! Lobito Patinado r debuta al 100% de stats en 120 studs (se empuja 4 studs atrás y empuja al rival 8 studs al chocar), respaldado por Dodgeball y Resortero.', rewardCoins: 4000, replayCoins: 1250,  enemyMultiplier: 1.0, enemyBase: { hp: 1250, maxHp: 1250 }, allyBase: { hp: 750, maxHp: 750 }, fieldLimits: { maxEnemiesInField: 14, perUnitLimit: { lobito_dodgeball: 4, lobito_res ortero: 3 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 16.0, events: [{ at: 0.0, unitId: 'lobito_patinador', count: 1, logMsg: '¡Lobito Patinador entra rodando desde  el segundo 0!' }, { at: 3.0, unitId: 'lobito_dodgeball', count: 1 }, { at: 4.5, unitId: 'lobito_dodgeball', count: 1 }, { at: 6.0, unitId: 'lobito_dodgeball', count: 1 }, { at: 8.0 , unitId: 'lobito_patinador', count: 1, logMsg: '¡Si aguantaste al primero, aquí van otros más!' }, { at: 8.5, unitId: 'lobito_patinador', count: 1 }, { at: 9.0, unitId: 'lobito_pa tinador', count: 1 }, { at: 11.0, unitId: 'lobito_resortero', count: 1 }, { at: 12.0, unitId: 'lobito_dodgeball', count: 1 }, { at: 13.0, unitId: 'lobito_resortero', count: 1 }] }  },
-{ chapter: 1, stage: 4, name: 'Crash, Slam  & Slice', acronym: 'CSS', theme: 'on_the_streets', trackKey: 'on_the_streets', arenaLengthStuds: 130, description: '¡Choque, martillazo y corte! Protege bien a tus backliners para  frenar a los rápidos y aguanta el martillo AoE de Lobito Demoledor (x3 DMG vs estructuras y base). Al ganar podrás reclutarlo por 3000 ¢.', rewardCoins: 4500, replayCoins: 1400, sh opUnlockAvailable: 'lobito_demoledor', enemyMultiplier: 1.0, enemyBase: { hp: 1450, maxHp: 1450 }, allyBase: { hp: 800, maxHp: 800 }, fieldLimits: { maxEnemiesInField: 14, perUnitL imit: { lobito_demoledor: 2, lobito_ragefuel: 2, lobito_dodgeball: 2, kitsunito_ninja: 2 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 49.0, events: [{ at: 3.0, unitId : 'lobito_patinador', count: 1, logMsg: '¡Ráfaga inicial! Lobito Patinador arranca y llegan más detrás.' }, { at: 3.5, unitId: 'lobito_patinador', count: 1 }, { at: 4.1, unitId: 'l obito_ragefuel', count: 1 }, { at: 9.0, unitId: 'lobito_dodgeball', count: 1, logMsg: '¡2 Lobitos Dodgeball y 1 Kitsunito Ninja entran en ráfaga!' }, { at: 9.6, unitId: 'lobito_dod geball', count: 1 }, { at: 10.2, unitId: 'kitsunito_ninja', count: 1 }, { at: 16.0, unitId: 'lobito_espadachin', count: 1, logMsg: '¡Espadachines, Lobito Demoledor y Ragefuel avanz an en ráfaga!' }, { at: 16.5, unitId: 'lobito_espadachin', count: 1 }, { at: 17.2, unitId: 'lobito_demoledor', count: 1 }, { at: 17.9, unitId: 'lobito_ragefuel', count: 1 }, { at:  25.0, unitId: 'lobito_ragefuel', count: 1, logMsg: '¡Giro de ritmo: doble Lobito Ragefuel y 1 Espadachín!' }, { at: 25.6, unitId: 'lobito_ragefuel', count: 1 }, { at: 26.2, unitId:  'lobito_espadachin', count: 1 }, { at: 33.0, unitId: 'lobito_patinador', count: 1, logMsg: '¡2 Patinadores y 1 Lobito Demoledor entran en ráfaga!' }, { at: 33.5, unitId: 'lobito_p atinador', count: 1 }, { at: 34.2, unitId: 'lobito_demoledor', count: 1 }, { at: 41.0, unitId: 'kitsunito_ninja', count: 1, logMsg: '¡Kitsunito Ninja, 2 Dodgeball y 1 Espadachín ci erran la tanda!' }, { at: 41.6, unitId: 'lobito_dodgeball', count: 1 }, { at: 42.2, unitId: 'lobito_dodgeball', count: 1 }, { at: 42.8, unitId: 'lobito_espadachin', count: 1 }] } } ,
-{ chapter: 1, stage: 5, name: 'The Four Horsemen of Skating', acronym: '4HS', theme: 'on_the_streets', trackKey: 'its_challenge_time', arenaLengthStuds: 140, description: '¡El ex amen final del Chapter 1! Los 4 Jinetes del Patinaje (Patinador, Ragefuel, Herboost y Trickpound) entran en escena. Sobrevive a su sinergia destructiva.', rewardCoins: 5500, replay Coins: 1700, firstClearExtras: { wolfilletes: 50 }, enemyMultiplier: 1.0, enemyBase: { hp: 1600, maxHp: 1600 }, allyBase: { hp: 900, maxHp: 900 }, fieldLimits: { maxEnemiesInField:  16, perUnitLimit: { lobito_patinador: 3, lobito_ragefuel: 2, lobito_trickpound: 1, kitsunito_ninja: 2 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 60.0, events: [{ a t: 2.0, unitId: 'lobito_patinador', count: 1, logMsg: '¡El primer Jinete entra rodando!' }, { at: 8.0, unitId: 'lobito_ragefuel', count: 1, logMsg: '¡Ragefuel acelera su ritmo!' },  { at: 14.0, unitId: 'lobito_patinador', count: 2 }, { at: 20.0, unitId: 'lobito_ragefuel', count: 1 }, { at: 30.0, unitId: 'lobito_trickpound', count: 1, logMsg: '⚠️ ¡TRICKPOUND E NTRA EN ESCENA! Cuidado con sus saltos.' }, { at: 35.0, unitId: 'lobito_herboost', count: 1, logMsg: '💚 ¡HERBOOST ENEMIGO DETECTADO! Prioriza eliminarlo.' }, { at: 42.0, unitId: ' lobito_patinador', count: 3 }, { at: 48.0, unitId: 'lobito_ragefuel', count: 2 }, { at: 55.0, unitId: 'kitsunito_ninja', count: 2 }] } }
+  { chapter: 1, stage: 1, name: 'End Of Beginning', theme: 'on_the_streets', trackKey: 'on_the_streets', arenaLengthStuds: 90, description: 'Primera etapa de The Battle Begins: Lobitos, un Obrero y el debut del temible Lobito Paintball (Rango 30). Al vencerlo podrás reclutarlo por 400 ¢.', rewardCoins: 3000, replayCoins: 900, shopUnlockAvailable: 'lobito_paintball', enemyMultiplier: 1.0, enemyBase: { hp: 900, maxHp: 900 }, allyBase: { hp: 650, maxHp: 650 }, fieldLimits: { maxEnemiesInField: 10, perUnitLimit: { lobito_paintball: 1 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 13.0, events: [{ at: 3.0, unitId: 'lobito', count: 1 }, { at: 4.0, unitId: 'lobito', count: 1 }, { at: 6.0, unitId: 'lobito_obrero', count: 1 }, { at: 10.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 10.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 11.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 13.0, unitId: 'lobito_paintball', count: 1, logMsg: '¡Lobito Paintball entra en escena! Cuidado: dispara desde 30 studs.' }] } },
+  { chapter: 1, stage: 2, name: 'Painting Walls', theme: 'on_the_streets', trackKey: 'on_the_streets', arenaLengthStuds: 105, description: 'El vecindario se llena de trazos y paredes: Cachorritos Traviesos en ráfaga, Lobito Obrero con su Pared de Concreto y Lobito Paintball al 100% de stats.', rewardCoins: 3600, replayCoins: 1100, enemyMultiplier: 1.0, enemyBase: { hp: 1100, maxHp: 1100 }, allyBase: { hp: 700, maxHp: 700 }, fieldLimits: { maxEnemiesInField: 12, perUnitLimit: { lobito_obrero: 2, lobito_paintball: 2 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 18.0, events: [{ at: 2.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 3.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 3.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 6.0, unitId: 'lobito_obrero', count: 1, logMsg: '¡Lobito Obrero llega listo para levantar paredes!' }, { at: 9.5, unitId: 'cachorrito_travieso', count: 1 }, { at: 10.0, unitId: 'cachorrito_travieso', count: 1 }, { at: 13.0, unitId: 'lobito_paintball', count: 1, logMsg: '¡Lobito Paintball toma posición desde lejos!' }, { at: 15.5, unitId: 'lobito_obrero', count: 1 }, { at: 18.0, unitId: 'lobito_paintball', count: 1 }] } },
+  { chapter: 1, stage: 3, name: 'Keep Rolling', theme: 'on_the_streets', trackKey: 'on_the_streets', arenaLengthStuds: 120, description: '¡No pares de rodar! Lobito Patinador debuta al 100% de stats en 120 studs (se empuja 4 studs atrás y empuja al rival 8 studs al chocar), respaldado por Dodgeball y Resortero.', rewardCoins: 4000, replayCoins: 1250, enemyMultiplier: 1.0, enemyBase: { hp: 1250, maxHp: 1250 }, allyBase: { hp: 750, maxHp: 750 }, fieldLimits: { maxEnemiesInField: 14, perUnitLimit: { lobito_dodgeball: 4, lobito_resortero: 3 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 16.0, events: [{ at: 0.0, unitId: 'lobito_patinador', count: 1, logMsg: '¡Lobito Patinador entra rodando desde el segundo 0!' }, { at: 3.0, unitId: 'lobito_dodgeball', count: 1 }, { at: 4.5, unitId: 'lobito_dodgeball', count: 1 }, { at: 6.0, unitId: 'lobito_dodgeball', count: 1 }, { at: 8.0, unitId: 'lobito_patinador', count: 1, logMsg: '¡Si aguantaste al primero, aquí van otros más!' }, { at: 8.5, unitId: 'lobito_patinador', count: 1 }, { at: 9.0, unitId: 'lobito_patinador', count: 1 }, { at: 11.0, unitId: 'lobito_resortero', count: 1 }, { at: 12.0, unitId: 'lobito_dodgeball', count: 1 }, { at: 13.0, unitId: 'lobito_resortero', count: 1 }] } },
+  { chapter: 1, stage: 4, name: 'Crash, Slam & Slice', acronym: 'CSS', theme: 'on_the_streets', trackKey: 'on_the_streets', arenaLengthStuds: 130, description: '¡Choque, martillazo y corte! Protege bien a tus backliners para frenar a los rápidos y aguanta el martillo AoE de Lobito Demoledor (x3 DMG vs estructuras y base). Al ganar podrás reclutarlo por 3000 ¢.', rewardCoins: 4500, replayCoins: 1400, shopUnlockAvailable: 'lobito_demoledor', enemyMultiplier: 1.0, enemyBase: { hp: 1450, maxHp: 1450 }, allyBase: { hp: 800, maxHp: 800 }, fieldLimits: { maxEnemiesInField: 14, perUnitLimit: { lobito_demoledor: 2, lobito_ragefuel: 2, lobito_dodgeball: 2, kitsunito_ninja: 2 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 49.0, events: [{ at: 3.0, unitId: 'lobito_patinador', count: 1, logMsg: '¡Ráfaga inicial! Lobito Patinador arranca y llegan más detrás.' }, { at: 3.5, unitId: 'lobito_patinador', count: 1 }, { at: 4.1, unitId: 'lobito_ragefuel', count: 1 }, { at: 9.0, unitId: 'lobito_dodgeball', count: 1, logMsg: '¡2 Lobitos Dodgeball y 1 Kitsunito Ninja entran en ráfaga!' }, { at: 9.6, unitId: 'lobito_dodgeball', count: 1 }, { at: 10.2, unitId: 'kitsunito_ninja', count: 1 }, { at: 16.0, unitId: 'lobito_espadachin', count: 1, logMsg: '¡Espadachines, Lobito Demoledor y Ragefuel avanzan en ráfaga!' }, { at: 16.5, unitId: 'lobito_espadachin', count: 1 }, { at: 17.2, unitId: 'lobito_demoledor', count: 1 }, { at: 17.9, unitId: 'lobito_ragefuel', count: 1 }, { at: 25.0, unitId: 'lobito_ragefuel', count: 1, logMsg: '¡Giro de ritmo: doble Lobito Ragefuel y 1 Espadachín!' }, { at: 25.6, unitId: 'lobito_ragefuel', count: 1 }, { at: 26.2, unitId: 'lobito_espadachin', count: 1 }, { at: 33.0, unitId: 'lobito_patinador', count: 1, logMsg: '¡2 Patinadores y 1 Lobito Demoledor entran en ráfaga!' }, { at: 33.5, unitId: 'lobito_patinador', count: 1 }, { at: 34.2, unitId: 'lobito_demoledor', count: 1 }, { at: 41.0, unitId: 'kitsunito_ninja', count: 1, logMsg: '¡Kitsunito Ninja, 2 Dodgeball y 1 Espadachín cierran la tanda!' }, { at: 41.6, unitId: 'lobito_dodgeball', count: 1 }, { at: 42.2, unitId: 'lobito_dodgeball', count: 1 }, { at: 42.8, unitId: 'lobito_espadachin', count: 1 }] } },
+  { chapter: 1, stage: 5, name: 'The Four Horsemen of Skating', acronym: '4HS', theme: 'on_the_streets', trackKey: 'its_challenge_time', arenaLengthStuds: 140, description: '¡El examen final del Chapter 1! Los 4 Jinetes del Patinaje (Patinador, Ragefuel, Herboost y Trickpound) entran en escena. Sobrevive a su sinergia destructiva.', rewardCoins: 5500, replayCoins: 1700, firstClearExtras: { wolfilletes: 50 }, enemyMultiplier: 1.0, enemyBase: { hp: 1600, maxHp: 1600 }, allyBase: { hp: 900, maxHp: 900 }, fieldLimits: { maxEnemiesInField: 16, perUnitLimit: { lobito_patinador: 3, lobito_ragefuel: 2, lobito_trickpound: 1, kitsunito_ninja: 2 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 60.0, events: [{ at: 2.0, unitId: 'lobito_patinador', count: 1, logMsg: '¡El primer Jinete entra rodando!' }, { at: 8.0, unitId: 'lobito_ragefuel', count: 1, logMsg: '¡Ragefuel acelera su ritmo!' }, { at: 14.0, unitId: 'lobito_patinador', count: 2 }, { at: 20.0, unitId: 'lobito_ragefuel', count: 1 }, { at: 30.0, unitId: 'lobito_trickpound', count: 1, logMsg: '⚠️ ¡TRICKPOUND ENTRA EN ESCENA! Cuidado con sus saltos.' }, { at: 35.0, unitId: 'lobito_herboost', count: 1, logMsg: '💚 ¡HERBOOST ENEMIGO DETECTADO! Prioriza eliminarlo.' }, { at: 42.0, unitId: 'lobito_patinador', count: 3 }, { at: 48.0, unitId: 'lobito_ragefuel', count: 2 }, { at: 55.0, unitId: 'kitsunito_ninja', count: 2 }] } }
 ];
-const SAVE_KEY = 'battle_wolfies_save_v8 ';
-const defaultShopUpgrades = () = > ({ strongerGeneratorLevel: 0, bagCapacityLevel: 0, budgetBoostLevel: 0, ballistaTower: false, investorGenerator: false, hammerTower: false, nextGenGenerator: false });
-const defa ultUnitLevels = () = > ({
-lobito: 1, lobito_obrero: 1, lobito_espadachin: 1, lobito_resortero: 1, lobito_bateador: 1,
-lobito_vagabundo: 1, lobito_primitivo: 1, lobita_daga_agil: 1, lobito_katana: 1,
-lo bito_dodgeball: 1, lobito_paintball: 1, lobito_patinador: 1, lobito_demoledor: 1,
-lobito_ragefuel: 1, lobito_herboost: 1, lobito_trickpound: 1, lil_steelfang: 1,
-lobito_callejero:  1, lobita_volleyball: 1, lobito_trainee: 1, gamma_w: 1,
-lobito_medico: 1,
-mini_tanque_dextroyer: 1, // ✅ NUEVO
-cachorrito_obrero: 1,     // ✅ NUEVO (Tripulación)
-cachorro_demoledor : 1,    // ✅ NUEVO (Tripulación)
-cachorrito_asaltante: 1,  // ✅ NUEVO (Tripulación)
-cachorrito_granadero: 1,  // ✅ NUEVO (Tripulación)
-cachorrito_elfo: 1,
-lobito_regalo_sorpresa: 1 
+const SAVE_KEY = 'battle_wolfies_save_v8';
+const defaultShopUpgrades = () => ({ strongerGeneratorLevel: 0, bagCapacityLevel: 0, budgetBoostLevel: 0, ballistaTower: false, investorGenerator: false, hammerTower: false, nextGenGenerator: false });
+const defaultUnitLevels = () => ({
+  lobito: 1, lobito_obrero: 1, lobito_espadachin: 1, lobito_resortero: 1, lobito_bateador: 1,
+  lobito_vagabundo: 1, lobito_primitivo: 1, lobita_daga_agil: 1, lobito_katana: 1,
+  lobito_dodgeball: 1, lobito_paintball: 1, lobito_patinador: 1, lobito_demoledor: 1,
+  lobito_ragefuel: 1, lobito_herboost: 1, lobito_trickpound: 1, lil_steelfang: 1,
+  lobito_callejero: 1, lobita_volleyball: 1, lobito_trainee: 1, gamma_w: 1,
+  lobito_medico: 1,
+  mini_tanque_dextroyer: 1,
+  cachorrito_obrero: 1,
+  cachorro_demoledor: 1,
+  cachorrito_asaltante: 1,
+  cachorrito_granadero: 1,
+  cachorrito_elfo: 1,
+  lobito_regalo_sorpresa: 1
 });
-const defaultSave = () = > ({
-wolfichas: 200, normalWhistles: 0, goldenWhistles: 0, wolfilletes: 0, // ✅ AÑADIDO goldenWhistles
-maxLoadoutSlots: 4, unlockedAllies: ['lobito'], loadout: ['lobito'],
-unitLeve ls: defaultUnitLevels(), shopUpgrades: defaultShopUpgrades(),
-clearedStages: [], dailyStreak: 0,
-gachaPity: { destruyelo_todo: 0, normal_banner: 0 }, // ✅ NUEVO
-masteryProgress: {  lobito_callejero: { surviveCompletions: 0, enemyLobitosDefeatedByLobito: 0, totalDamageDealt: 0 } },
-lastDailyClaimDate: null
+const defaultSave = () => ({
+  wolfichas: 200, normalWhistles: 0, goldenWhistles: 0, wolfilletes: 0,
+  maxLoadoutSlots: 4, unlockedAllies: ['lobito'], loadout: ['lobito'],
+  unitLevels: defaultUnitLevels(), shopUpgrades: defaultShopUpgrades(),
+  clearedStages: [], dailyStreak: 0,
+  gachaPity: { destruyelo_todo: 0, normal_banner: 0 },
+  masteryProgress: { lobito_callejero: { surviveCompletions: 0, enemyLobitosDefeatedByLobito: 0, totalDamageDealt: 0 } },
+  lastDailyClaimDate: null
 });
 let saveData = loadSave();
-let unitDB = { allies:  {}, enemies: {} };
+let unitDB = { allies: {}, enemies: {} };
 let audioEnabled = false;
 let currentTrackKey = null;
 let currentAudioObj = null;
 let sceneAnimId = null;
-const campState = { activeTab: 'All', sortBy: null, sor tDir: 'desc', onlyUnlocked: false, specialties: new Set() };
+const campState = { activeTab: 'All', sortBy: null, sortDir: 'desc', onlyUnlocked: false, specialties: new Set() };
+
 function loadSave() {
-try {
-const raw = localStorage.getItem(SAVE_KEY);
-if (!raw) return defaultSave();
-const parsed = JSON.parse(raw);
-return {
-...defaultSave(), ...parsed,
-maxLoadoutSlots: parsed.maxLoadoutSlots || 4,
-unlockedAllies: Array.from(new Set(['lobito', ...(parsed.unlockedAllies || [])])),
-unitLevels: { ...defaultUnitLevels(), ...(parsed.unitLevels || {}) },
-shopUpgrades: { ...defaultShopUpgrades(), ...(parsed.shopUpgrades || {}) },
-dailyStreak: Number.isFinite(parsed.dailyStreak) ? parsed.dailyStreak : 0,
-goldenWhistles: Number.isFinite(parsed.goldenWhistles) ? parsed.goldenWhistles : 0, // ✅ NUEVO
-gachaPity: { destruyelo_todo: 0, normal_banner: 0, ...(parsed.gachaPity || {}) }, // ✅ NUEVO
-masteryProgress: { lobito_callejero: { surviveCompletions: Number.isFinite(parsed.masteryProgress?.lobito_callejero?.surviveCompletions) ? parsed.masteryProgress.lobito_callejero.surviveCompletions : 0, enemyLobitosDefeatedByLobito: Number.isFinite(parsed.masteryProgress?.lobito_callejero?.enemyLobitosDefeatedByLobito) ? parsed.masteryProgress.lobito_callejero.enemyLobitosDefeatedByLobito : 0, totalDamageDealt: Number.isFinite(parsed.masteryProgress?.lobito_callejero?.totalDamageDealt) ? parsed.masteryProgress.lobito_callejero.totalDamageDealt : 0 } },
-lastDailyClaimDate: parsed.lastDailyClaimDate || null
-};
-} catch () { return defaultSave(); }
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return defaultSave();
+    const parsed = JSON.parse(raw);
+    return {
+      ...defaultSave(), ...parsed,
+      maxLoadoutSlots: parsed.maxLoadoutSlots || 4,
+      unlockedAllies: Array.from(new Set(['lobito', ...(parsed.unlockedAllies || [])])),
+      unitLevels: { ...defaultUnitLevels(), ...(parsed.unitLevels || {}) },
+      shopUpgrades: { ...defaultShopUpgrades(), ...(parsed.shopUpgrades || {}) },
+      dailyStreak: Number.isFinite(parsed.dailyStreak) ? parsed.dailyStreak : 0,
+      goldenWhistles: Number.isFinite(parsed.goldenWhistles) ? parsed.goldenWhistles : 0,
+      gachaPity: { destruyelo_todo: 0, normal_banner: 0, ...(parsed.gachaPity || {}) },
+      masteryProgress: { lobito_callejero: { surviveCompletions: Number.isFinite(parsed.masteryProgress?.lobito_callejero?.surviveCompletions) ? parsed.masteryProgress.lobito_callejero.surviveCompletions : 0, enemyLobitosDefeatedByLobito: Number.isFinite(parsed.masteryProgress?.lobito_callejero?.enemyLobitosDefeatedByLobito) ? parsed.masteryProgress.lobito_callejero.enemyLobitosDefeatedByLobito : 0, totalDamageDealt: Number.isFinite(parsed.masteryProgress?.lobito_callejero?.totalDamageDealt) ? parsed.masteryProgress.lobito_callejero.totalDamageDealt : 0 } },
+      lastDailyClaimDate: parsed.lastDailyClaimDate || null
+    };
+  } catch (_) { return defaultSave(); }
 }
-function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch () {} updateCurrencyUI(); }
+function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (_) {} updateCurrencyUI(); }
+
 // =========================================================
 // CATEGORÍAS, ESPECIALIDADES Y GACHA
 // =========================================================
-function getUnitCate gory(unit) {
-if (!unit) return 'Adventure';
-if (unit.category  & & UNIT_CATEGORIES.includes(unit.category)) return unit.category;
-if (unit.rarity === 'Común' || unit.rarity === 'Common') return 'Common';
-if (unit.rarity === 'Especial' || unit.ra rity === 'Rare') return 'Rare';
-if (unit.rarity === 'Epic') return 'Epic';
-if (unit.rarity === 'Legendary') return 'Legendary';
-if (unit.rarity === 'Mythic') return 'Mythic';
-if (u nit.rarity === 'Special') return 'Special';
-return 'Adventure';
+function getUnitCategory(unit) {
+  if (!unit) return 'Adventure';
+  if (unit.category && UNIT_CATEGORIES.includes(unit.category)) return unit.category;
+  if (unit.rarity === 'Común' || unit.rarity === 'Common') return 'Common';
+  if (unit.rarity === 'Especial' || unit.rarity === 'Rare') return 'Rare';
+  if (unit.rarity === 'Epic') return 'Epic';
+  if (unit.rarity === 'Legendary') return 'Legendary';
+  if (unit.rarity === 'Mythic') return 'Mythic';
+  if (unit.rarity === 'Special') return 'Special';
+  return 'Adventure';
 }
 function normalizeSpecialtyKey(raw) {
-if (!raw || typeof raw !== 'string') return null;
-const k = raw.toLowerCase( ).trim();
-if (k === 'neutral' || k === 'neutro') return 'neutral';
-if (k === 'traitless' || k === 'sin rasgos') return 'traitless';
-if (k === 'red' || k === 'rojos' || k === 'rojo' ) return 'red';
-if (k === 'dark' || k === 'black' || k === 'oscuros' || k === 'oscuro') return 'dark';
-if (k === 'angel' || k === 'angeles' || k === 'ángeles' || k === 'angelical')  return 'angel';
-if (k === 'zombie' || k === 'zombies' || k === 'zombi') return 'zombie';
-return null;
+  if (!raw || typeof raw !== 'string') return null;
+  const k = raw.toLowerCase().trim();
+  if (k === 'neutral' || k === 'neutro') return 'neutral';
+  if (k === 'traitless' || k === 'sin rasgos') return 'traitless';
+  if (k === 'red' || k === 'rojos' || k === 'rojo') return 'red';
+  if (k === 'dark' || k === 'black' || k === 'oscuros' || k === 'oscuro') return 'dark';
+  if (k === 'angel' || k === 'angeles' || k === 'ángeles' || k === 'angelical') return 'angel';
+  if (k === 'zombie' || k === 'zombies' || k === 'zombi') return 'zombie';
+  return null;
 }
 function getUnitSpecialties(unit) {
-const specs = new Set();
-const rawList  = [...(Array.isArray(unit?.specialties) ? unit.specialties : []), ...(Array.isArray(unit?.antiTraits) ? unit.antiTraits : []), ...(Array.isArray(unit?.traits) ? unit.traits : [])]; 
-rawList.forEach((item) = > { const norm = normalizeSpecialtyKey(item); if (norm) specs.add(norm); });
-if (unit?.antiZombieMode === 'normal_damage_no_revive' || unit?.cannotBecomeZombie) specs.add('zombie') ;
-if (specs.size === 0) specs.add('neutral');
-return Array.from(specs);
+  const specs = new Set();
+  const rawList = [...(Array.isArray(unit?.specialties) ? unit.specialties : []), ...(Array.isArray(unit?.antiTraits) ? unit.antiTraits : []), ...(Array.isArray(unit?.traits) ? unit.traits : [])];
+  rawList.forEach((item) => { const norm = normalizeSpecialtyKey(item); if (norm) specs.add(norm); });
+  if (unit?.antiZombieMode === 'normal_damage_no_revive' || unit?.cannotBecomeZombie) specs.add('zombie');
+  if (specs.size === 0) specs.add('neutral');
+  return Array.from(specs);
 }
-function getSpecialtyLabel(specKey) { const found = CAMP_SPECIALTY_OPTIONS.find((opt) = > opt.key === specKey); return found ? found.label : specKey; }
+function getSpecialtyLabel(specKey) { const found = CAMP_SPECIALTY_OPTIONS.find((opt) => opt.key === specKey); return found ? found.label : specKey; }
 function unitMatchesSpecialtyFilter(unit, selectedSpecs) {
-if (!selectedSpecs || selectedSpecs.size === 0) return tr ue;
-const unitSpecs = getUnitSpecialties(unit);
-const nonNeutralCount = unitSpecs.filter((s) = > s !== 'neutral').length;
-const isMulti = nonNeutralCount  >= 2 || unitSpecs.length  >= 2;
-return Array.from(selectedSpecs).some((filterKey) = > { if (filterKey === 'multi') return isMulti; return unitSpecs.includes(filterKey); });
+  if (!selectedSpecs || selectedSpecs.size === 0) return true;
+  const unitSpecs = getUnitSpecialties(unit);
+  const nonNeutralCount = unitSpecs.filter((s) => s !== 'neutral').length;
+  const isMulti = nonNeutralCount >= 2 || unitSpecs.length >= 2;
+  return Array.from(selectedSpecs).some((filterKey) => { if (filterKey === 'multi') return isMulti; return unitSpecs.includes(filterKey); });
 }
-function getUnitDps(stats) { const reload = Math.max(0.05, Number(stats?.reload) || 1); r eturn Math.round(((Number(stats?.atk) || 0) / reload) * 10) / 10; }
-function isGachaCategory(category) { return ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'].includes(category) ; }
-function getGachaUnitWeight(unit) { if (typeof unit?.gachaWeight === 'number') return unit.gachaWeight; const cat = getUnitCategory(unit); return GACHA_CATEGORY_WEIGHTS[cat] ||  0; }
+function getUnitDps(stats) { const reload = Math.max(0.05, Number(stats?.reload) || 1); return Math.round(((Number(stats?.atk) || 0) / reload) * 10) / 10; }
+function isGachaCategory(category) { return ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'].includes(category); }
+function getGachaUnitWeight(unit) { if (typeof unit?.gachaWeight === 'number') return unit.gachaWeight; const cat = getUnitCategory(unit); return GACHA_CATEGORY_WEIGHTS[cat] || 0; }
 function getEligibleLilSteelfangSummonPool(summoner) {
-const unlockedSet = new Set(saveData.unlockedAllies || []);
-return Object.values(unitDB.allies).filter((u) = > { if (!u || u.id === summoner?.id) return false; if (u.isLilBoss) return false; return unlockedSet.has(u.id); });
+  const unlockedSet = new Set(saveData.unlockedAllies || []);
+  return Object.values(unitDB.allies).filter((u) => { if (!u || u.id === summoner?.id) return false; if (u.isLilBoss) return false; return unlockedSet.has(u.id); });
 }
 // =========================================================
 // RECOMPENSAS DIARIAS (CICLO DE 7 DÍAS)
 // =========================================================
-function getLocal DateKey(date = new Date()) { const y = date.getFullYear(); const m = String(date.getMonth() + 1).padStart(2, '0'); const d = String(date.getDate()).padStart(2, '0'); return  `${y}-${m}-${d}` ; }
+function getLocalDateKey(date = new Date()) { const y = date.getFullYear(); const m = String(date.getMonth() + 1).padStart(2, '0'); const d = String(date.getDate()).padStart(2, '0'); return `${y}-${m}-${d}`; }
 function canClaimDailyReward() { return saveData.lastDailyClaimDate !== getLocalDateKey(); }
-function getNextDailyReward() { const nextDay = saveData.dailyStreak  >= DAILY_REWARDS.length ? 1 : saveData.dailyStreak + 1; return DAILY_REWARDS[nextDay - 1]; }
+function getNextDailyReward() { const nextDay = saveData.dailyStreak >= DAILY_REWARDS.length ? 1 : saveData.dailyStreak + 1; return DAILY_REWARDS[nextDay - 1]; }
 function updateDailyBadgeUI() {
-const badge = document.getElementById('daily-badge');
-i f (!badge) return;
-const available = canClaimDailyReward();
-if (available) { badge.textContent = '!'; badge.classList.remove('claimed'); } else { badge.textContent =  `${saveData.dailyStreak}/7` ; badge.classList.add('claimed'); }
+  const badge = document.getElementById('daily-badge');
+  if (!badge) return;
+  const available = canClaimDailyReward();
+  if (available) { badge.textContent = '!'; badge.classList.remove('claimed'); } else { badge.textContent = `${saveData.dailyStreak}/7`; badge.classList.add('claimed'); }
 }
 function openDailyRewardModal(onClose = null) {
-const scheduleSummary = DAILY_REWARDS.map((r) = > { const marker = r.day === saveData.dailyStreak  & & !canClaimDailyReward() ? ' [Reclamado hoy]' : ''; return  `Día ${r.day}: ${r.wolfilletes} Wolfilletes + ${r.normalWhistles} Silbato${r.normalWhistles === 1 ? '' : 's'}${marker}` ; }).join('\n');
-if (!canClaimDailyReward()) { showModal( `Recompensas Diarias (Día ${saveData.dailyStreak}/7 completado)` ,  `Ya reclamaste la recompensa de hoy.\nCalendario semanal:\n${scheduleSummary}` , onClose); return; }
-const reward = getNextDailyReward();
-saveData.dailyStreak = reward.day; saveData.lastDailyClaimDate = getLocalDateKey(); saveData.wolfilletes += reward.wolfil letes; saveData.normalWhistles += reward.normalWhistles; persistSave();
-showModal( `¡Recompensa Diaria — Día ${reward.day}/7!` ,  `Recibiste +${reward.wolfilletes} Wolfilletes y +${reward.normalWhistles} Silbato${reward.normalWhistles === 1 ? '' : 's'} Normal${reward.normalWhistles === 1 ? '' : 'es'}.\nCalendario semanal:\n${scheduleSummary}` , onClose);
+  const scheduleSummary = DAILY_REWARDS.map((r) => { const marker = r.day === saveData.dailyStreak && !canClaimDailyReward() ? ' [Reclamado hoy]' : ''; return `Día ${r.day}: ${r.wolfilletes} Wolfilletes + ${r.normalWhistles} Silbato${r.normalWhistles === 1 ? '' : 's'}${marker}`; }).join('\n');
+  if (!canClaimDailyReward()) { showModal(`Recompensas Diarias (Día ${saveData.dailyStreak}/7 completado)`, `Ya reclamaste la recompensa de hoy.\nCalendario semanal:\n${scheduleSummary}`, onClose); return; }
+  const reward = getNextDailyReward();
+  saveData.dailyStreak = reward.day; saveData.lastDailyClaimDate = getLocalDateKey(); saveData.wolfilletes += reward.wolfilletes; saveData.normalWhistles += reward.normalWhistles; persistSave();
+  showModal(`¡Recompensa Diaria — Día ${reward.day}/7!`, `Recibiste +${reward.wolfilletes} Wolfilletes y +${reward.normalWhistles} Silbato${reward.normalWhistles === 1 ? '' : 's'} Normal${reward.normalWhistles === 1 ? '' : 'es'}.\nCalendario semanal:\n${scheduleSummary}`, onClose);
 }
 function updateCurrencyUI() {
-document.getElementById('wallet-chapters').textContent = saveData.wolfichas;
-document.getElementById('wallet-hub').textContent = saveDat a.wolfichas;
-document.getElementById('tickets-chapters').textContent = saveData.normalWhistles;
-document.getElementById('tickets-hub').textContent = saveData.normalWhistles;
-docume nt.getElementById('bills-chapters').textContent = saveData.wolfilletes;
-document.getElementById('bills-hub').textContent = saveData.wolfilletes;
-const invTickets = document.getElem entById('inv-tickets'); const invBills = document.getElementById('inv-bills');
-if (invTickets) invTickets.textContent = saveData.normalWhistles; if (invBills) invBills.textContent  = saveData.wolfilletes;
-const whistleBtn = document.getElementById('btn-use-whistle'); if (whistleBtn) whistleBtn.disabled = saveData.normalWhistles  <= 0;
-const maxSlotsEl = document.getElementById('max-slots-label'); if (maxSlotsEl) maxSlotsEl.textContent = saveData.maxLoadoutSlots;
-updateDailyBadgeUI();
-if (typeof updateMailb oxBadgeUI === 'function') updateMailboxBadgeUI();
+  document.getElementById('wallet-chapters').textContent = saveData.wolfichas;
+  document.getElementById('wallet-hub').textContent = saveData.wolfichas;
+  document.getElementById('tickets-chapters').textContent = saveData.normalWhistles;
+  document.getElementById('tickets-hub').textContent = saveData.normalWhistles;
+  document.getElementById('bills-chapters').textContent = saveData.wolfilletes;
+  document.getElementById('bills-hub').textContent = saveData.wolfilletes;
+  const invTickets = document.getElementById('inv-tickets'); const invBills = document.getElementById('inv-bills');
+  if (invTickets) invTickets.textContent = saveData.normalWhistles; if (invBills) invBills.textContent = saveData.wolfilletes;
+  const whistleBtn = document.getElementById('btn-use-whistle'); if (whistleBtn) whistleBtn.disabled = saveData.normalWhistles <= 0;
+  const maxSlotsEl = document.getElementById('max-slots-label'); if (maxSlotsEl) maxSlotsEl.textContent = saveData.maxLoadoutSlots;
+  updateDailyBadgeUI();
+  if (typeof updateMailboxBadgeUI === 'function') updateMailboxBadgeUI();
 }
 // =========================================================
 // GESTOR DE AUDIO (CON FORCEPLAY PARA ETAPAS INTENSAS / JEFES)
@@ -567,7 +480,7 @@ const totalWeight = pool.reduce((acc, item) = > acc + item.weight, 0); let r = M
 for (const entry of pool) { r -= entry.weight; if (r  <= 0) return unitDB.allies[entry.unitId] || FALLBACK_UNITS.allies[entry.unitId]; }
 return unitDB.allies.lobito_vagabundo || FALLBACK_UNITS.allies.lobito_vagabundo;
 }
-function getCa llejeroMasteryState() {
+function getCallejeroMasteryState() {
 if (!saveData.masteryProgress) saveData.masteryProgress = { lobito_callejero: { surviveCompletions: 0, enemyLobitosDefeatedByLobito: 0, totalDamageDealt: 0  } };
 if (!saveData.masteryProgress.lobito_callejero) saveData.masteryProgress.lobito_callejero = { surviveCompletions: 0, enemyLobitosDefeatedByLobito: 0, totalDamageDealt: 0 };
 co nst m = saveData.masteryProgress.lobito_callejero;
@@ -604,7 +517,7 @@ if (hasAliveLobito) { battle.lobitoStreakTimer = (battle.lobitoStreakTimer || 0)
  async function loadAllUnits() {
 const statusEl = document.getElementById('load-status'); if (statusEl) statusEl.textContent = 'Cargando unidades a alta velocidad...';
 try {
-const l oadPromises = [];
+const loadPromises = [];
 for (const [faction, entries] of Object.entries(UNIT_PATHS)) {
 for (const [id, path] of Object.entries(entries)) {
 loadPromises.push(fetch(path).then(res = > { if (!res.ok) throw new Error( `HTTP ${res.status} en ${path}` ); return res.json(); }).then(loaded = > { const fallback = FALLBACK_UNITS[faction]?.[id] || {}; unitDB[faction][id] = { ...fallback, ...loaded, stats: { ...(fallback.stats || {}), ...(loaded.stats || {}) }, icons: { .. .(fallback.icons || DEFAULT_STAT_ICONS), ...(loaded.icons || {}) } }; }).catch(err = > { console.warn( `⚠️ Fallback usado para ${id}:` , err.message); unitDB[faction][id] = JSON.parse(JSON.stringify(fallback)); }));
@@ -613,7 +526,7 @@ loadPromises.push(fetch(path).then(res = > { if (!res.ok) throw new Error( `HTTP
 await Promise.all(loadPromises);
 if (statusEl) statusEl.textContent =  `✅ ${Object.keys(unitDB.allies).length + Object.keys(unitDB.enemies).length} unidades cargadas en paralelo.` ;
 console.log( `🐺 UnitDB lista: ${Object.keys(unitDB.allies).length} aliados, ${Object.keys(unitDB.enemies).length} enemigos` );
-} catch (err) { console.error('❌ Error crítico en carga:', err); if (statusEl) statusEl.textContent = 'Error en carga. Usando fallbacks.'; unitDB = JSON.parse(JSON.stringify(FAL LBACK_UNITS)); }
+} catch (err) { console.error('❌ Error crítico en carga:', err); if (statusEl) statusEl.textContent = 'Error en carga. Usando fallbacks.'; unitDB = JSON.parse(JSON.stringify(FALLBACK_UNITS)); }
 }
 // =========================================================
 // MODALES Y ANIMACIONES ESPECIALES (SILBATO + SLOTS 4 -> 5)
@@ -769,37 +682,32 @@ const canvas = document.getElementById('battle-canvas'); const ctx = canvas.getC
 const REFERENCE_STUDS = 100; const MIN_ZOOM = 0.78; const MAX_ZOOM = 1.35; const STUD_TO_PX = 8.0; const RANGE_TO_PX = STUD_TO_PX; const SPEED_TO_PX = 14;
 let battle = null; let animFrameId = null;
 function getArenaZoom(stageConfig) {
-const studs = stageConfig.arenaLengthStuds || 60;
-let rawZoom = REFERENCE_STUDS / studs;
-// ✅ DETECTAR UNIDADES GIGANTES EN EL LOADOUT
-const hasLargeUnit = saveData.loadout.some(id => {
+  const studs = stageConfig.arenaLengthStuds || 60;
+  let rawZoom = REFERENCE_STUDS / studs;
+  const hasLargeUnit = saveData.loadout.some(id => {
     const def = unitDB.allies[id] || FALLBACK_UNITS.allies[id];
-    return def && (def.scale || 1.0) >= 1.4; // Umbral seguro para Mythic/Epic grandes
-});
-// Si hay unidad grande, limitar el zoom máximo a 1.05x para evitar que se salga
-if (hasLargeUnit && rawZoom > 1.05) {
-    rawZoom = 1.05; 
-}
-return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, rawZoom)); 
+    return def && (def.scale || 1.0) >= 1.4;
+  });
+  if (hasLargeUnit && rawZoom > 1.05) { rawZoom = 1.05; }
+  return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, rawZoom));
 }
 function setBattleLog(msg) { document.getElementById('battle-log').textContent = msg; }
-function getStageEnemyMultiplier(stageConfig, unitDef) { if (typeof stageConfig.enemyMulti plier === 'number') return stageConfig.enemyMultiplier; if (stageConfig.chapter === 0) return unitDef.chapter0Multiplier ?? 0.5; return 1.0; }
+function getStageEnemyMultiplier(stageConfig, unitDef) { if (typeof stageConfig.enemyMultiplier === 'number') return stageConfig.enemyMultiplier; if (stageConfig.chapter === 0) return unitDef.chapter0Multiplier ?? 0.5; return 1.0; }
 function startBattle(stageConfig) {
-i f (animFrameId) cancelAnimationFrame(animFrameId); if (stageConfig.trackKey) playStageTrack(stageConfig.trackKey);
-const studs = stageConfig.arenaLengthStuds || 60; const zoom = ge tArenaZoom(stageConfig); const logicalWidth = canvas.width / zoom; const logicalHeight = canvas.height / zoom;
-const laneY = Math.round(logicalHeight * 0.69); const laneSpanPx = st uds * STUD_TO_PX; const sideMargin = Math.max(65, (logicalWidth - laneSpanPx) / 2); const allyBaseX = sideMargin; const enemyBaseX = logicalWidth - sideMargin;
-const upg = saveData .shopUpgrades || {}; const maxWalletLevel = upg.investorGenerator ? 10 : upg.nextGenGenerator ? 7 : 5;
-const startingEnergy = 60 + (upg.budgetBoostLevel || 0) * 50; 
-// ✅ AÑADIR LOS 400 EXTRA SI TIENEN LA CAJA DE ALMACENAMIENTO
-const storageBoxBonus = saveData.hasStorageBox ? 400 : 0;
-const baseMaxEnergy = 300 + (upg.bagCapacityLevel || 0) * 100 + storageBoxBonus;
-const baseEnergyRate = (14 + (upg.strongerGeneratorLevel || 0) * 3 - (upg.investorGenerator ? 4 : 0)) * (upg.nextGenGenerator ? 1.5  : 1.0);
-const walletCostStep = 40 + (upg.strongerGeneratorLevel || 0) * 25; const deployCooldownMult = upg.nextGenGenerator ? 1.5 : 1.0;
-const hammerBaseHp = 450; const hammerMaxHp  = hammerBaseHp * 1.5; const cooldowns = {}; saveData.loadout.forEach((id) = > { cooldowns[id] = 0; });
-const usedGachaInLoadout = saveData.loadout.some((id) = > { const def = unitDB.allies[id] || FALLBACK_UNITS.allies[id]; return isGachaCategory(getUnitCategory(def)); });
-battle = { active: true, stage: stageConfig, studs, zoom, logicalW idth, logicalHeight, laneY, allyBaseX, enemyBaseX, elapsed: 0, cycleTimer: 0, triggeredInCycle: new Set(), permanentlyTriggered: new Set(), loopTimer: 0, lobitoStreakTimer: 0, last FrameTime: performance.now(), energy: startingEnergy, maxEnergy: baseMaxEnergy, energyRate: baseEnergyRate, walletLevel: 1, maxWalletLevel, walletUpgradeCost: 50, walletCostStep, d eployCooldownMult, ballistaTimer: 30.0, hammerTimer: 12.0, hasBallistaTower: Boolean(upg.ballistaTower), hammerTower: upg.hammerTower ? { hp: hammerMaxHp, maxHp: hammerMaxHp, activ e: true } : null, allyBase: { ...stageConfig.allyBase }, enemyBase: { ...stageConfig.enemyBase }, allies: [], enemies: [], projectiles: [], elfGifts: [], burstQueue: [], airSlashes : [], dashTrails: [], blastZones: [], clashBursts: [], cooldowns, floatingTexts: [], challengeTracker: { usedGachaUnit: usedGachaInLoadout, katanaSpawns: 0, katanaBaseHits: 0, kata naBossHits: 0, steelfangEncountered: false } };
-const chapterNum = stageConfig.chapter ?? activeChapter ?? 0; document.getElementById('battle-stage-title').textContent =  `Chapter ${chapterNum} • Stage ${stageConfig.stage}: ${stageConfig.name}` ;
-buildDeployBar(); showScreen('screen-battle'); setBattleLog( `¡Comienza ${stageConfig.name}! Largo de arena: ${studs} studs.` ); animFrameId = requestAnimationFrame(battleLoop);
+  if (animFrameId) cancelAnimationFrame(animFrameId); if (stageConfig.trackKey) playStageTrack(stageConfig.trackKey);
+  const studs = stageConfig.arenaLengthStuds || 60; const zoom = getArenaZoom(stageConfig); const logicalWidth = canvas.width / zoom; const logicalHeight = canvas.height / zoom;
+  const laneY = Math.round(logicalHeight * 0.69); const laneSpanPx = studs * STUD_TO_PX; const sideMargin = Math.max(65, (logicalWidth - laneSpanPx) / 2); const allyBaseX = sideMargin; const enemyBaseX = logicalWidth - sideMargin;
+  const upg = saveData.shopUpgrades || {}; const maxWalletLevel = upg.investorGenerator ? 10 : upg.nextGenGenerator ? 7 : 5;
+  const startingEnergy = 60 + (upg.budgetBoostLevel || 0) * 50;
+  const storageBoxBonus = saveData.hasStorageBox ? 400 : 0;
+  const baseMaxEnergy = 300 + (upg.bagCapacityLevel || 0) * 100 + storageBoxBonus;
+  const baseEnergyRate = (14 + (upg.strongerGeneratorLevel || 0) * 3 - (upg.investorGenerator ? 4 : 0)) * (upg.nextGenGenerator ? 1.5 : 1.0);
+  const walletCostStep = 40 + (upg.strongerGeneratorLevel || 0) * 25; const deployCooldownMult = upg.nextGenGenerator ? 1.5 : 1.0;
+  const hammerBaseHp = 450; const hammerMaxHp = hammerBaseHp * 1.5; const cooldowns = {}; saveData.loadout.forEach((id) => { cooldowns[id] = 0; });
+  const usedGachaInLoadout = saveData.loadout.some((id) => { const def = unitDB.allies[id] || FALLBACK_UNITS.allies[id]; return isGachaCategory(getUnitCategory(def)); });
+  battle = { active: true, stage: stageConfig, studs, zoom, logicalWidth, logicalHeight, laneY, allyBaseX, enemyBaseX, elapsed: 0, cycleTimer: 0, triggeredInCycle: new Set(), permanentlyTriggered: new Set(), loopTimer: 0, lobitoStreakTimer: 0, lastFrameTime: performance.now(), energy: startingEnergy, maxEnergy: baseMaxEnergy, energyRate: baseEnergyRate, walletLevel: 1, maxWalletLevel, walletUpgradeCost: 50, walletCostStep, deployCooldownMult, ballistaTimer: 30.0, hammerTimer: 12.0, hasBallistaTower: Boolean(upg.ballistaTower), hammerTower: upg.hammerTower ? { hp: hammerMaxHp, maxHp: hammerMaxHp, active: true } : null, allyBase: { ...stageConfig.allyBase }, enemyBase: { ...stageConfig.enemyBase }, allies: [], enemies: [], projectiles: [], elfGifts: [], burstQueue: [], airSlashes: [], dashTrails: [], blastZones: [], clashBursts: [], cooldowns, floatingTexts: [], challengeTracker: { usedGachaUnit: usedGachaInLoadout, katanaSpawns: 0, katanaBaseHits: 0, katanaBossHits: 0, steelfangEncountered: false } };
+  const chapterNum = stageConfig.chapter ?? activeChapter ?? 0; document.getElementById('battle-stage-title').textContent = `Chapter ${chapterNum} • Stage ${stageConfig.stage}: ${stageConfig.name}`;
+  buildDeployBar(); showScreen('screen-battle'); setBattleLog(`¡Comienza ${stageConfig.name}! Largo de arena: ${studs} studs.`); animFrameId = requestAnimationFrame(battleLoop);
 }
 function buildDeployBar() {
 const bar = document.getElementById('deploy-bar'); bar.innerHTML = '';
