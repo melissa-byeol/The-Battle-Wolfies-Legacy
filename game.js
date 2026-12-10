@@ -471,7 +471,7 @@ async function loadAllUnits() {
     const loadPromises = [];
     for (const [faction, entries] of Object.entries(UNIT_PATHS)) {
       for (const [id, path] of Object.entries(entries)) {
-        loadPromises.push(fetch(path).then(res => { if (!res.ok) throw new Error(`HTTP ${res.status} en ${path}`); return res.json(); }).then(loaded => { const fallback = FALLBACK_UNITS[faction]?.[id] || {}; unitDB[faction][id] = { ...fallback, ...loaded, stats: { ...(fallback.stats || {}), ...(loaded.stats || {}) }, icons: { ...(fallback.icons || DEFAULT_STAT_ICONS), ...(loaded.icons || {}) } }; }).catch(err => { console.warn(`⚠️ Fallback usado para ${id}:`, err.message); unitDB[faction][id] = JSON.parse(JSON.stringify(fallback)); })));
+        loadPromises.push(fetch(path).then(res => { if (!res.ok) throw new Error(`HTTP ${res.status} en ${path}`); return res.json(); }).then(loaded => { const fallback = FALLBACK_UNITS[faction]?.[id] || {}; unitDB[faction][id] = { ...fallback, ...loaded, stats: { ...(fallback.stats || {}), ...(loaded.stats || {}) }, icons: { ...(fallback.icons || DEFAULT_STAT_ICONS), ...(loaded.icons || {}) } }; }).catch(err => { console.warn(`⚠️ Fallback usado para ${id}:`, err.message); unitDB[faction][id] = JSON.parse(JSON.stringify(fallback)); }));
       }
     }
     await Promise.all(loadPromises);
