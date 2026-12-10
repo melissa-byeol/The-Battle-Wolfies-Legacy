@@ -252,7 +252,7 @@ const defaultUnitLevels = () => ({
   lobito_ragefuel: 1, lobito_herboost: 1, lobito_trickpound: 1, lil_steelfang: 1,
   lobito_callejero: 1, lobita_volleyball: 1, lobito_trainee: 1, gamma_w: 1,
   lobito_medico: 1, mini_tanque_dextroyer: 1, cachorrito_obrero: 1, cachorro_demoledor: 1,
-  cachorrito_asaltante: 1, cachorrito_granadero: 1, cachorrito_elfo: 1, lobito_regalo_sorpresa: 1
+  cachorrito_asaltante: 1, cachorrito_granadero: 1, cachorrito_elfo: 1, lobito_regalo_sorpresa: 1, lobito_operador: 1
 });
 const defaultSave = () => ({
   wolfichas: 200, normalWhistles: 0, goldenWhistles: 0, wolfilletes: 0,
