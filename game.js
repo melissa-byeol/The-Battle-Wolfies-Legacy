@@ -59,7 +59,7 @@ const UNIT_PATHS = {
     lobito_trainee: 'units/allies/lobito_trainee.json', gamma_w: 'units/allies/gamma_w.json',
     lobito_medico: 'units/allies/lobito_medico.json', lobito_demoledor: 'units/allies/lobito_demoledor.json',
     cachorrito_elfo: 'units/allies/cachorrito_elfo.json', lobito_regalo_sorpresa: 'units/allies/lobito_regalo_sorpresa.json',
-    mini_tanque_dextroyer: 'units/allies/mini_tanque_dextroyer.json'
+    mini_tanque_dextroyer: 'units/allies/mini_tanque_dextroyer.json', lobito_operador: 'units/allies/lobito_operador.json'
   },
   enemies: {
     lobito: 'units/enemies/lobito.json', lobito_obrero: 'units/enemies/lobito_obrero.json',
@@ -170,7 +170,37 @@ const FALLBACK_UNITS = {
       aoeStuds: { width: 4, height: 4, delaySeconds: 1.0, dmgMultiplier: 1.0 },
       stats: { hp: 30, atk: 20, armor: 5, resistance: 0, speed: 4, range: 15, reload: 4.0, dcd: 12.0, cost: 0 },
       level10: { hp: 120, atk: 80, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Granadero con AoE retardado de la tripulación.'
-    }
+    },
+    lobito_operador: {
+    id: 'lobito_operador',
+    name: 'Lobito Operador',
+    subtitle: '"Cubierta aérea solicitada"',
+    faction: 'ALLY',
+    category: 'Legendary',
+    rarity: 'Legendary',
+    color: '#374151',
+    antiTraits: ['dark'],
+    antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 },
+    
+    operatorKit: {
+        callDelaySeconds: 2.0,
+        jetSpeedPx: 800,
+        jetDamagePerSecond: 60,
+        missileDamage: 50,
+        missileInterval: 0.2,
+        glockCritChance: 0.20,
+        glockBaseDmg: 12,
+        glockReload: 0.2
+    },
+    
+    stats: { 
+        hp: 55, atk: 0, armor: 0, resistance: 0.20, speed: 3, range: 15, reload: 999, dcd: 20.0, cost: 500 
+    },
+    level10: { hp: 280, atk: 0 },
+    
+    icons: { ...DEFAULT_STAT_ICONS },
+    description: 'Legendario Anti-Oscuros. Inicialmente inofensivo (ATK 0), pero con 20% Resistencia para sobrevivir cargando su "Furious Airstrike". Tras 2s de llamada, invoca un Jet que recorre TODO el carril en 2s lanzando misiles (50 DMG c/0.2s). Tras esto, equipa Glock 17 permanentemente (20% crit x3).'
+}
   },
   enemies: {
     lobito: { id: 'lobito', name: 'Lobito', faction: 'ENEMY', traits: [], color: '#E2E8F0', chapter0Multiplier: 0.5, stats: { hp: 50, atk: 10, armor: 0, resistance: 0, speed: 4, range: 3, reload: 2.0, dcd: 3.0, cost: 50 }, icons: { ...DEFAULT_STAT_ICONS } },
@@ -212,6 +242,7 @@ const CHAPTER_1_STAGES = [
   { chapter: 1, stage: 4, name: 'Crash, Slam & Slice', acronym: 'CSS', theme: 'on_the_streets', trackKey: 'on_the_streets', arenaLengthStuds: 130, description: '¡Choque, martillazo y corte! Protege bien a tus backliners para frenar a los rápidos y aguanta el martillo AoE de Lobito Demoledor (x3 DMG vs estructuras y base). Al ganar podrás reclutarlo por 3000 ¢.', rewardCoins: 4500, replayCoins: 1400, shopUnlockAvailable: 'lobito_demoledor', enemyMultiplier: 1.0, enemyBase: { hp: 1450, maxHp: 1450 }, allyBase: { hp: 800, maxHp: 800 }, fieldLimits: { maxEnemiesInField: 14, perUnitLimit: { lobito_demoledor: 2, lobito_ragefuel: 2, lobito_dodgeball: 2, kitsunito_ninja: 2 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 49.0, events: [{ at: 3.0, unitId: 'lobito_patinador', count: 1, logMsg: '¡Ráfaga inicial! Lobito Patinador arranca y llegan más detrás.' }, { at: 3.5, unitId: 'lobito_patinador', count: 1 }, { at: 4.1, unitId: 'lobito_ragefuel', count: 1 }, { at: 9.0, unitId: 'lobito_dodgeball', count: 1, logMsg: '¡2 Lobitos Dodgeball y 1 Kitsunito Ninja entran en ráfaga!' }, { at: 9.6, unitId: 'lobito_dodgeball', count: 1 }, { at: 10.2, unitId: 'kitsunito_ninja', count: 1 }, { at: 16.0, unitId: 'lobito_espadachin', count: 1, logMsg: '¡Espadachines, Lobito Demoledor y Ragefuel avanzan en ráfaga!' }, { at: 16.5, unitId: 'lobito_espadachin', count: 1 }, { at: 17.2, unitId: 'lobito_demoledor', count: 1 }, { at: 17.9, unitId: 'lobito_ragefuel', count: 1 }, { at: 25.0, unitId: 'lobito_ragefuel', count: 1, logMsg: '¡Giro de ritmo: doble Lobito Ragefuel y 1 Espadachín!' }, { at: 25.6, unitId: 'lobito_ragefuel', count: 1 }, { at: 26.2, unitId: 'lobito_espadachin', count: 1 }, { at: 33.0, unitId: 'lobito_patinador', count: 1, logMsg: '¡2 Patinadores y 1 Lobito Demoledor entran en ráfaga!' }, { at: 33.5, unitId: 'lobito_patinador', count: 1 }, { at: 34.2, unitId: 'lobito_demoledor', count: 1 }, { at: 41.0, unitId: 'kitsunito_ninja', count: 1, logMsg: '¡Kitsunito Ninja, 2 Dodgeball y 1 Espadachín cierran la tanda!' }, { at: 41.6, unitId: 'lobito_dodgeball', count: 1 }, { at: 42.2, unitId: 'lobito_dodgeball', count: 1 }, { at: 42.8, unitId: 'lobito_espadachin', count: 1 }] } },
   { chapter: 1, stage: 5, name: 'The Four Horsemen of Skating', acronym: '4HS', theme: 'on_the_streets', trackKey: 'its_challenge_time', arenaLengthStuds: 140, description: '¡El examen final del Chapter 1! Los 4 Jinetes del Patinaje (Patinador, Ragefuel, Herboost y Trickpound) entran en escena. Sobrevive a su sinergia destructiva.', rewardCoins: 5500, replayCoins: 1700, firstClearExtras: { wolfilletes: 50 }, enemyMultiplier: 1.0, enemyBase: { hp: 1600, maxHp: 1600 }, allyBase: { hp: 900, maxHp: 900 }, fieldLimits: { maxEnemiesInField: 16, perUnitLimit: { lobito_patinador: 3, lobito_ragefuel: 2, lobito_trickpound: 1, kitsunito_ninja: 2 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 60.0, events: [{ at: 2.0, unitId: 'lobito_patinador', count: 1, logMsg: '¡El primer Jinete entra rodando!' }, { at: 8.0, unitId: 'lobito_ragefuel', count: 1, logMsg: '¡Ragefuel acelera su ritmo!' }, { at: 14.0, unitId: 'lobito_patinador', count: 2 }, { at: 20.0, unitId: 'lobito_ragefuel', count: 1 }, { at: 30.0, unitId: 'lobito_trickpound', count: 1, logMsg: '⚠️ ¡TRICKPOUND ENTRA EN ESCENA! Cuidado con sus saltos.' }, { at: 35.0, unitId: 'lobito_herboost', count: 1, logMsg: '💚 ¡HERBOOST ENEMIGO DETECTADO! Prioriza eliminarlo.' }, { at: 42.0, unitId: 'lobito_patinador', count: 3 }, { at: 48.0, unitId: 'lobito_ragefuel', count: 2 }, { at: 55.0, unitId: 'kitsunito_ninja', count: 2 }] } }
 ];
+const OPERATOR_SCREAM_SFX = 'units-sfx/operator_wolfy_scream.mp3';
 const SAVE_KEY = 'battle_wolfies_save_v8';
 const defaultShopUpgrades = () => ({ strongerGeneratorLevel: 0, bagCapacityLevel: 0, budgetBoostLevel: 0, ballistaTower: false, investorGenerator: false, hammerTower: false, nextGenGenerator: false });
 const defaultUnitLevels = () => ({
@@ -440,7 +471,7 @@ async function loadAllUnits() {
     const loadPromises = [];
     for (const [faction, entries] of Object.entries(UNIT_PATHS)) {
       for (const [id, path] of Object.entries(entries)) {
-        loadPromises.push(fetch(path).then(res => { if (!res.ok) throw new Error(`HTTP ${res.status} en ${path}`); return res.json(); }).then(loaded => { const fallback = FALLBACK_UNITS[faction]?.[id] || {}; unitDB[faction][id] = { ...fallback, ...loaded, stats: { ...(fallback.stats || {}), ...(loaded.stats || {}) }, icons: { ...(fallback.icons || DEFAULT_STAT_ICONS), ...(loaded.icons || {}) } }; }).catch(err => { console.warn(`⚠️ Fallback usado para ${id}:`, err.message); unitDB[faction][id] = JSON.parse(JSON.stringify(fallback)); }));
+        loadPromises.push(fetch(path).then(res => { if (!res.ok) throw new Error(`HTTP ${res.status} en ${path}`); return res.json(); }).then(loaded => { const fallback = FALLBACK_UNITS[faction]?.[id] || {}; unitDB[faction][id] = { ...fallback, ...loaded, stats: { ...(fallback.stats || {}), ...(loaded.stats || {}) }, icons: { ...(fallback.icons || DEFAULT_STAT_ICONS), ...(loaded.icons || {}) } }; }).catch(err => { console.warn(`⚠️ Fallback usado para ${id}:`, err.message); unitDB[faction][id] = JSON.parse(JSON.stringify(fallback)); })));
       }
     }
     await Promise.all(loadPromises);
@@ -771,6 +802,66 @@ function updateProjectiles(dt) {
     p.renderY = p.y - arcLift;
     const reachedTarget = p.dir === 1 ? p.x >= p.targetX : p.x <= p.targetX;
     if (!reachedTarget) continue;
+    // ✅ PROYECTIL ESPECIAL: JET DEL OPERADOR (Backline Killer)
+if (p.isJet) {
+    p.elapsedTravel = (p.elapsedTravel || 0) + dt;
+    
+    // Lanzar misiles durante el vuelo
+    p.missileTimer = (p.missileTimer || p.missileInterval) - dt;
+    if (p.missileTimer <= 0) {
+        p.missileTimer = p.missileInterval;
+        
+        // Daño AoE en la posición actual del jet
+        const jetAoEPx = 24; // Radio de impacto del misil
+        const opposingList = p.isAlly ? battle.enemies : battle.allies;
+        let hitCount = 0;
+        
+        for (const foe of opposingList) {
+            if (foe.hp <= 0 || foe.isStructure) continue;
+            // El jet daña a cualquiera que esté cerca de su trayectoria aérea
+            if (Math.abs(foe.x - p.x) <= jetAoEPx) {
+                foe.hp = Math.max(0, Math.round((foe.hp - p.missileDmg) * 10) / 10);
+                addFloatingText(foe.x, foe.y - 30, `💥 -${p.missileDmg}`, '#EF4444', 0.6);
+                hitCount++;
+            }
+        }
+        
+        // Daño a base si pasa cerca
+        const opposingBase = p.isAlly ? battle.enemyBase : battle.allyBase;
+        const opposingBaseX = p.isAlly ? battle.enemyBaseX : battle.allyBaseX;
+        if (Math.abs(opposingBaseX - p.x) <= jetAoEPx + 20) {
+            opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - p.missileDmg * 0.5) * 10) / 10);
+            addFloatingText(opposingBaseX, battle.laneY - 80, `💥 -${Math.round(p.missileDmg * 0.5)}`, '#FBBF24', 0.6);
+        }
+        
+        if (hitCount > 0) setBattleLog(`¡Jet del Operador impactó a ${hitCount} enemigo(s)!`);
+    }
+    
+    // Verificar si completó el recorrido o el tiempo
+    const reachedTarget = p.dir === 1 ? p.x >= p.targetX : p.x <= p.targetX;
+    const timeExpired = p.elapsedTravel >= p.totalTravelTime;
+    
+    if (reachedTarget || timeExpired) {
+        p.done = true;
+        
+        // Activar arma permanente en el operador
+        const shooterList = p.isAlly ? battle.allies : battle.enemies;
+        const operator = shooterList.find(u => u.instanceId === p.attackerInstanceId);
+        
+        if (operator) {
+            operator.jetActive = false;
+            operator.hasWeapon = true;
+            operator.attackTimer = 0; // Empezar a disparar inmediatamente
+            
+            addFloatingText(operator.x, operator.y - 60, '🔫 GLOCK 17 ACTIVA', '#38BDF8', 1.5);
+            setBattleLog(`¡El Jet completó su pasada! ${operator.name} ahora tiene Glock 17.`);
+        }
+        
+        // Efecto visual final del jet
+        addFloatingText(p.targetX, battle.laneY - 70, '✈️ ¡JET SALIENDO!', '#FDE047', 1.0);
+    }
+    continue; // Saltar lógica de proyectil normal
+}
     if (p.isHeal) {
       p.done = true;
       const targetList = p.isAlly ? battle.allies : battle.enemies;
@@ -887,51 +978,236 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
       }
       continue;
     }
-    if (unit.id === 'mini_tanque_dextroyer' && !unit.isStructure) {
-      const kit = unit.dextroyerKit || {};
-      if (typeof unit.volleyTimer === 'undefined') unit.volleyTimer = 0;
-      if (typeof unit.volleyCount === 'undefined') unit.volleyCount = 0;
-      if (typeof unit.lowHpTimer === 'undefined') unit.lowHpTimer = 0;
-      if (typeof unit.destroyed === 'undefined') unit.destroyed = false;
-      if (unit.destroyed) continue;
-      const detectionRangePx = (kit.detectionRangeStuds || 30) * RANGE_TO_PX; let enemyInSight = false;
-      for (const foe of opposingUnits) { if (foe.hp > 0 && Math.abs(foe.x - unit.x) <= detectionRangePx) { enemyInSight = true; break; } }
-      if (!enemyInSight) { const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX; if (distToBase <= detectionRangePx) enemyInSight = true; }
-      if (enemyInSight) {
+    // --- MINI-TANQUE DEXTROYER (Torre-Tanque de Cachorritos) ---
+if (unit.id === 'mini_tanque_dextroyer' && !unit.isStructure) {
+    const kit = unit.dextroyerKit || {};
+    
+    // Inicializar contadores si no existen
+    if (typeof unit.volleyTimer === 'undefined') unit.volleyTimer = 0;
+    if (typeof unit.volleyCount === 'undefined') unit.volleyCount = 0;
+    if (typeof unit.lowHpTimer === 'undefined') unit.lowHpTimer = 0;
+    if (typeof unit.destroyed === 'undefined') unit.destroyed = false;
+
+    // Si ya fue destruido, no hace nada (la explosión final se maneja aparte)
+    if (unit.destroyed) continue;
+
+    // Salva Triple cada 8s si hay enemigos en rango de detección (30 studs) O la base enemiga está cerca
+    const detectionRangePx = (kit.detectionRangeStuds || 30) * RANGE_TO_PX;
+    let enemyInSight = false;
+    for (const foe of opposingUnits) {
+        if (foe.hp > 0 && Math.abs(foe.x - unit.x) <= detectionRangePx) {
+            enemyInSight = true; break;
+        }
+    }
+    // También cuenta la base enemiga como objetivo para evitar que se quede mudo en arenas largas
+    if (!enemyInSight) {
+        const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+        if (distToBase <= detectionRangePx + 40) enemyInSight = true; // +40 studs de margen extra
+    }
+
+    if (enemyInSight) {
         unit.volleyTimer += dt;
         if (unit.volleyTimer >= (kit.volleyInterval || 8.0)) {
-          unit.volleyTimer = 0; unit.volleyCount += 1;
-          const zones = kit.volleyZones || [];
-          for (const zone of zones) {
-            const midStud = ((zone.minStuds || 0) + (zone.maxStuds || 10)) * 0.5;
-            const targetX = unit.x + (isAlly ? 1 : -1) * midStud * STUD_TO_PX;
-            battle.projectiles.push({ x: unit.x, y: unit.y - 24, startX: unit.x, targetX, dir: isAlly ? 1 : -1, speedPx: 300, radius: 8, color: '#78350F', damage: unit.atk * 0.8, isHeal: false, hitsBase: false, isAoE: true, aoeRadiusPx: ((zone.maxStuds - zone.minStuds) * 0.5 + 2) * STUD_TO_PX, attackerInstanceId: unit.instanceId, isAlly });
-          }
-          if (unit.volleyCount % (kit.everyVolleys || 2) === 0) {
-            const spawns = kit.volleySpawns || [];
-            for (const sp of spawns) {
-              const crewDef = unit.crewTemplates?.[sp.unitId] || FALLBACK_UNITS.allies?.[sp.unitId];
-              if (crewDef) { for (let i = 0; i < sp.count; i++) { const offsetX = (i - (sp.count - 1) / 2) * 24; const crewStats = getAllyStatsAtLevel(sp.unitId, unit.unitLevel); battle.allies.push(createUnitInstance(crewDef, crewStats, 'ALLY', unit.x + offsetX, unit.unitLevel)); } }
+            unit.volleyTimer = 0;
+            unit.volleyCount += 1;
+            
+            // Disparar 3 balas de cañón en zonas: 0-10, 11-20, 21-30 studs
+            const zones = kit.volleyZones || [];
+            for (const zone of zones) {
+                const midStud = ((zone.minStuds || 0) + (zone.maxStuds || 10)) * 0.5;
+                const targetX = unit.x + (isAlly ? 1 : -1) * midStud * STUD_TO_PX;
+                
+                battle.projectiles.push({
+                    x: unit.x, y: unit.y - 24, startX: unit.x, targetX,
+                    dir: isAlly ? 1 : -1, speedPx: 300, radius: 8, color: '#78350F',
+                    damage: unit.atk * 0.8, isHeal: false, hitsBase: false,
+                    isAoE: true, aoeRadiusPx: ((zone.maxStuds - zone.minStuds) * 0.5 + 2) * STUD_TO_PX,
+                    attackerInstanceId: unit.instanceId, isAlly
+                });
             }
-          }
+            
+            // Cada 2 descargas invocar tripulación
+            if (unit.volleyCount % (kit.everyVolleys || 2) === 0) {
+                const spawns = kit.volleySpawns || [];
+                for (const sp of spawns) {
+                    const crewDef = unit.crewTemplates?.[sp.unitId] || FALLBACK_UNITS.allies?.[sp.unitId];
+                    if (crewDef) {
+                        for (let i = 0; i < sp.count; i++) {
+                            const offsetX = (i - (sp.count - 1) / 2) * 24;
+                            const crewStats = getAllyStatsAtLevel(sp.unitId, unit.unitLevel);
+                            battle.allies.push(createUnitInstance(crewDef, crewStats, 'ALLY', unit.x + offsetX, unit.unitLevel));
+                        }
+                    }
+                }
+            }
         }
-      } else { unit.x += dir * unit.speed * SPEED_TO_PX * dt; }
-      if (unit.hp <= unit.maxHp * (kit.lowHpRatio || 0.25)) {
+    } else {
+        // Moverse lentamente hacia adelante si no hay enemigos
+        unit.x += dir * unit.speed * SPEED_TO_PX * dt;
+    }
+
+    // Umbral crítico al 25% HP: tambaleo y lanzamiento de granadas/cachorritos
+    if (unit.hp <= unit.maxHp * (kit.lowHpRatio || 0.25)) {
         unit.lowHpTimer += dt;
         if (unit.lowHpTimer >= (kit.lowHpInterval || 1.6)) {
-          unit.lowHpTimer = 0;
-          if (Math.random() < (kit.lowHpGrenadeChance || 0.55)) {
-            const grenadeX = unit.x + (isAlly ? 1 : -1) * (6 + Math.random() * 14) * STUD_TO_PX;
-            battle.projectiles.push({ x: unit.x, y: unit.y - 24, startX: unit.x, targetX: grenadeX, dir: isAlly ? 1 : -1, speedPx: 200, radius: 6, color: '#EA580C', damage: unit.atk * 0.4, isHeal: false, hitsBase: false, isAoE: true, aoeRadiusPx: 3 * STUD_TO_PX, fuseDelay: 0.5, attackerInstanceId: unit.instanceId, isAlly });
-          }
-          const pool = kit.lowHpSpawnPool || []; const totalW = pool.reduce((acc, p) => acc + p.weight, 0) || 1; let r = Math.random() * totalW; let chosenId = pool[0]?.unitId || 'cachorrito_obrero';
-          for (const p of pool) { r -= p.weight; if (r <= 0) { chosenId = p.unitId; break; } }
-          const crewDef = unit.crewTemplates?.[chosenId] || FALLBACK_UNITS.allies?.[chosenId];
-          if (crewDef) { const crewStats = getAllyStatsAtLevel(chosenId, unit.unitLevel); const flyingUnit = createUnitInstance(crewDef, crewStats, 'ALLY', unit.x, unit.y - 24, unit.unitLevel); flyingUnit.isAirborne = true; battle.allies.push(flyingUnit); }
+            unit.lowHpTimer = 0;
+            // Lanzar granada o cachorrito volador aleatorio
+            if (Math.random() < (kit.lowHpGrenadeChance || 0.55)) {
+                const grenadeX = unit.x + (isAlly ? 1 : -1) * (6 + Math.random() * 14) * STUD_TO_PX;
+                battle.projectiles.push({
+                    x: unit.x, y: unit.y - 24, startX: unit.x, targetX: grenadeX,
+                    dir: isAlly ? 1 : -1, speedPx: 200, radius: 6, color: '#EA580C',
+                    damage: unit.atk * 0.4, isHeal: false, hitsBase: false,
+                    isAoE: true, aoeRadiusPx: 3 * STUD_TO_PX, fuseDelay: 0.5,
+                    attackerInstanceId: unit.instanceId, isAlly
+                });
+            }
+            // Invocar cachorrito volador
+            const pool = kit.lowHpSpawnPool || [];
+            const totalW = pool.reduce((acc, p) => acc + p.weight, 0) || 1;
+            let r = Math.random() * totalW;
+            let chosenId = pool[0]?.unitId || 'cachorrito_obrero';
+            for (const p of pool) { r -= p.weight; if (r <= 0) { chosenId = p.unitId; break; } }
+            
+            const crewDef = unit.crewTemplates?.[chosenId] || FALLBACK_UNITS.allies?.[chosenId];
+            if (crewDef) {
+                const crewStats = getAllyStatsAtLevel(chosenId, unit.unitLevel);
+                const flyingUnit = createUnitInstance(crewDef, crewStats, 'ALLY', unit.x, unit.y - 24, unit.unitLevel);
+                flyingUnit.isAirborne = true; // Marcador visual simple
+                battle.allies.push(flyingUnit);
+            }
         }
-      }
-      continue;
     }
+    
+    continue; // Saltar lógica de ataque/movimiento normal
+}
+// --- LOBITO OPERADOR (Animación de Grito + Jet) ---
+if (unit.id === 'lobito_operador' && !unit.isStructure) {
+    const kit = unit.operatorKit || {};
+    
+    // Inicializar estados si no existen
+    if (typeof unit.airstrikeTimer === 'undefined') unit.airstrikeTimer = kit.callDelaySeconds;
+    if (typeof unit.jetActive === 'undefined') unit.jetActive = false;
+    if (typeof unit.hasWeapon === 'undefined') unit.hasWeapon = false;
+    if (typeof unit.animPhase === 'undefined') unit.animPhase = 'idle'; // idle, stretch, crouch, ready
+    if (typeof unit.animTimer === 'undefined') unit.animTimer = 0;
+
+    // FASE 1: LLAMADA AL WALKIE-TALKIE (2 segundos inmóvil)
+    if (!unit.jetActive && !unit.hasWeapon) {
+        unit.airstrikeTimer -= dt;
+        
+        // Texto flotante de cuenta regresiva
+        if (Math.floor(unit.airstrikeTimer * 10) % 10 === 0 && unit.airstrikeTimer > 0) {
+            addFloatingText(unit.x, unit.y - 50, `📡 ${Math.ceil(unit.airstrikeTimer)}s`, '#9CA3AF', 0.3);
+        }
+
+        if (unit.airstrikeTimer <= 0) {
+            // ✅ ACTIVAR ANIMACIÓN DE GRITO
+            unit.animPhase = 'stretch';
+            unit.animTimer = 0;
+            
+            // Reproducir SFX
+            if (audioEnabled) {
+                const scream = new Audio(OPERATOR_SCREAM_SFX);
+                scream.volume = 0.8;
+                scream.play().catch(() => {});
+            }
+            
+            setBattleLog(`¡${unit.name} está llamando a cubierta aérea!`);
+        }
+        
+        // Animación de estiramiento/encorvamiento durante la carga
+        if (unit.animPhase === 'stretch') {
+            unit.animTimer += dt;
+            // Estirarse hacia atrás (simulado visualmente en drawUnit)
+            if (unit.animTimer >= 1.0) { // Mitad del tiempo
+                unit.animPhase = 'crouch';
+            }
+        } else if (unit.animPhase === 'crouch') {
+            unit.animTimer += dt;
+            if (unit.animTimer >= 2.0) { // Final de la carga
+                unit.animPhase = 'ready';
+                unit.jetActive = true;
+                
+                // Crear proyectil especial tipo JET
+                battle.projectiles.push({
+                    x: unit.x, 
+                    y: unit.y - 40, 
+                    startX: unit.x, 
+                    targetX: isAlly ? battle.enemyBaseX : battle.allyBaseX,
+                    dir: isAlly ? 1 : -1, 
+                    speedPx: kit.jetSpeedPx, 
+                    radius: 0, 
+                    color: 'transparent', 
+                    damage: 0, 
+                    isHeal: false, 
+                    hitsBase: false,
+                    isJet: true, 
+                    attackerInstanceId: unit.instanceId, 
+                    isAlly,
+                    missileDmg: kit.missileDamage, 
+                    missileInterval: kit.missileInterval,
+                    totalTravelTime: 2.0, 
+                    elapsedTravel: 0
+                });
+                
+                addFloatingText(unit.x, unit.y - 60, '✈️ ¡JET DESPEGANDO!', '#FDE047', 1.2);
+            }
+        }
+        
+        continue; // NO SE MUEVE NI ATACA DURANTE LA ANIMACIÓN
+    }
+
+    // FASE 2: ESPERAR A QUE EL JET TERMINE SU RECORRIDO
+    if (unit.jetActive) {
+        continue;
+    }
+
+    // FASE 3: POST-JET (Glock 17 Permanente)
+    if (unit.hasWeapon) {
+        // Simular ataque con Glock usando timer normal
+        unit.attackTimer -= dt;
+        if (unit.attackTimer <= 0) {
+            // Buscar objetivo prioritario (backline/enemigo más retrasado)
+            let target = null; 
+            let bestDist = isAlly ? -Infinity : Infinity;
+            
+            for (const foe of opposingUnits) {
+                if (foe.hp <= 0) continue;
+                const dist = isAlly ? foe.x : -foe.x;
+                if ((isAlly && dist > bestDist) || (!isAlly && dist < bestDist)) {
+                    bestDist = dist; 
+                    target = foe;
+                }
+            }
+            
+            // Si no hay enemigos, apuntar a la base
+            if (!target) {
+                const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+                if (distToBase <= unit.range * RANGE_TO_PX) {
+                    const baseMult = unit.baseDamageMultiplier || 1;
+                    opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - kit.glockBaseDmg * baseMult) * 10) / 10);
+                    addFloatingText(opposingBaseX, battle.laneY - 75, `-${kit.glockBaseDmg * baseMult}`, '#fbbf24');
+                }
+            } else {
+                // Calcular daño con crítico
+                let rawDmg = kit.glockBaseDmg;
+                let isCrit = Math.random() < kit.glockCritChance;
+                if (isCrit) rawDmg *= 3;
+                
+                applyDamageToUnit(unit, target, rawDmg, isCrit ? '#FBBF24' : '#38bdf8', isCrit ? ' CRIT x3!' : '');
+                
+                // Efecto visual de disparo
+                addFloatingText(unit.x + (isAlly ? 12 : -12), unit.y - 25, isCrit ? '💥' : '🔫', isCrit ? '#FBBF24' : '#9CA3AF', 0.2);
+            }
+            unit.attackTimer = kit.glockReload; // ~0.2s = 60 DPS base
+        }
+    }
+    
+    // Movimiento lento incluso post-transformación
+    unit.x += dir * unit.speed * SPEED_TO_PX * dt * 0.5;
+    continue;
+}
     if (unit.dynamicReload && !unit.isStructure) {
       const lostHp = unit.maxHp - unit.hp; const stepsLost = Math.floor(lostHp / unit.dynamicReload.hpStep);
       let newReload = unit.dynamicReload.baseReload - (stepsLost * unit.dynamicReload.reloadChangePerStep);
@@ -1106,6 +1382,95 @@ function drawUnit(unit, isAlly) {
   if (unit.id === 'lobito_dodgeball') { ctx.fillStyle = '#FB7185'; ctx.beginPath(); ctx.arc(dir * 14, -12, 6, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke(); }
   if (unit.id === 'lobita_volleyball') { ctx.fillStyle = '#4AFFFF'; ctx.beginPath(); ctx.arc(dir * 14, -12, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8; ctx.stroke(); ctx.beginPath(); ctx.moveTo(dir * 14 - 4, -15); ctx.quadraticCurveTo(dir * 14, -10, dir * 14 + 4, -15); ctx.stroke(); }
   if (unit.id === 'lobito_trainee') { ctx.fillStyle = '#334155'; ctx.fillRect(dir * 10, -13, dir * 4, 7); ctx.fillStyle = '#86A7B0'; ctx.fillRect(dir * 10, -16, dir * 11, 4.5); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4; ctx.strokeRect(dir * 10, -16, dir * 11, 4.5); }
+  // ✅ RENDERIZADO PERSONALIZADO: LOBITO OPERADOR
+if (unit.id === 'lobito_operador') {
+    const s = unit.scale || 1.0;
+    const w = 28 * s;
+    const h = 28 * s;
+    const halfW = w / 2;
+    const earH = 10 * s;
+    const dir = isAlly ? 1 : -1;
+    
+    let bobY = 0;
+    let tilt = 0;
+    let stretchFactor = 1.0;
+    
+    // Animación de estiramiento/encorvamiento
+    if (unit.animPhase === 'stretch') {
+        // Estirarse hacia atrás (tilt negativo)
+        tilt = -0.3 * Math.sin((unit.animTimer / 1.0) * Math.PI); 
+        stretchFactor = 1.2; // Se hace más alto
+    } else if (unit.animPhase === 'crouch') {
+        // Encorvarse hacia adelante (tilt positivo)
+        tilt = 0.4 * Math.sin(((unit.animTimer - 1.0) / 1.0) * Math.PI);
+        stretchFactor = 0.8; // Se hace más bajo
+    }
+    
+    const ux = unit.x;
+    const uy = unit.y - bobY;
+    
+    ctx.save();
+    ctx.translate(ux, uy);
+    ctx.rotate(tilt);
+    ctx.scale(1, stretchFactor); // Aplicar estiramiento vertical
+    
+    // Cuerpo base
+    ctx.fillStyle = unit.color || '#374151';
+    ctx.beginPath();
+    ctx.roundRect(-halfW, -h, w, h, 7 * s);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    
+    // Walkie-Talkie (visible solo si no tiene arma aún)
+    if (!unit.hasWeapon) {
+        ctx.fillStyle = '#1F2937';
+        ctx.fillRect(dir === 1 ? halfW - 4*s : -halfW, -h * 0.6, 8*s, 12*s);
+        ctx.fillStyle = '#EF4444'; // Luz roja del walkie
+        ctx.beginPath();
+        ctx.arc(dir === 1 ? halfW : -halfW, -h * 0.55, 2*s, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    
+    // Glock 17 (visible solo si ya tiene arma)
+    if (unit.hasWeapon) {
+        ctx.fillStyle = '#111827';
+        ctx.fillRect(dir === 1 ? halfW : -halfW - 10*s, -h * 0.5, 10*s, 6*s);
+    }
+    
+    // Orejas
+    ctx.fillStyle = unit.color || '#374151';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-10 * s, -h);
+    ctx.lineTo(-5 * s, -h - earH);
+    ctx.lineTo(-1 * s, -h);
+    ctx.moveTo(1 * s, -h);
+    ctx.lineTo(5 * s, -h - earH);
+    ctx.lineTo(10 * s, -h);
+    ctx.fill();
+    ctx.stroke();
+    
+    // Ojos
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(dir * 6 * s, -17 * s, Math.max(1.8, 2.5 * s), 0, Math.PI * 2);
+    ctx.fill();
+    
+    ctx.restore();
+    
+    // Barra de vida
+    const barW = Math.max(22, 32 * s);
+    const pct = Math.max(0, unit.hp / unit.maxHp);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(ux - barW / 2, uy - h - earH - 8, barW, 5);
+    ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444';
+    ctx.fillRect(ux - barW / 2, uy - h - earH - 8, barW * pct, 5);
+    
+    return; // Salir para no dibujar ojos genéricos encima
+}
   if (unit.id === 'gamma_w') {
     const helmetColor = '#024d14'; ctx.fillStyle = helmetColor; ctx.beginPath(); ctx.roundRect(-halfW - 1, -h - 4, w + 2, 13 * s, [8 * s, 8 * s, 2, 2]); ctx.fill(); ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.8; ctx.stroke();
     ctx.fillStyle = helmetColor; ctx.beginPath(); ctx.moveTo(-10 * s, -h - 3); ctx.lineTo(-14 * s, -h - 14 * s); ctx.lineTo(-5 * s, -h - 4); ctx.moveTo(10 * s, -h - 3); ctx.lineTo(14 * s, -h - 14 * s); ctx.lineTo(5 * s, -h - 4); ctx.fill(); ctx.stroke();
@@ -1143,33 +1508,66 @@ function finishBattle(victory) {
   } else { showModal('Derrota', 'La base aliada cayó. Ajusta tu equipo o sube niveles en el Campamento e inténtalo de nuevo.', () => { if (hadSpecialTrack) restoreMenuTrackIfEnabled(); showScreen('screen-hub'); showHubSubpanel('panel-camp'); }); }
 }
 function battleLoop(now) {
-  if (!battle || !battle.active) return; const dt = Math.min(0.05, (now - battle.lastFrameTime) / 1000); battle.lastFrameTime = now; battle.elapsed += dt;
-  battle.energy = Math.min(battle.maxEnergy, battle.energy + battle.energyRate * dt); for (const id of Object.keys(battle.cooldowns)) { if (battle.cooldowns[id] > 0) battle.cooldowns[id] = Math.max(0, battle.cooldowns[id] - dt); }
+  if (!battle || !battle.active) return; 
+  const dt = Math.min(0.05, (now - battle.lastFrameTime) / 1000); 
+  battle.lastFrameTime = now; 
+  battle.elapsed += dt;
+  
+  battle.energy = Math.min(battle.maxEnergy, battle.energy + battle.energyRate * dt); 
+  for (const id of Object.keys(battle.cooldowns)) { 
+      if (battle.cooldowns[id] > 0) battle.cooldowns[id] = Math.max(0, battle.cooldowns[id] - dt); 
+  }
+  
   handleSpawns(dt); updateLobitoSurvivalMastery(dt); updateBurstQueue(dt); updateShopTowers(dt);
-  updateFactionUnits(battle.allies, battle.enemies, battle.enemyBase, battle.enemyBaseX, true, dt); updateFactionUnits(battle.enemies, battle.allies, battle.allyBase, battle.allyBaseX, false, dt);
+  updateFactionUnits(battle.allies, battle.enemies, battle.enemyBase, battle.enemyBaseX, true, dt); 
+  updateFactionUnits(battle.enemies, battle.allies, battle.allyBase, battle.allyBaseX, false, dt);
   updateProjectiles(dt); updateAirSlashes(dt); updateElfGifts(dt);
-  battle.allies = battle.allies.filter((u) => u.hp > 0);
+  
+  // ✅ PROCESAR EXPLOSIÓN DEL TANK ANTES DE FILTRAR LOS MUERTOS
   for (const u of battle.allies) {
     if (u.id === 'mini_tanque_dextroyer' && u.hp <= 0 && !u.destroyed) {
-      u.destroyed = true;
-      const kit = u.dextroyerKit || {};
-      const onDestroy = kit.onDestroySpawns || [];
-      for (const sp of onDestroy) {
-        const crewDef = u.crewTemplates?.[sp.unitId] || FALLBACK_UNITS.allies?.[sp.unitId];
-        if (crewDef) { for (let i = 0; i < sp.count; i++) { const crewStats = getAllyStatsAtLevel(sp.unitId, u.unitLevel); const flyingUnit = createUnitInstance(crewDef, crewStats, 'ALLY', u.x + (Math.random() - 0.5) * 60, u.y - 20, u.unitLevel); flyingUnit.isAirborne = true; battle.allies.push(flyingUnit); } }
-      }
-      const expDmg = (kit.finalExplosionBaseDmg || 100) + (u.unitLevel - 1) * 35;
-      const expRadius = (kit.finalExplosionRadiusStuds || 6) * STUD_TO_PX;
-      battle.blastZones.push({ x1: u.x - expRadius, x2: u.x + expRadius, y: u.y - 12, color: '#EF4444', life: 0.6 });
-      for (const foe of battle.enemies) { if (foe.hp > 0 && Math.abs(foe.x - u.x) <= expRadius) applyDamageToUnit(u, foe, expDmg, '#FBBF24', ' EXPLOSIÓN FINAL'); }
-      addFloatingText(u.x, u.y - 44, '💥 BOOM!', '#EF4444', 1.5);
+        u.destroyed = true;
+        const kit = u.dextroyerKit || {};
+        
+        // Desbandada: invocar tripulación voladora
+        const onDestroy = kit.onDestroySpawns || [];
+        for (const sp of onDestroy) {
+            const crewDef = u.crewTemplates?.[sp.unitId] || FALLBACK_UNITS.allies?.[sp.unitId];
+            if (crewDef) {
+                for (let i = 0; i < sp.count; i++) {
+                    const crewStats = getAllyStatsAtLevel(sp.unitId, u.unitLevel);
+                    const flyingUnit = createUnitInstance(crewDef, crewStats, 'ALLY', 
+                        u.x + (Math.random() - 0.5) * 60, u.y - 20, u.unitLevel);
+                    flyingUnit.isAirborne = true;
+                    battle.allies.push(flyingUnit);
+                }
+            }
+        }
+        
+        // Explosión final AoE
+        const expDmg = (kit.finalExplosionBaseDmg || 100) + (u.unitLevel - 1) * 35;
+        const expRadius = (kit.finalExplosionRadiusStuds || 6) * STUD_TO_PX;
+        battle.blastZones.push({ x1: u.x - expRadius, x2: u.x + expRadius, y: u.y - 12, color: '#EF4444', life: 0.6 });
+        
+        // Aplicar daño a enemigos cercanos
+        for (const foe of battle.enemies) {
+            if (foe.hp > 0 && Math.abs(foe.x - u.x) <= expRadius) {
+                applyDamageToUnit(u, foe, expDmg, '#FBBF24', ' EXPLOSIÓN FINAL');
+            }
+        }
+        addFloatingText(u.x, u.y - 44, '💥 BOOM!', '#EF4444', 1.5);
     }
   }
+
+  // AHORA SÍ FILTRAMOS LOS MUERTOS (el tanque ya fue marcado como destroyed y explotó)
+  battle.allies = battle.allies.filter((u) => u.hp > 0 || u.destroyed); 
   battle.enemies = battle.enemies.filter((u) => u.hp > 0);
+  
   battle.dashTrails.forEach((tr) => { tr.life -= dt; }); battle.dashTrails = battle.dashTrails.filter((tr) => tr.life > 0);
   battle.clashBursts.forEach((cb) => { cb.life -= dt; }); battle.clashBursts = battle.clashBursts.filter((cb) => cb.life > 0);
   battle.blastZones.forEach((bz) => { bz.life -= dt; }); battle.blastZones = battle.blastZones.filter((bz) => bz.life > 0);
   battle.floatingTexts.forEach((ft) => { ft.y -= 24 * dt; ft.life -= dt; }); battle.floatingTexts = battle.floatingTexts.filter((ft) => ft.life > 0);
+  
   updateBattleHUD(); renderBattle();
   if (battle.enemyBase.hp <= 0) { finishBattle(true); return; } if (battle.allyBase.hp <= 0) { finishBattle(false); return; }
   animFrameId = requestAnimationFrame(battleLoop);
