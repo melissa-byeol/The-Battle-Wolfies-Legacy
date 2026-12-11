@@ -2195,7 +2195,7 @@ function initEvents() {
     }
     const unitName = unitDB.allies[bundle.unlockUnitId]?.name || FALLBACK_UNITS.allies[bundle.unlockUnitId]?.name || bundle.unlockUnitId;
     summary.push(`Unidad desbloqueada: ${unitName}`);
-  }
+  })
   if (bundle.specialItem) {
     if (!saveData.specialItems.includes(bundle.specialItem)) saveData.specialItems.push(bundle.specialItem);
     if (bundle.specialItem === 'caja_almacenamiento') saveData.hasStorageBox = true;
