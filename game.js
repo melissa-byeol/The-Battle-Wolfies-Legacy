@@ -2168,40 +2168,78 @@ function battleLoop(now) {
 function initEvents() {
   document.getElementById('btn-open-chapters').onclick = () => { updateCurrencyUI(); refreshChapterButtonsUI(); showScreen('screen-chapters'); };
   document.getElementById('btn-toggle-audio').onclick = (e) => { audioEnabled = !audioEnabled; if (audioEnabled) { e.target.textContent = 'Audio: ON'; if (!battle || !battle.active || !battle.stage.trackKey) playStageTrack('menu'); } else { e.target.textContent = 'Audio: OFF'; if (!battle || !battle.active || !battle.stage.trackKey) stopCurrentAudio(); } };
-  document.getElementById('btn-back-title').onclick = () => showScreen('screen-title'); document.getElementById('btn-back-chapters').onclick = () => showScreen('screen-chapters'); document.getElementById('btn-enter-ch0').onclick = () => enterChapter(0);
-  const ch1Btn = document.getElementById('btn-enter-ch1'); if (ch1Btn) ch1Btn.onclick = () => enterChapter(1);
-  document.getElementById('hub-open-map').onclick = () => showHubSubpanel('panel-map'); document.getElementById('hub-open-camp').onclick = () => showHubSubpanel('panel-camp'); document.getElementById('hub-open-shop').onclick = () => showHubSubpanel('panel-shop'); document.getElementById('hub-open-daily').onclick = () => openDailyRewardModal();
+  document.getElementById('btn-back-title').onclick = () => showScreen('screen-title'); 
+  document.getElementById('btn-back-chapters').onclick = () => showScreen('screen-chapters'); 
+  document.getElementById('btn-enter-ch0').onclick = () => enterChapter(0);
+  
+  const ch1Btn = document.getElementById('btn-enter-ch1'); 
+  if (ch1Btn) ch1Btn.onclick = () => enterChapter(1);
+  
+  document.getElementById('hub-open-map').onclick = () => showHubSubpanel('panel-map'); 
+  document.getElementById('hub-open-camp').onclick = () => showHubSubpanel('panel-camp'); 
+  document.getElementById('hub-open-shop').onclick = () => showHubSubpanel('panel-shop'); 
+  document.getElementById('hub-open-daily').onclick = () => openDailyRewardModal();
   document.getElementById('btn-use-whistle').onclick = () => useNormalWhistle();
+  
   document.getElementById('btn-free-coins').onclick = () => { saveData.wolfichas += 500; persistSave(); showModal('Suministros recibidos', '¡Obtuviste +500 Wolfichas para reclutar o subir niveles!'); };
   document.getElementById('btn-reset-save').onclick = () => { activeChapter = 0; saveData = defaultSave(); persistSave(); refreshChapterButtonsUI(); renderStagesList(); renderCampUnits(); renderShopPanel(); showModal('Progreso reiniciado', 'Volviste al inicio del Chapter 0.'); };
-  document.getElementById('btn-upgrade-wallet').onclick = () => { if (!battle || !battle.active || battle.walletLevel >= (battle.maxWalletLevel || 5)) return; if (battle.energy >= battle.walletUpgradeCost) { battle.energy -= battle.walletUpgradeCost; battle.walletLevel += 1; battle.maxEnergy += 120; battle.energyRate += 5; battle.walletUpgradeCost += battle.walletCostStep || 40; } };
-  document.getElementById('btn-retreat').onclick = () => { const hadSpecialTrack = Boolean(battle?.stage?.trackKey); if (battle) battle.active = false; if (animFrameId) cancelAnimationFrame(animFrameId); if (hadSpecialTrack) restoreMenuTrackIfEnabled(); showScreen('screen-hub'); showHubSubpanel('panel-map'); };
+  
+  document.getElementById('btn-upgrade-wallet').onclick = () => { 
+    if (!battle || !battle.active || battle.walletLevel >= (battle.maxWalletLevel || 5)) return; 
+    if (battle.energy >= battle.walletUpgradeCost) { 
+      battle.energy -= battle.walletUpgradeCost; 
+      battle.walletLevel += 1; 
+      battle.maxEnergy += 120; 
+      battle.energyRate += 5; 
+      battle.walletUpgradeCost += battle.walletCostStep || 40; 
+    } 
+  };
+  
+  document.getElementById('btn-retreat').onclick = () => { 
+    const hadSpecialTrack = Boolean(battle?.stage?.trackKey); 
+    if (battle) battle.active = false; 
+    if (animFrameId) cancelAnimationFrame(animFrameId); 
+    if (hadSpecialTrack) restoreMenuTrackIfEnabled(); 
+    showScreen('screen-hub'); 
+    showHubSubpanel('panel-map'); 
+  };
+  
   initMailboxPatchCC1();
+  
+  // Evento de clic en el canvas de batalla para seleccionar objetivo de cura (Lobito Medico)
   canvas.addEventListener('click', (e) => {
     if (!battle || !battle.active) return;
     const rect = canvas.getBoundingClientRect();
     const clickX = (e.clientX - rect.left) / battle.zoom;
     const clickY = (e.clientY - rect.top) / battle.zoom;
+    
     let clickedAlly = null;
     for (const ally of battle.allies) {
       if (ally.hp <= 0 || ally.isStructure) continue;
-      const w = 28 * (ally.scale || 1.0); const h = 28 * (ally.scale || 1.0);
-      if (clickX >= ally.x - w/2 && clickX <= ally.x + w/2 && clickY >= ally.y - h && clickY <= ally.y) { clickedAlly = ally; break; }
+      const w = 28 * (ally.scale || 1.0); 
+      const h = 28 * (ally.scale || 1.0);
+      if (clickX >= ally.x - w/2 && clickX <= ally.x + w/2 && clickY >= ally.y - h && clickY <= ally.y) { 
+        clickedAlly = ally; 
+        break; 
+      }
     }
+    
     if (clickedAlly) {
-      const medic = battle.allies.find(u => u.id === 'lobito_medico' && u.hp > 0 && !u.pendingHealTargetId && (battle.elapsed - (u.lastManualHealTime || -999)) >= u.manualHealSkill.cooldownSeconds);
-      if (medic) { medic.pendingHealTargetId = clickedAlly.instanceId; addFloatingText(medic.x, medic.y - 50, '🎯 ¡Orden recibida!', '#EC4899', 1.0); }
-      else { setBattleLog("No hay Lobito Médico disponible para curar ahora."); }
+      const medic = battle.allies.find(u => 
+        u.id === 'lobito_medico' && 
+        u.hp > 0 && 
+        !u.pendingHealTargetId && 
+        (battle.elapsed - (u.lastManualHealTime || -999)) >= u.manualHealSkill.cooldownSeconds
+      );
+      
+      if (medic) { 
+        medic.pendingHealTargetId = clickedAlly.instanceId; 
+        addFloatingText(medic.x, medic.y - 50, '🎯 ¡Orden recibida!', '#EC4899', 1.0); 
+      } else { 
+        setBattleLog("No hay Lobito Médico disponible para curar ahora."); 
+      }
     }
-    const unitName = unitDB.allies[bundle.unlockUnitId]?.name || FALLBACK_UNITS.allies[bundle.unlockUnitId]?.name || bundle.unlockUnitId;
-    summary.push(`Unidad desbloqueada: ${unitName}`);
-  })
-  if (bundle.specialItem) {
-    if (!saveData.specialItems.includes(bundle.specialItem)) saveData.specialItems.push(bundle.specialItem);
-    if (bundle.specialItem === 'caja_almacenamiento') saveData.hasStorageBox = true;
-    summary.push(SPECIAL_ITEM_LABELS[bundle.specialItem] || bundle.specialItem);
-  }
-  return summary;
+  });
 }
 function renderMailboxPanel() {
   ensureCC1SaveState(); const container = document.getElementById('mailbox-content'); if (!container) return; container.innerHTML = '';
