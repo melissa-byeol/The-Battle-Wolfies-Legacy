@@ -252,7 +252,7 @@ const defaultUnitLevels = () => ({
   lobito_ragefuel: 1, lobito_herboost: 1, lobito_trickpound: 1, lil_steelfang: 1,
   lobito_callejero: 1, lobita_volleyball: 1, lobito_trainee: 1, gamma_w: 1,
   lobito_medico: 1, mini_tanque_dextroyer: 1, cachorrito_obrero: 1, cachorro_demoledor: 1,
-  cachorrito_asaltante: 1, cachorrito_granadero: 1, cachorrito_elfo: 1, lobito_regalo_sorpresa: 1
+  cachorrito_asaltante: 1, cachorrito_granadero: 1, cachorrito_elfo: 1, lobito_regalo_sorpresa: 1, lobito_operado
 });
 const defaultSave = () => ({
   wolfichas: 200, normalWhistles: 0, goldenWhistles: 0, wolfilletes: 0,
@@ -795,73 +795,77 @@ function updateBurstQueue(dt) {
 function updateProjectiles(dt) {
   for (const p of battle.projectiles) {
     p.x += p.dir * p.speedPx * dt;
+    
+    // Lógica especial para el JET del Operador
+    if (p.isJet) {
+        p.elapsedTravel = (p.elapsedTravel || 0) + dt;
+        
+        // Lanzar misiles durante el vuelo
+        p.missileTimer = (p.missileTimer || p.missileInterval) - dt;
+        if (p.missileTimer <= 0) {
+            p.missileTimer = p.missileInterval;
+            
+            // Daño AoE en la posición actual del jet
+            const jetAoEPx = 24; 
+            const opposingList = p.isAlly ? battle.enemies : battle.allies;
+            let hitCount = 0;
+            
+            for (const foe of opposingList) {
+                if (foe.hp <= 0 || foe.isStructure) continue;
+                if (Math.abs(foe.x - p.x) <= jetAoEPx) {
+                    foe.hp = Math.max(0, Math.round((foe.hp - p.missileDmg) * 10) / 10);
+                    addFloatingText(foe.x, foe.y - 30, `💥 -${p.missileDmg}`, '#EF4444', 0.6);
+                    hitCount++;
+                }
+            }
+            
+            // Daño a base si pasa cerca
+            const opposingBase = p.isAlly ? battle.enemyBase : battle.allyBase;
+            const opposingBaseX = p.isAlly ? battle.enemyBaseX : battle.allyBaseX;
+            if (Math.abs(opposingBaseX - p.x) <= jetAoEPx + 20) {
+                opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - p.missileDmg * 0.5) * 10) / 10);
+                addFloatingText(opposingBaseX, battle.laneY - 80, `💥 -${Math.round(p.missileDmg * 0.5)}`, '#FBBF24', 0.6);
+            }
+            
+            if (hitCount > 0) setBattleLog(`¡Jet del Operador impactó a ${hitCount} enemigo(s)!`);
+        }
+        
+        // Verificar si completó el recorrido o el tiempo máximo (2s)
+        const reachedEnd = p.dir === 1 ? p.x >= p.targetX : p.x <= p.targetX;
+        const timeExpired = p.elapsedTravel >= p.totalTravelTime;
+        
+        if (reachedEnd || timeExpired) {
+            p.done = true;
+            
+            // Activar arma permanente en el operador
+            const shooterList = p.isAlly ? battle.allies : battle.enemies;
+            const operator = shooterList.find(u => u.instanceId === p.attackerInstanceId);
+            
+            if (operator) {
+                operator.jetActive = false;
+                operator.hasWeapon = true;
+                operator.attackTimer = 0; // Empezar a disparar inmediatamente
+                
+                addFloatingText(operator.x, operator.y - 60, '🔫 GLOCK 17 ACTIVA', '#38BDF8', 1.5);
+                setBattleLog(`¡El Jet completó su pasada! ${operator.name} ahora tiene Glock 17.`);
+            }
+            
+            // Efecto visual final
+            addFloatingText(p.x, battle.laneY - 70, '✈️ ¡JET SALIENDO!', '#FDE047', 1.0);
+        }
+        continue; // Saltar resto de la lógica de proyectiles normales
+    }
+
+    // Lógica estándar para otros proyectiles
     const totalSpan = Math.max(20, Math.abs(p.targetX - p.startX));
     const traveled = Math.abs(p.x - p.startX);
     const progress = Math.min(1, traveled / totalSpan);
     const arcLift = Math.sin(progress * Math.PI) * 18;
     p.renderY = p.y - arcLift;
+    
     const reachedTarget = p.dir === 1 ? p.x >= p.targetX : p.x <= p.targetX;
     if (!reachedTarget) continue;
-    // ✅ PROYECTIL ESPECIAL: JET DEL OPERADOR (Backline Killer)
-if (p.isJet) {
-    p.elapsedTravel = (p.elapsedTravel || 0) + dt;
-    
-    // Lanzar misiles durante el vuelo
-    p.missileTimer = (p.missileTimer || p.missileInterval) - dt;
-    if (p.missileTimer <= 0) {
-        p.missileTimer = p.missileInterval;
-        
-        // Daño AoE en la posición actual del jet
-        const jetAoEPx = 24; // Radio de impacto del misil
-        const opposingList = p.isAlly ? battle.enemies : battle.allies;
-        let hitCount = 0;
-        
-        for (const foe of opposingList) {
-            if (foe.hp <= 0 || foe.isStructure) continue;
-            // El jet daña a cualquiera que esté cerca de su trayectoria aérea
-            if (Math.abs(foe.x - p.x) <= jetAoEPx) {
-                foe.hp = Math.max(0, Math.round((foe.hp - p.missileDmg) * 10) / 10);
-                addFloatingText(foe.x, foe.y - 30, `💥 -${p.missileDmg}`, '#EF4444', 0.6);
-                hitCount++;
-            }
-        }
-        
-        // Daño a base si pasa cerca
-        const opposingBase = p.isAlly ? battle.enemyBase : battle.allyBase;
-        const opposingBaseX = p.isAlly ? battle.enemyBaseX : battle.allyBaseX;
-        if (Math.abs(opposingBaseX - p.x) <= jetAoEPx + 20) {
-            opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - p.missileDmg * 0.5) * 10) / 10);
-            addFloatingText(opposingBaseX, battle.laneY - 80, `💥 -${Math.round(p.missileDmg * 0.5)}`, '#FBBF24', 0.6);
-        }
-        
-        if (hitCount > 0) setBattleLog(`¡Jet del Operador impactó a ${hitCount} enemigo(s)!`);
-    }
-    
-    // Verificar si completó el recorrido o el tiempo
-    const reachedTarget = p.dir === 1 ? p.x >= p.targetX : p.x <= p.targetX;
-    const timeExpired = p.elapsedTravel >= p.totalTravelTime;
-    
-    if (reachedTarget || timeExpired) {
-        p.done = true;
-        
-        // Activar arma permanente en el operador
-        const shooterList = p.isAlly ? battle.allies : battle.enemies;
-        const operator = shooterList.find(u => u.instanceId === p.attackerInstanceId);
-        
-        if (operator) {
-            operator.jetActive = false;
-            operator.hasWeapon = true;
-            operator.attackTimer = 0; // Empezar a disparar inmediatamente
-            
-            addFloatingText(operator.x, operator.y - 60, '🔫 GLOCK 17 ACTIVA', '#38BDF8', 1.5);
-            setBattleLog(`¡El Jet completó su pasada! ${operator.name} ahora tiene Glock 17.`);
-        }
-        
-        // Efecto visual final del jet
-        addFloatingText(p.targetX, battle.laneY - 70, '✈️ ¡JET SALIENDO!', '#FDE047', 1.0);
-    }
-    continue; // Saltar lógica de proyectil normal
-}
+
     if (p.isHeal) {
       p.done = true;
       const targetList = p.isAlly ? battle.allies : battle.enemies;
@@ -872,9 +876,11 @@ if (p.isJet) {
       }
       continue;
     }
+    
     p.done = true;
     const shooterList = p.isAlly ? battle.allies : battle.enemies;
     const attacker = shooterList.find((u) => u.instanceId === p.attackerInstanceId) || { faction: p.isAlly ? 'ALLY' : 'ENEMY', traits: [], antiTraits: [], antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 } };
+    
     if (p.hitsBase) {
       const baseObj = p.isAlly ? battle.enemyBase : battle.allyBase;
       const baseX = p.isAlly ? battle.enemyBaseX : battle.allyBaseX;
@@ -885,8 +891,21 @@ if (p.isJet) {
     } else {
       const opposingList = p.isAlly ? battle.enemies : battle.allies;
       let target = opposingList.find((u) => u.instanceId === p.targetInstanceId && u.hp > 0);
-      if (!target) { let bestDist = 32; for (const candidate of opposingList) { if (candidate.hp <= 0) continue; const d = Math.abs(candidate.x - p.x); if (d <= bestDist) { bestDist = d; target = candidate; } } }
-      if (target) { applyDamageToUnit(attacker, target, p.damage, p.isAlly ? '#38bdf8' : '#67C8F5'); if (p.knockbackOnHit?.enabled) { const pushed = applyKnockback(target, p.isAlly, p.knockbackOnHit.distancePx || 18); if (pushed) addFloatingText(target.x, target.y - 44, '↩', '#FB7185', 0.65); } }
+      if (!target) { 
+          let bestDist = 32; 
+          for (const candidate of opposingList) { 
+              if (candidate.hp <= 0) continue; 
+              const d = Math.abs(candidate.x - p.x); 
+              if (d <= bestDist) { bestDist = d; target = candidate; } 
+          } 
+      }
+      if (target) { 
+          applyDamageToUnit(attacker, target, p.damage, p.isAlly ? '#38bdf8' : '#67C8F5'); 
+          if (p.knockbackOnHit?.enabled) { 
+              const pushed = applyKnockback(target, p.isAlly, p.knockbackOnHit.distancePx || 18); 
+              if (pushed) addFloatingText(target.x, target.y - 44, '↩', '#FB7185', 0.65); 
+          } 
+      }
     }
   }
   battle.projectiles = battle.projectiles.filter((p) => !p.done);
@@ -1320,167 +1339,569 @@ function renderBattle() {
 }
 function drawBase(x, y, baseObj, color, label) { ctx.fillStyle = '#334155'; ctx.fillRect(x - 28, y - 95, 56, 95); ctx.fillStyle = color; ctx.fillRect(x - 32, y - 105, 64, 14); const pct = Math.max(0, baseObj.hp / baseObj.maxHp); ctx.fillStyle = '#0f172a'; ctx.fillRect(x - 42, y - 128, 84, 10); ctx.fillStyle = color; ctx.fillRect(x - 42, y - 128, 84 * pct, 10); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${label}: ${Math.ceil(baseObj.hp)}/${baseObj.maxHp}`, x, y - 134); }
 function drawUnit(unit, isAlly) {
-  if (unit.isStructure) { ctx.fillStyle = '#64748b'; ctx.fillRect(unit.x - 10, unit.y - 44, 20, 44); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.strokeRect(unit.x - 10, unit.y - 44, 20, 44); const pct = Math.max(0, unit.hp / unit.maxHp); ctx.fillStyle = '#0f172a'; ctx.fillRect(unit.x - 18, unit.y - 56, 36, 5); ctx.fillStyle = '#f59e0b'; ctx.fillRect(unit.x - 18, unit.y - 56, 36 * pct, 5); ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${Math.ceil(unit.ttl)}s`, unit.x, unit.y - 60); return; }
-  const s = unit.scale || 1.0; const w = 28 * s; const h = 28 * s; const halfW = w / 2; const earH = 10 * s; const dir = isAlly ? 1 : -1;
-  let bobY = 0; let tilt = 0; if (unit.walkStyle === 'gorilla' && (unit.stunTimer || 0) <= 0) { const stride = (battle?.elapsed || 0) * Math.max(5, unit.speed * 0.9); bobY = Math.abs(Math.sin(stride)) * 6 * s; tilt = Math.sin(stride) * 0.1; }
-  const ux = unit.x; const uy = unit.y - bobY; ctx.save(); ctx.translate(ux, uy); ctx.rotate(tilt);
-  const hasZombieTrait = !isAlly && unit.traits?.includes('zombie'); const hasRedTrait = !isAlly && unit.traits?.includes('red'); const hasAngelTrait = !isAlly && unit.traits?.includes('angel');
+  // Renderizado de estructuras (Paredes)
+  if (unit.isStructure) { 
+    ctx.fillStyle = '#64748b'; 
+    ctx.fillRect(unit.x - 10, unit.y - 44, 20, 44); 
+    ctx.strokeStyle = '#cbd5e1'; 
+    ctx.lineWidth = 2; 
+    ctx.strokeRect(unit.x - 10, unit.y - 44, 20, 44); 
+    const pct = Math.max(0, unit.hp / unit.maxHp); 
+    ctx.fillStyle = '#0f172a'; 
+    ctx.fillRect(unit.x - 18, unit.y - 56, 36, 5); 
+    ctx.fillStyle = '#f59e0b'; 
+    ctx.fillRect(unit.x - 18, unit.y - 56, 36 * pct, 5); 
+    ctx.fillStyle = '#fef3c7'; 
+    ctx.font = 'bold 10px Segoe UI, sans-serif'; 
+    ctx.textAlign = 'center'; 
+    ctx.fillText(`${Math.ceil(unit.ttl)}s`, unit.x, unit.y - 60); 
+    return; 
+  }
+
+  const s = unit.scale || 1.0; 
+  const w = 28 * s; 
+  const h = 28 * s; 
+  const halfW = w / 2; 
+  const earH = 10 * s; 
+  const dir = isAlly ? 1 : -1;
+
+  let bobY = 0; 
+  let tilt = 0; 
+  // Animación de caminata tipo Gorila (Primitivo)
+  if (unit.walkStyle === 'gorilla' && (unit.stunTimer || 0) <= 0) { 
+    const stride = (battle?.elapsed || 0) * Math.max(5, unit.speed * 0.9); 
+    bobY = Math.abs(Math.sin(stride)) * 6 * s; 
+    tilt = Math.sin(stride) * 0.1; 
+  }
+
+  const ux = unit.x; 
+  const uy = unit.y - bobY; 
+  
+  ctx.save(); 
+  ctx.translate(ux, uy); 
+  ctx.rotate(tilt);
+
+  const hasZombieTrait = !isAlly && unit.traits?.includes('zombie'); 
+  const hasRedTrait = !isAlly && unit.traits?.includes('red'); 
+  const hasAngelTrait = !isAlly && unit.traits?.includes('angel');
+
+  // ✅ RENDERIZADO PERSONALIZADO: MINI-TANQUE DEXTROYER
   if (unit.id === 'mini_tanque_dextroyer') {
     const tankW = 46 * s; const tankH = 26 * s; const towerW = 24 * s; const towerH = 22 * s;
     const isCritical = (unit.hp / unit.maxHp) <= 0.25;
     const wobble = isCritical ? Math.sin((battle?.elapsed || 0) * 28) * 0.08 : 0;
-    ctx.save(); ctx.translate(0, 0); ctx.rotate(wobble);
-    ctx.fillStyle = '#78350F'; ctx.beginPath(); ctx.roundRect(-tankW / 2, -tankH, tankW, tankH, 5 * s); ctx.fill();
-    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#65A30D'; ctx.fillRect(-tankW / 2 + 2, -tankH * 0.55, tankW - 4, 4 * s);
-    ctx.strokeStyle = '#334155'; ctx.strokeRect(-tankW / 2, -tankH, tankW, tankH);
-    ctx.fillStyle = '#92400E'; ctx.beginPath(); ctx.roundRect(-towerW / 2, -tankH - towerH + 4, towerW, towerH, 4 * s); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#1e293b'; ctx.fillRect(dir === 1 ? towerW * 0.25 : -towerW * 0.25 - 16 * s, -tankH - towerH * 0.65, 16 * s, 6 * s);
-    ctx.fillStyle = '#F8FAFC'; ctx.beginPath(); ctx.arc(0, -tankH - towerH, 6.5 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.arc(0, -tankH - towerH - 2*s, 6.5 * s, Math.PI, 0); ctx.fill();
-    ctx.restore();
-    const barW = Math.max(36, 48 * s); const pct = Math.max(0, unit.hp / unit.maxHp);
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(-barW / 2, -tankH - towerH - 18, barW, 6);
-    ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; ctx.fillRect(-barW / 2, -tankH - towerH - 18, barW * pct, 6);
-    ctx.restore(); return;
-  }
-  if (unit.id === 'lobito_patinador') {
-    const skateLift = 6 * s; const wheelPulse = Math.sin((battle?.elapsed || 0) * 14) * 1.5 * s; const accentColor = isAlly ? '#38BDF8' : '#EF4444'; const skaterColor = unit.color || '#38BDF8';
-    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(2, 2.4 * s); ctx.beginPath(); ctx.moveTo(-halfW - 3 * s, -2 * s); ctx.lineTo(halfW + 3 * s, -2 * s); ctx.stroke();
-    ctx.fillStyle = skaterColor; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6; [-halfW * 0.45, halfW * 0.45].forEach((wx, idx) => { const wy = -2 * s + (idx === 0 ? wheelPulse : -wheelPulse); ctx.beginPath(); ctx.arc(wx, wy, 3.2 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
-    const bodyTop = -h - skateLift; ctx.fillStyle = skaterColor; ctx.beginPath(); ctx.roundRect(-halfW, bodyTop, w, h, 7 * s); ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(-halfW - 1 * s, bodyTop - 5 * s, w + 2 * s, 11 * s, [8 * s, 8 * s, 2 * s, 2 * s]); ctx.fill(); ctx.strokeStyle = '#020617'; ctx.lineWidth = 1.8; ctx.stroke();
-    ctx.fillStyle = accentColor; ctx.fillRect(-halfW + 2 * s, bodyTop + 2 * s, w - 4 * s, 3 * s); ctx.fillRect(dir === 1 ? 2 * s : -8 * s, bodyTop - 4 * s, 6 * s, 3 * s);
-    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(dir * 6 * s, bodyTop + h * 0.62, Math.max(1.8, 2.3 * s), 0, Math.PI * 2); ctx.fill();
-    ctx.restore(); const barW = Math.max(22, 32 * s); const pct = Math.max(0, unit.hp / unit.maxHp); ctx.fillStyle = '#0f172a'; ctx.fillRect(ux - barW / 2, uy - h - skateLift - 12, barW, 5); ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; ctx.fillRect(ux - barW / 2, uy - h - skateLift - 12, barW * pct, 5); return;
-  }
-  if (unit.id === 'lobito_trickpound' && unit.isAirborne) {
-    const jumpHeight = Math.sin((unit.airTimer / (unit.trickJumpSkill?.airTimeSeconds || 2.0)) * Math.PI) * 20 * s;
-    ctx.fillStyle = unit.color || '#0655D4'; ctx.beginPath(); ctx.roundRect(-halfW, -h - jumpHeight, w, h, 7 * s); ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(dir * 6 * s, -h - jumpHeight + h * 0.4, Math.max(1.8, 2.5 * s), 0, Math.PI * 2); ctx.fill();
-    ctx.restore(); const barW = Math.max(22, 32 * s); const pct = Math.max(0, unit.hp / unit.maxHp); ctx.fillStyle = '#0f172a'; ctx.fillRect(ux - barW / 2, uy - h - jumpHeight - earH - 8, barW, 5); ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; ctx.fillRect(ux - barW / 2, uy - h - jumpHeight - earH - 8, barW * pct, 5); return;
-  }
-  if (unit.id === 'lobito_callejero') {
-    const furPrimary = unit.canvasRender?.palette?.furPrimary || '#8C96A6'; const hairColor = unit.canvasRender?.palette?.hairColor || '#3E4654'; const collarColor = unit.canvasRender?.palette?.collarColor || '#5BC0EB';
-    ctx.fillStyle = furPrimary; ctx.beginPath(); ctx.roundRect(-halfW, -h, w, h, 7 * s); ctx.fill(); ctx.strokeStyle = '#1C2028'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = collarColor; ctx.fillRect(-halfW + 1, -h * 0.34, w - 2, 4.5 * s); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.strokeRect(-halfW + 1, -h * 0.34, w - 2, 4.5 * s);
-    ctx.fillStyle = furPrimary; ctx.strokeStyle = '#1C2028'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-10 * s, -h); ctx.lineTo(-5 * s, -h - earH); ctx.lineTo(-1 * s, -h); ctx.moveTo(1 * s, -h); ctx.lineTo(5 * s, -h - earH); ctx.lineTo(10 * s, -h); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(dir * 6 * s, -17 * s, 2.3 * s, 0, Math.PI * 2); ctx.fill();
-    const sway = Math.sin((battle?.elapsed || 0) * 7) * 2 * s; ctx.fillStyle = hairColor; ctx.beginPath(); ctx.moveTo(-halfW - 1, -h + 1); ctx.lineTo(halfW + 1, -h + 1); ctx.lineTo(halfW + sway, -h * 0.56); ctx.lineTo(dir * 5 * s + sway, -h * 0.44); ctx.lineTo(0 + sway, -h * 0.62); ctx.lineTo(-dir * 6 * s + sway, -h * 0.48); ctx.lineTo(-halfW - sway, -h * 0.58); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#1C2028'; ctx.lineWidth = 1.5; ctx.stroke();
-  } else { ctx.fillStyle = unit.color; ctx.beginPath(); ctx.roundRect(-halfW, -h, w, h, 7 * s); ctx.fill(); }
-  let traitStroke = null; if (hasZombieTrait) traitStroke = '#22c55e'; else if (hasRedTrait) traitStroke = '#ef4444'; else if (hasAngelTrait) traitStroke = '#facc15';
-  if (traitStroke) { ctx.strokeStyle = traitStroke; ctx.lineWidth = 3.5; } else { ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; } ctx.stroke();
-  if (unit.beltColor) { ctx.fillStyle = unit.beltColor; ctx.fillRect(-halfW + 1, -h * 0.42, w - 2, 4 * s); }
-  if (unit.spotsColor) { ctx.fillStyle = unit.spotsColor; ctx.beginPath(); ctx.arc(-w * 0.18, -h * 0.48, 3.8 * s, 0, Math.PI * 2); ctx.arc(w * 0.14, -h * 0.25, 3 * s, 0, Math.PI * 2); ctx.fill(); }
-  if (unit.id === 'lobito_bateador') { ctx.fillStyle = '#0D9488'; ctx.beginPath(); ctx.roundRect(-halfW, -h - 5, w, 9, [6, 6, 0, 0]); ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillRect(dir === 1 ? 4 : -18, -h + 1, 14, 4); ctx.strokeStyle = '#D97706'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(dir * 11, -10); ctx.lineTo(dir * 25, -28); ctx.stroke(); }
-  else { ctx.fillStyle = unit.color; ctx.strokeStyle = traitStroke || '#0f172a'; ctx.lineWidth = traitStroke ? 2.5 : 2; ctx.beginPath(); ctx.moveTo(-10 * s, -h); ctx.lineTo(-5 * s, -h - earH); ctx.lineTo(-1 * s, -h); ctx.moveTo(1 * s, -h); ctx.lineTo(5 * s, -h - earH); ctx.lineTo(10 * s, -h); ctx.fill(); ctx.stroke(); }
-  if (unit.id === 'steelfang' || unit.id === 'lil_steelfang') { ctx.strokeStyle = unit.id === 'lil_steelfang' ? '#93C5FD' : '#f8fafc'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(dir * 12, -14); ctx.lineTo(dir * 32, -32); ctx.moveTo(-dir * 12, -14); ctx.lineTo(-dir * 32, -32); ctx.moveTo(-dir * 10, -6); ctx.lineTo(-dir * 28, -14); ctx.stroke(); }
-  if (unit.id === 'lobito_espadachin' || unit.id === 'lobito_espadachin_dual') { ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(dir * 10, -12); ctx.lineTo(dir * 24, -24); ctx.stroke(); if (unit.id === 'lobito_espadachin_dual') { ctx.strokeStyle = '#f472b6'; ctx.beginPath(); ctx.moveTo(-dir * 10, -12); ctx.lineTo(-dir * 24, -24); ctx.stroke(); } }
-  if (unit.id === 'lobito_katana') { ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(dir * 10, -11); ctx.lineTo(dir * 27, -25); ctx.stroke(); }
-  if (unit.id === 'lobita_daga_agil') { ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(dir * 11, -10); ctx.lineTo(dir * 20, -15); ctx.stroke(); ctx.strokeStyle = '#4C1D95'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(dir * 9, -9); ctx.lineTo(dir * 12, -11); ctx.stroke(); }
-  if (unit.id === 'lobito_resortero') { ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(dir * 11, -8); ctx.lineTo(dir * 14, -20); ctx.stroke(); }
-  if (unit.id === 'lobito_dodgeball') { ctx.fillStyle = '#FB7185'; ctx.beginPath(); ctx.arc(dir * 14, -12, 6, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke(); }
-  if (unit.id === 'lobita_volleyball') { ctx.fillStyle = '#4AFFFF'; ctx.beginPath(); ctx.arc(dir * 14, -12, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8; ctx.stroke(); ctx.beginPath(); ctx.moveTo(dir * 14 - 4, -15); ctx.quadraticCurveTo(dir * 14, -10, dir * 14 + 4, -15); ctx.stroke(); }
-  if (unit.id === 'lobito_trainee') { ctx.fillStyle = '#334155'; ctx.fillRect(dir * 10, -13, dir * 4, 7); ctx.fillStyle = '#86A7B0'; ctx.fillRect(dir * 10, -16, dir * 11, 4.5); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4; ctx.strokeRect(dir * 10, -16, dir * 11, 4.5); }
-  // ✅ RENDERIZADO PERSONALIZADO: LOBITO OPERADOR
-if (unit.id === 'lobito_operador') {
-    const s = unit.scale || 1.0;
-    const w = 28 * s;
-    const h = 28 * s;
-    const halfW = w / 2;
-    const earH = 10 * s;
-    const dir = isAlly ? 1 : -1;
     
-    let bobY = 0;
-    let tilt = 0;
-    let stretchFactor = 1.0;
+    ctx.save(); 
+    ctx.translate(0, 0); 
+    ctx.rotate(wobble);
     
-    // Animación de estiramiento/encorvamiento
-    if (unit.animPhase === 'stretch') {
-        // Estirarse hacia atrás (tilt negativo)
-        tilt = -0.3 * Math.sin((unit.animTimer / 1.0) * Math.PI); 
-        stretchFactor = 1.2; // Se hace más alto
-    } else if (unit.animPhase === 'crouch') {
-        // Encorvarse hacia adelante (tilt positivo)
-        tilt = 0.4 * Math.sin(((unit.animTimer - 1.0) / 1.0) * Math.PI);
-        stretchFactor = 0.8; // Se hace más bajo
-    }
-    
-    const ux = unit.x;
-    const uy = unit.y - bobY;
-    
-    ctx.save();
-    ctx.translate(ux, uy);
-    ctx.rotate(tilt);
-    ctx.scale(1, stretchFactor); // Aplicar estiramiento vertical
-    
-    // Cuerpo base
-    ctx.fillStyle = unit.color || '#374151';
-    ctx.beginPath();
-    ctx.roundRect(-halfW, -h, w, h, 7 * s);
+    ctx.fillStyle = '#78350F'; 
+    ctx.beginPath(); 
+    ctx.roundRect(-tankW / 2, -tankH, tankW, tankH, 5 * s); 
     ctx.fill();
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#0f172a'; 
+    ctx.lineWidth = 2; 
     ctx.stroke();
     
-    // Walkie-Talkie (visible solo si no tiene arma aún)
-    if (!unit.hasWeapon) {
-        ctx.fillStyle = '#1F2937';
-        ctx.fillRect(dir === 1 ? halfW - 4*s : -halfW, -h * 0.6, 8*s, 12*s);
-        ctx.fillStyle = '#EF4444'; // Luz roja del walkie
-        ctx.beginPath();
-        ctx.arc(dir === 1 ? halfW : -halfW, -h * 0.55, 2*s, 0, Math.PI * 2);
-        ctx.fill();
+    ctx.fillStyle = '#65A30D'; 
+    ctx.fillRect(-tankW / 2 + 2, -tankH * 0.55, tankW - 4, 4 * s);
+    ctx.strokeStyle = '#334155'; 
+    ctx.strokeRect(-tankW / 2, -tankH, tankW, tankH);
+    
+    ctx.fillStyle = '#92400E'; 
+    ctx.beginPath(); 
+    ctx.roundRect(-towerW / 2, -tankH - towerH + 4, towerW, towerH, 4 * s); 
+    ctx.fill(); 
+    ctx.stroke();
+    
+    ctx.fillStyle = '#1e293b'; 
+    ctx.fillRect(dir === 1 ? towerW * 0.25 : -towerW * 0.25 - 16 * s, -tankH - towerH * 0.65, 16 * s, 6 * s);
+    
+    ctx.fillStyle = '#F8FAFC'; 
+    ctx.beginPath(); 
+    ctx.arc(0, -tankH - towerH, 6.5 * s, 0, Math.PI * 2); 
+    ctx.fill(); 
+    ctx.stroke();
+    
+    ctx.fillStyle = '#FACC15'; 
+    ctx.beginPath(); 
+    ctx.arc(0, -tankH - towerH - 2*s, 6.5 * s, Math.PI, 0); 
+    ctx.fill();
+    
+    ctx.restore(); // Restaurar tras el wobble
+    
+    const barW = Math.max(36, 48 * s); 
+    const pct = Math.max(0, unit.hp / unit.maxHp);
+    ctx.fillStyle = '#0f172a'; 
+    ctx.fillRect(-barW / 2, -tankH - towerH - 18, barW, 6);
+    ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; 
+    ctx.fillRect(-barW / 2, -tankH - towerH - 18, barW * pct, 6);
+    
+    ctx.restore(); // Restaurar contexto principal
+    return; 
+  }
+
+  // ✅ RENDERIZADO PERSONALIZADO: LOBITO OPERADOR
+  if (unit.id === 'lobito_operador') {
+    // Usamos variables locales seguras por si animPhase no existe aún
+    const animPhase = unit.animPhase || 'idle';
+    const animTimer = unit.animTimer || 0;
+    const hasWeapon = unit.hasWeapon || false;
+
+    let opTilt = 0; 
+    let stretchFactor = 1.0;
+    
+    // Animación de carga (Grito + Estiramiento)
+    if (animPhase === 'stretch') {
+        opTilt = -0.3 * Math.sin((animTimer / 1.0) * Math.PI); 
+        stretchFactor = 1.2;
+    } else if (animPhase === 'crouch') {
+        opTilt = 0.4 * Math.sin(((animTimer - 1.0) / 1.0) * Math.PI);
+        stretchFactor = 0.8;
     }
     
-    // Glock 17 (visible solo si ya tiene arma)
-    if (unit.hasWeapon) {
+    // Guardamos el estado actual para aplicar la animación sobre el translate/rotate base
+    ctx.save(); 
+    ctx.rotate(opTilt); // Rotación adicional a la del movimiento
+    ctx.scale(1, stretchFactor);
+    
+    // Cuerbo Base
+    ctx.fillStyle = unit.color || '#374151';
+    ctx.beginPath(); 
+    ctx.roundRect(-halfW, -h, w, h, 7 * s); 
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a'; 
+    ctx.lineWidth = 2; 
+    ctx.stroke();
+    
+    // Walkie-Talkie (si no tiene arma aún)
+    if (!hasWeapon) {
+        ctx.fillStyle = '#1F2937';
+        ctx.fillRect(dir === 1 ? halfW - 4*s : -halfW, -h * 0.6, 8*s, 12*s);
+        ctx.fillStyle = '#EF4444'; // Luz roja parpadeante
+        if (Math.floor((battle?.elapsed || 0) * 5) % 2 === 0) {
+            ctx.beginPath(); 
+            ctx.arc(dir === 1 ? halfW : -halfW, -h * 0.55, 2*s, 0, Math.PI * 2); 
+            ctx.fill();
+        }
+    }
+    
+    // Glock 17 (si ya tiene arma)
+    if (hasWeapon) {
         ctx.fillStyle = '#111827';
         ctx.fillRect(dir === 1 ? halfW : -halfW - 10*s, -h * 0.5, 10*s, 6*s);
     }
     
     // Orejas
-    ctx.fillStyle = unit.color || '#374151';
-    ctx.strokeStyle = '#0f172a';
+    ctx.fillStyle = unit.color || '#374151'; 
+    ctx.strokeStyle = '#0f172a'; 
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-10 * s, -h);
-    ctx.lineTo(-5 * s, -h - earH);
-    ctx.lineTo(-1 * s, -h);
-    ctx.moveTo(1 * s, -h);
-    ctx.lineTo(5 * s, -h - earH);
-    ctx.lineTo(10 * s, -h);
-    ctx.fill();
+    ctx.beginPath(); 
+    ctx.moveTo(-10*s, -h); 
+    ctx.lineTo(-5*s, -h-earH); 
+    ctx.lineTo(-1*s, -h);
+    ctx.moveTo(1*s, -h); 
+    ctx.lineTo(5*s, -h-earH); 
+    ctx.lineTo(10*s, -h); 
+    ctx.fill(); 
     ctx.stroke();
     
     // Ojos
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.arc(dir * 6 * s, -17 * s, Math.max(1.8, 2.5 * s), 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a'; 
+    ctx.beginPath(); 
+    ctx.arc(dir*6*s, -17*s, 2.5*s, 0, Math.PI*2); 
     ctx.fill();
     
-    ctx.restore();
+    ctx.restore(); // Restaurar escala/tilt del operador
     
-    // Barra de vida
-    const barW = Math.max(22, 32 * s);
+    // Barra de vida (fuera del save/restore para que no se escale)
+    const barW = Math.max(22, 32 * s); 
     const pct = Math.max(0, unit.hp / unit.maxHp);
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(ux - barW / 2, uy - h - earH - 8, barW, 5);
-    ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444';
-    ctx.fillRect(ux - barW / 2, uy - h - earH - 8, barW * pct, 5);
+    ctx.fillStyle = '#0f172a'; 
+    ctx.fillRect(-barW/2, -h - earH - 8, barW, 5);
+    ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; 
+    ctx.fillRect(-barW/2, -h - earH - 8, barW * pct, 5);
     
-    return; // Salir para no dibujar ojos genéricos encima
-}
-  if (unit.id === 'gamma_w') {
-    const helmetColor = '#024d14'; ctx.fillStyle = helmetColor; ctx.beginPath(); ctx.roundRect(-halfW - 1, -h - 4, w + 2, 13 * s, [8 * s, 8 * s, 2, 2]); ctx.fill(); ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.8; ctx.stroke();
-    ctx.fillStyle = helmetColor; ctx.beginPath(); ctx.moveTo(-10 * s, -h - 3); ctx.lineTo(-14 * s, -h - 14 * s); ctx.lineTo(-5 * s, -h - 4); ctx.moveTo(10 * s, -h - 3); ctx.lineTo(14 * s, -h - 14 * s); ctx.lineTo(5 * s, -h - 4); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#4ADE80'; ctx.fillRect(dir === 1 ? 1 * s : -12 * s, -h + 2, 11 * s, 4.5 * s);
-    ctx.save(); ctx.translate(dir * 12, -14); const slashProg = (unit.biograftAnimTimer || 0) / 0.45; const rot = slashProg > 0 ? dir * (slashProg > 0.5 ? 0.9 : -0.45) : dir * -0.35; ctx.rotate(rot); ctx.fillStyle = '#1e293b'; ctx.fillRect(-4, -2, 8, 5); ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(-7, -11); ctx.lineTo(-3, -24); ctx.lineTo(-1, -10); ctx.lineTo(1, -10); ctx.lineTo(3, -24); ctx.lineTo(7, -11); ctx.lineTo(4, 0); ctx.stroke(); ctx.restore();
+    ctx.restore(); // Restaurar contexto principal (translate/rotate base)
+    return;
   }
-  ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(dir * 6 * s, -17 * s, Math.max(1.8, 2.5 * s), 0, Math.PI * 2); ctx.fill(); ctx.restore();
-  const barW = Math.max(22, 32 * s); const pct = Math.max(0, unit.hp / unit.maxHp); ctx.fillStyle = '#0f172a'; ctx.fillRect(ux - barW / 2, uy - h - earH - 8, barW, 5); ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; ctx.fillRect(ux - barW / 2, uy - h - earH - 8, barW * pct, 5);
-  if ((unit.restTimer || 0) > 0) { ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`💤 ${unit.restTimer.toFixed(1)}s`, ux, uy - h - earH - 13); }
-  else if ((unit.stunTimer || 0) > 0) { ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💫 STUN', ux, uy - h - earH - 13); }
+
+  // Renderizado personalizado para Lobito Patinador
+  if (unit.id === 'lobito_patinador') {
+    const skateLift = 6 * s; 
+    const wheelPulse = Math.sin((battle?.elapsed || 0) * 14) * 1.5 * s; 
+    const accentColor = isAlly ? '#38BDF8' : '#EF4444'; 
+    const skaterColor = unit.color || '#38BDF8';
+    
+    ctx.strokeStyle = '#0f172a'; 
+    ctx.lineWidth = Math.max(2, 2.4 * s); 
+    ctx.beginPath(); 
+    ctx.moveTo(-halfW - 3 * s, -2 * s); 
+    ctx.lineTo(halfW + 3 * s, -2 * s); 
+    ctx.stroke();
+    
+    ctx.fillStyle = skaterColor; 
+    ctx.strokeStyle = '#0f172a'; 
+    ctx.lineWidth = 1.6; 
+    [-halfW * 0.45, halfW * 0.45].forEach((wx, idx) => { 
+      const wy = -2 * s + (idx === 0 ? wheelPulse : -wheelPulse); 
+      ctx.beginPath(); 
+      ctx.arc(wx, wy, 3.2 * s, 0, Math.PI * 2); 
+      ctx.fill(); 
+      ctx.stroke(); 
+    });
+    
+    const bodyTop = -h - skateLift; 
+    ctx.fillStyle = skaterColor; 
+    ctx.beginPath(); 
+    ctx.roundRect(-halfW, bodyTop, w, h, 7 * s); 
+    ctx.fill(); 
+    ctx.strokeStyle = '#0f172a'; 
+    ctx.lineWidth = 2; 
+    ctx.stroke();
+    
+    ctx.fillStyle = '#0f172a'; 
+    ctx.beginPath(); 
+    ctx.roundRect(-halfW - 1 * s, bodyTop - 5 * s, w + 2 * s, 11 * s, [8 * s, 8 * s, 2 * s, 2 * s]); 
+    ctx.fill(); 
+    ctx.strokeStyle = '#020617'; 
+    ctx.lineWidth = 1.8; 
+    ctx.stroke();
+    
+    ctx.fillStyle = accentColor; 
+    ctx.fillRect(-halfW + 2 * s, bodyTop + 2 * s, w - 4 * s, 3 * s); 
+    ctx.fillRect(dir === 1 ? 2 * s : -8 * s, bodyTop - 4 * s, 6 * s, 3 * s);
+    
+    ctx.fillStyle = '#0f172a'; 
+    ctx.beginPath(); 
+    ctx.arc(dir * 6 * s, bodyTop + h * 0.62, Math.max(1.8, 2.3 * s), 0, Math.PI * 2); 
+    ctx.fill();
+    
+    ctx.restore(); 
+    const barW = Math.max(22, 32 * s); 
+    const pct = Math.max(0, unit.hp / unit.maxHp); 
+    ctx.fillStyle = '#0f172a'; 
+    ctx.fillRect(ux - barW / 2, uy - h - skateLift - 12, barW, 5); 
+    ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; 
+    ctx.fillRect(ux - barW / 2, uy - h - skateLift - 12, barW * pct, 5); 
+    return;
+  }
+
+  // Renderizado personalizado para Trickpound (efecto visual cuando está en el aire)
+  if (unit.id === 'lobito_trickpound' && unit.isAirborne) {
+    const jumpHeight = Math.sin((unit.airTimer / (unit.trickJumpSkill?.airTimeSeconds || 2.0)) * Math.PI) * 20 * s;
+    ctx.fillStyle = unit.color || '#0655D4';
+    ctx.beginPath();
+    ctx.roundRect(-halfW, -h - jumpHeight, w, h, 7 * s);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#0f172a'; 
+    ctx.beginPath(); 
+    ctx.arc(dir * 6 * s, -h - jumpHeight + h * 0.4, Math.max(1.8, 2.5 * s), 0, Math.PI * 2); 
+    ctx.fill();
+    ctx.restore(); 
+    const barW = Math.max(22, 32 * s); 
+    const pct = Math.max(0, unit.hp / unit.maxHp); 
+    ctx.fillStyle = '#0f172a'; 
+    ctx.fillRect(ux - barW / 2, uy - h - jumpHeight - earH - 8, barW, 5); 
+    ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444'; 
+    ctx.fillRect(ux - barW / 2, uy - h - jumpHeight - earH - 8, barW * pct, 5); 
+    return;
+  }
+
+  // Renderizado estándar o Callejero
+  if (unit.id === 'lobito_callejero') {
+    const furPrimary = unit.canvasRender?.palette?.furPrimary || '#8C96A6'; 
+    const hairColor = unit.canvasRender?.palette?.hairColor || '#3E4654'; 
+    const collarColor = unit.canvasRender?.palette?.collarColor || '#5BC0EB';
+    
+    ctx.fillStyle = furPrimary; 
+    ctx.beginPath(); 
+    ctx.roundRect(-halfW, -h, w, h, 7 * s); 
+    ctx.fill(); 
+    ctx.strokeStyle = '#1C2028'; 
+    ctx.lineWidth = 2; 
+    ctx.stroke();
+    
+    ctx.fillStyle = collarColor; 
+    ctx.fillRect(-halfW + 1, -h * 0.34, w - 2, 4.5 * s); 
+    ctx.strokeStyle = '#0f172a'; 
+    ctx.lineWidth = 1.5; 
+    ctx.strokeRect(-halfW + 1, -h * 0.34, w - 2, 4.5 * s);
+    
+    ctx.fillStyle = furPrimary; 
+    ctx.strokeStyle = '#1C2028'; 
+    ctx.lineWidth = 2; 
+    ctx.beginPath(); 
+    ctx.moveTo(-10 * s, -h); 
+    ctx.lineTo(-5 * s, -h - earH); 
+    ctx.lineTo(-1 * s, -h); 
+    ctx.moveTo(1 * s, -h); 
+    ctx.lineTo(5 * s, -h - earH); 
+    ctx.lineTo(10 * s, -h); 
+    ctx.fill(); 
+    ctx.stroke();
+    
+    ctx.fillStyle = '#0f172a'; 
+    ctx.beginPath(); 
+    ctx.arc(dir * 6 * s, -17 * s, 2.3 * s, 0, Math.PI * 2); 
+    ctx.fill();
+    
+    const sway = Math.sin((battle?.elapsed || 0) * 7) * 2 * s; 
+    ctx.fillStyle = hairColor; 
+    ctx.beginPath(); 
+    ctx.moveTo(-halfW - 1, -h + 1); 
+    ctx.lineTo(halfW + 1, -h + 1); 
+    ctx.lineTo(halfW + sway, -h * 0.56); 
+    ctx.lineTo(dir * 5 * s + sway, -h * 0.44); 
+    ctx.lineTo(0 + sway, -h * 0.62); 
+    ctx.lineTo(-dir * 6 * s + sway, -h * 0.48); 
+    ctx.lineTo(-halfW - sway, -h * 0.58); 
+    ctx.closePath(); 
+    ctx.fill(); 
+    ctx.strokeStyle = '#1C2028'; 
+    ctx.lineWidth = 1.5; 
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = unit.color;
+    ctx.beginPath();
+    ctx.roundRect(-halfW, -h, w, h, 7 * s);
+    ctx.fill();
+  }
+
+  // Contornos de rasgos especiales
+  let traitStroke = null;
+  if (hasZombieTrait) traitStroke = '#22c55e';
+  else if (hasRedTrait) traitStroke = '#ef4444';
+  else if (hasAngelTrait) traitStroke = '#facc15';
+  
+  if (traitStroke) {
+    ctx.strokeStyle = traitStroke;
+    ctx.lineWidth = 3.5;
+  } else {
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+  }
+  ctx.stroke();
+
+  // Accesorios (Cinturones, manchas)
+  if (unit.beltColor) {
+    ctx.fillStyle = unit.beltColor;
+    ctx.fillRect(-halfW + 1, -h * 0.42, w - 2, 4 * s);
+  }
+  if (unit.spotsColor) {
+    ctx.fillStyle = unit.spotsColor;
+    ctx.beginPath();
+    ctx.arc(-w * 0.18, -h * 0.48, 3.8 * s, 0, Math.PI * 2);
+    ctx.arc(w * 0.14, -h * 0.25, 3 * s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Armas y herramientas específicas
+  if (unit.id === 'lobito_bateador') {
+    ctx.fillStyle = '#0D9488';
+    ctx.beginPath();
+    ctx.roundRect(-halfW, -h - 5, w, 9, [6, 6, 0, 0]);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillRect(dir === 1 ? 4 : -18, -h + 1, 14, 4);
+    ctx.strokeStyle = '#D97706';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(dir * 11, -10);
+    ctx.lineTo(dir * 25, -28);
+    ctx.stroke();
+  }
+  else {
+    // Orejas estándar (solo si no es callejero ni bateador ni otros especiales ya dibujados)
+    if (unit.id !== 'lobito_callejero' && unit.id !== 'lobito_bateador') {
+        ctx.fillStyle = unit.color;
+        ctx.strokeStyle = traitStroke || '#0f172a';
+        ctx.lineWidth = traitStroke ? 2.5 : 2;
+        ctx.beginPath();
+        ctx.moveTo(-10 * s, -h);
+        ctx.lineTo(-5 * s, -h - earH);
+        ctx.lineTo(-1 * s, -h);
+        ctx.moveTo(1 * s, -h);
+        ctx.lineTo(5 * s, -h - earH);
+        ctx.lineTo(10 * s, -h);
+        ctx.fill();
+        ctx.stroke();
+    }
+  }
+
+  // Katanas y espadas
+  if (unit.id === 'steelfang' || unit.id === 'lil_steelfang') {
+    ctx.strokeStyle = unit.id === 'lil_steelfang' ? '#93C5FD' : '#f8fafc';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(dir * 12, -14);
+    ctx.lineTo(dir * 32, -32);
+    ctx.moveTo(-dir * 12, -14);
+    ctx.lineTo(-dir * 32, -32);
+    ctx.moveTo(-dir * 10, -6);
+    ctx.lineTo(-dir * 28, -14);
+    ctx.stroke();
+  }
+  if (unit.id === 'lobito_espadachin' || unit.id === 'lobito_espadachin_dual') {
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(dir * 10, -12);
+    ctx.lineTo(dir * 24, -24);
+    ctx.stroke();
+    if (unit.id === 'lobito_espadachin_dual') {
+      ctx.strokeStyle = '#f472b6';
+      ctx.beginPath();
+      ctx.moveTo(-dir * 10, -12);
+      ctx.lineTo(-dir * 24, -24);
+      ctx.stroke();
+    }
+  }
+  if (unit.id === 'lobito_katana') {
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(dir * 10, -11);
+    ctx.lineTo(dir * 27, -25);
+    ctx.stroke();
+  }
+  if (unit.id === 'lobita_daga_agil') {
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(dir * 11, -10);
+    ctx.lineTo(dir * 20, -15);
+    ctx.stroke();
+    ctx.strokeStyle = '#4C1D95';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(dir * 9, -9);
+    ctx.lineTo(dir * 12, -11);
+    ctx.stroke();
+  }
+  if (unit.id === 'lobito_resortero') {
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(dir * 11, -8);
+    ctx.lineTo(dir * 14, -20);
+    ctx.stroke();
+  }
+
+  // Pelotas y proyectiles visuales
+  if (unit.id === 'lobito_dodgeball') {
+    ctx.fillStyle = '#FB7185';
+    ctx.beginPath();
+    ctx.arc(dir * 14, -12, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  if (unit.id === 'lobita_volleyball') {
+    ctx.fillStyle = '#4AFFFF';
+    ctx.beginPath();
+    ctx.arc(dir * 14, -12, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(dir * 14 - 4, -15);
+    ctx.quadraticCurveTo(dir * 14, -10, dir * 14 + 4, -15);
+    ctx.stroke();
+  }
+  if (unit.id === 'lobito_trainee') {
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(dir * 10, -13, dir * 4, 7);
+    ctx.fillStyle = '#86A7B0';
+    ctx.fillRect(dir * 10, -16, dir * 11, 4.5);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(dir * 10, -16, dir * 11, 4.5);
+  }
+
+  // Gamma-W Helmet & Biograft
+  if (unit.id === 'gamma_w') {
+    const helmetColor = '#024d14';
+    ctx.fillStyle = helmetColor;
+    ctx.beginPath();
+    ctx.roundRect(-halfW - 1, -h - 4, w + 2, 13 * s, [8 * s, 8 * s, 2, 2]);
+    ctx.fill();
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.fillStyle = helmetColor; 
+    ctx.beginPath(); 
+    ctx.moveTo(-10 * s, -h - 3); 
+    ctx.lineTo(-14 * s, -h - 14 * s); 
+    ctx.lineTo(-5 * s, -h - 4); 
+    ctx.moveTo(10 * s, -h - 3); 
+    ctx.lineTo(14 * s, -h - 14 * s); 
+    ctx.lineTo(5 * s, -h - 4); 
+    ctx.fill(); 
+    ctx.stroke();
+    ctx.fillStyle = '#4ADE80'; 
+    ctx.fillRect(dir === 1 ? 1 * s : -12 * s, -h + 2, 11 * s, 4.5 * s);
+    ctx.save(); 
+    ctx.translate(dir * 12, -14); 
+    const slashProg = (unit.biograftAnimTimer || 0) / 0.45; 
+    const rot = slashProg > 0 ? dir * (slashProg > 0.5 ? 0.9 : -0.45) : dir * -0.35; 
+    ctx.rotate(rot); 
+    ctx.fillStyle = '#1e293b'; 
+    ctx.fillRect(-4, -2, 8, 5); 
+    ctx.strokeStyle = '#22c55e'; 
+    ctx.lineWidth = 2.2; 
+    ctx.beginPath(); 
+    ctx.moveTo(-4, 0); 
+    ctx.lineTo(-7, -11); 
+    ctx.lineTo(-3, -24); 
+    ctx.lineTo(-1, -10); 
+    ctx.lineTo(1, -10); 
+    ctx.lineTo(3, -24); 
+    ctx.lineTo(7, -11); 
+    ctx.lineTo(4, 0); 
+    ctx.stroke(); 
+    ctx.restore();
+  }
+
+  // Ojos estándar (solo si no fue capturado por un return anterior)
+  if (unit.id !== 'lobito_callejero' && unit.id !== 'lobito_bateador' && unit.id !== 'lobito_operador') {
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(dir * 6 * s, -17 * s, Math.max(1.8, 2.5 * s), 0, Math.PI * 2);
+      ctx.fill();
+  }
+  
+  ctx.restore();
+
+  // Barra de vida estándar
+  const barW = Math.max(22, 32 * s);
+  const pct = Math.max(0, unit.hp / unit.maxHp);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(ux - barW / 2, uy - h - earH - 8, barW, 5);
+  ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444';
+  ctx.fillRect(ux - barW / 2, uy - h - earH - 8, barW * pct, 5);
+
+  // Estados visuales (Stun/Rest)
+  if ((unit.restTimer || 0) > 0) {
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = 'bold 10px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`💤 ${unit.restTimer.toFixed(1)}s`, ux, uy - h - earH - 13);
+  }
+  else if ((unit.stunTimer || 0) > 0) {
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 11px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('💫 STUN', ux, uy - h - earH - 13);
+  }
 }
 function evaluateLilSteelfangChallenge() {
   const lilDef = unitDB.allies.lil_steelfang || FALLBACK_UNITS.allies.lil_steelfang; const req = lilDef?.unlockChallenge; if (!req || !battle?.challengeTracker) return null; if (saveData.unlockedAllies.includes('lil_steelfang')) return null;
@@ -1601,6 +2022,59 @@ function initEvents() {
       if (medic) { medic.pendingHealTargetId = clickedAlly.instanceId; addFloatingText(medic.x, medic.y - 50, '🎯 ¡Orden recibida!', '#EC4899', 1.0); }
       else { setBattleLog("No hay Lobito Médico disponible para curar ahora."); }
     }
+    const unitName = unitDB.allies[bundle.unlockUnitId]?.name || FALLBACK_UNITS.allies[bundle.unlockUnitId]?.name || bundle.unlockUnitId;
+    summary.push(`Unidad desbloqueada: ${unitName}`);
+  }
+  if (bundle.specialItem) {
+    if (!saveData.specialItems.includes(bundle.specialItem)) saveData.specialItems.push(bundle.specialItem);
+    if (bundle.specialItem === 'caja_almacenamiento') saveData.hasStorageBox = true;
+    summary.push(SPECIAL_ITEM_LABELS[bundle.specialItem] || bundle.specialItem);
+  }
+  return summary;
+}
+function renderMailboxPanel() {
+  ensureCC1SaveState(); const container = document.getElementById('mailbox-content'); if (!container) return; container.innerHTML = '';
+  document.querySelectorAll('#mailbox-tabs [data-mail-tab]').forEach((btn) => { btn.classList.toggle('active', btn.dataset.mailTab === activeMailboxTab); });
+  if (activeMailboxTab === 'wolfy') {
+    const mobGift = MOBILE_COMPENSATION_GIFT; const mobClaimed = Boolean(saveData.mailbox.mobileCompensationClaimed);
+    const isExpired = Date.now() > mobGift.expiresAt; const daysLeft = Math.max(0, Math.ceil((mobGift.expiresAt - Date.now()) / (1000 * 60 * 60 * 24)));
+    const mobCard = document.createElement('div'); mobCard.className = `mail-card ${mobClaimed ? 'claimed' : 'ready'}`; mobCard.style.borderColor = '#FACC15';
+    mobCard.innerHTML = `<div class="mail-header"><strong>📱 ${mobGift.title}</strong><span>${isExpired ? '⏰ Expirado' : mobClaimed ? '✅ Reclamado' : `⏳ Vence en ${daysLeft}d`}</span></div><p style="font-size:0.88rem;color:#cbd5e1;font-style:italic;margin:8px 0;">"${mobGift.message}"</p><div class="mail-rewards-list">• <strong>Mini-Tanque Dextroyer</strong> (Desbloqueado Lv.1)<br/>• <strong>Tesoro "Caja de almacenamiento"</strong> (+400 Energía Max)</div>`;
+    const mobBtn = document.createElement('button'); mobBtn.className = mobClaimed || isExpired ? 'btn btn-secondary' : 'btn btn-success'; mobBtn.disabled = mobClaimed || isExpired; mobBtn.textContent = mobClaimed ? 'Ya reclamado' : isExpired ? 'Expirado' : 'Reclamar Compensación';
+    mobBtn.onclick = () => {
+      if (mobClaimed || isExpired) return; saveData.mailbox.mobileCompensationClaimed = true;
+      applyRewardBundle(mobGift.rewards); persistSave(); renderMailboxPanel();
+      showModal('¡Compensación Móvil Reclamada!', `Has recibido:\n• Mini-Tanque Dextroyer (Lv.1)\n• Caja de Almacenamiento (+400 Energía Max)\n\n¡Gracias por jugar desde móvil! 🐺📱`);
+    };
+    mobCard.appendChild(mobBtn); container.appendChild(mobCard);
+    const separator = document.createElement('hr'); separator.style.cssText = 'border:none;border-top:1px solid rgba(148,163,184,0.2);margin:16px 0;'; container.appendChild(separator);
+    const claimed = Boolean(saveData.mailbox.wolfyClaimed); const card = document.createElement('div'); card.className = `mail-card ${claimed ? 'claimed' : 'ready'}`;
+    card.innerHTML = `<div class="mail-header"><strong>🎁 ${WOLFY_WELCOME_GIFT.title}</strong><span>${claimed ? '✅ Reclamado' : '📩 Disponible'}</span></div><p style="font-size:0.88rem;color:#cbd5e1;font-style:italic;">"${WOLFY_WELCOME_GIFT.message}"</p><div class="mail-rewards-list">• <strong>20</strong> Silbatos Dorados<br/>• <strong>2026</strong> Wolfilletes<br/>• <strong>202600</strong> XP / Wolfichas</div>`;
+    const btn = document.createElement('button'); btn.className = claimed ? 'btn btn-secondary' : 'btn btn-success'; btn.disabled = claimed; btn.textContent = claimed ? 'Ya reclamado' : 'Reclamar Regalo de Wolfy';
+    btn.onclick = () => { if (saveData.mailbox.wolfyClaimed) return; saveData.mailbox.wolfyClaimed = true; const got = applyRewardBundle(WOLFY_WELCOME_GIFT.rewards); persistSave(); renderMailboxPanel(); showModal('¡REGALO DE WOLFY!', `Recibiste:\n${got.join('\n')}`); };
+    card.appendChild(btn); container.appendChild(card); return;
+  }
+  if (activeMailboxTab === 'coil7') {
+    COIL_CHAOS_7_DAYS.forEach((entry) => {
+      const claimed = saveData.mailbox.coilChaosClaimedDays.includes(entry.day); const card = document.createElement('div'); card.className = `mail-card ${claimed ? 'claimed' : 'ready'}`;
+      const rewardText = entry.goldenWhistles > 0 ? `<strong>${entry.goldenWhistles} Silbatos Dorados</strong>` : `<strong>${entry.normalWhistles} Silbatos Normales</strong>`;
+      card.innerHTML = `<div class="mail-header"><strong>⚡ Coil Chaos — Día ${entry.day}/7</strong><span>${claimed ? '✅ Reclamado' : '📩 Entregado'}</span></div><div class="mail-rewards-list">Recompensa: ${rewardText}</div>`;
+      const btn = document.createElement('button'); btn.className = claimed ? 'btn btn-secondary' : 'btn btn-primary'; btn.disabled = claimed; btn.textContent = claimed ? 'Reclamado' : `Reclamar Día ${entry.day}`;
+      btn.onclick = () => { if (saveData.mailbox.coilChaosClaimedDays.includes(entry.day)) return; saveData.mailbox.coilChaosClaimedDays.push(entry.day); const got = applyRewardBundle(entry); persistSave(); renderMailboxPanel(); showModal(`Coil Chaos • Día ${entry.day}/7`, `Obtuviste: ${got.join(', ')}`); };
+      card.appendChild(btn); container.appendChild(card);
+    });
+    return;
+  }
+  ADVENT_CALENDAR_24_DAYS.forEach((entry) => {
+    const unlocked = entry.day <= saveData.mailbox.adventUnlockedUpTo; const claimed = saveData.mailbox.adventClaimedDays.includes(entry.day);
+    const stateClass = claimed ? 'claimed' : unlocked ? 'ready' : 'locked';
+    const statusLabel = claimed ? '✅ Reclamado' : unlocked ? (entry.day <= 7 ? '📬 En Buzón (Listo)' : '🎄 Desbloqueado') : '🔒 Por desbloquear';
+    const card = document.createElement('div'); card.className = `mail-card ${stateClass}`;
+    card.innerHTML = `<div class="mail-header"><strong>🎄 Adviento — Día ${String(entry.day).padStart(2, '0')}</strong><span>${statusLabel}</span></div><div class="mail-rewards-list">${entry.label}</div>`;
+    const btn = document.createElement('button'); btn.className = claimed ? 'btn btn-secondary' : unlocked ? 'btn btn-success' : 'btn btn-disabled'; btn.disabled = claimed || !unlocked;
+    btn.textContent = claimed ? 'Reclamado' : unlocked ? `Abrir Día ${entry.day}` : `Bloqueado (Día ${entry.day})`;
+    btn.onclick = () => { if (!unlocked || saveData.mailbox.adventClaimedDays.includes(entry.day)) return; saveData.mailbox.adventClaimedDays.push(entry.day); const got = applyRewardBundle(entry); persistSave(); renderMailboxPanel(); if (entry.unlockUnitId === 'cachorrito_elfo') { const elfDef = unitDB.allies.cachorrito_elfo || FALLBACK_UNITS.allies.cachorrito_elfo; playWhistleSummonScene(elfDef, '¡Se unió desde el Calendario de Adviento con robo de vida y regalos curativos!'); } else { showModal(`Calendario de Adviento • Día ${entry.day}`, `Recibiste:\n${got.join('\n')}`); } };
+    card.appendChild(btn); container.appendChild(card);
   });
 }
 

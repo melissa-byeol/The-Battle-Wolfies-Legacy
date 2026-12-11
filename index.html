@@ -97,6 +97,13 @@
           <p>Reclama tu premio del día (Día 1 al 7) en Wolfilletes y Silbatos Normales.</p>
           <button class="btn btn-wallet">Ver Recompensas</button>
         </div>
+
+        <div class="hub-card" id="hub-open-mailbox">
+          <div class="hub-icon">📬</div>
+          <h3>Buzón Coil Chaos <span id="mailbox-badge" class="daily-badge">!</span></h3>
+          <p>Regalo de Wolfy, 7 Días de Coil Chaos y Calendario de Adviento día por día.</p>
+          <button class="btn btn-primary">Abrir Buzón</button>
+        </div>
       </div>
 
       <!-- SUBPANEL: MAPA DE ETAPAS -->
@@ -189,6 +196,22 @@
 
         <h3 style="margin-top:24px;">Mejoras de Bolsa y Torres Tácticas</h3>
         <div id="shop-upgrades-list" class="stages-grid"></div>
+      </div>
+
+      <!-- SUBPANEL: BUZÓN COIL CHAOS -->
+      <div id="panel-mailbox" class="hub-subpanel">
+        <div class="panel-header">
+          <h3>📬 Buzón • Patch Coil Chaos Pt. 1</h3>
+          <span class="hint">Los días 1 a 7 ya están entregados y listos para reclamar</span>
+        </div>
+
+        <div id="mailbox-tabs" class="camp-tabs">
+          <button type="button" class="camp-tab active" data-mail-tab="wolfy">🎁 Regalo de Wolfy</button>
+          <button type="button" class="camp-tab" data-mail-tab="coil7">⚡ 7 Días Coil Chaos</button>
+          <button type="button" class="camp-tab" data-mail-tab="advent">🎄 Adviento (Días 1–24)</button>
+        </div>
+
+        <div id="mailbox-content" class="stages-grid"></div>
       </div>
     </section>
 
