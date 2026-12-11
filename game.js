@@ -184,10 +184,10 @@ const FALLBACK_UNITS = {
     
     operatorKit: {
         callDelaySeconds: 2.0,
-        jetSpeedPx: 800,
+        jetSpeedPx: 80,
         jetDamagePerSecond: 60,
         missileDamage: 50,
-        missileInterval: 0.2,
+        missileInterval: 1,
         glockCritChance: 0.20,
         glockBaseDmg: 12,
         glockReload: 0.2
@@ -796,65 +796,66 @@ function updateProjectiles(dt) {
   for (const p of battle.projectiles) {
     p.x += p.dir * p.speedPx * dt;
     
-    // Lógica especial para el JET del Operador
-    if (p.isJet) {
-        p.elapsedTravel = (p.elapsedTravel || 0) + dt;
+// ✅ PROYECTIL ESPECIAL: JET DEL OPERADOR (Backline Killer)
+if (p.isJet) {
+    p.elapsedTravel = (p.elapsedTravel || 0) + dt;
+    
+    // Lanzar misiles durante el vuelo
+    p.missileTimer = (p.missileTimer || p.missileInterval) - dt;
+    if (p.missileTimer <= 0) {
+        p.missileTimer = p.missileInterval;
         
-        // Lanzar misiles durante el vuelo
-        p.missileTimer = (p.missileTimer || p.missileInterval) - dt;
-        if (p.missileTimer <= 0) {
-            p.missileTimer = p.missileInterval;
-            
-            // Daño AoE en la posición actual del jet
-            const jetAoEPx = 24; 
-            const opposingList = p.isAlly ? battle.enemies : battle.allies;
-            let hitCount = 0;
-            
-            for (const foe of opposingList) {
-                if (foe.hp <= 0 || foe.isStructure) continue;
-                if (Math.abs(foe.x - p.x) <= jetAoEPx) {
-                    foe.hp = Math.max(0, Math.round((foe.hp - p.missileDmg) * 10) / 10);
-                    addFloatingText(foe.x, foe.y - 30, `💥 -${p.missileDmg}`, '#EF4444', 0.6);
-                    hitCount++;
-                }
+        // Daño AoE en la posición actual del jet
+        const jetAoEPx = 24; // Radio de impacto del misil
+        const opposingList = p.isAlly ? battle.enemies : battle.allies;
+        let hitCount = 0;
+        
+        for (const foe of opposingList) {
+            if (foe.hp <= 0 || foe.isStructure) continue;
+            // El jet daña a cualquiera que esté cerca de su trayectoria aérea
+            if (Math.abs(foe.x - p.x) <= jetAoEPx) {
+                foe.hp = Math.max(0, Math.round((foe.hp - p.missileDmg) * 10) / 10);
+                addFloatingText(foe.x, foe.y - 30, `💥 -${p.missileDmg}`, '#EF4444', 0.6);
+                hitCount++;
             }
-            
-            // Daño a base si pasa cerca
-            const opposingBase = p.isAlly ? battle.enemyBase : battle.allyBase;
-            const opposingBaseX = p.isAlly ? battle.enemyBaseX : battle.allyBaseX;
-            if (Math.abs(opposingBaseX - p.x) <= jetAoEPx + 20) {
-                opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - p.missileDmg * 0.5) * 10) / 10);
-                addFloatingText(opposingBaseX, battle.laneY - 80, `💥 -${Math.round(p.missileDmg * 0.5)}`, '#FBBF24', 0.6);
-            }
-            
-            if (hitCount > 0) setBattleLog(`¡Jet del Operador impactó a ${hitCount} enemigo(s)!`);
         }
         
-        // Verificar si completó el recorrido o el tiempo máximo (2s)
-        const reachedEnd = p.dir === 1 ? p.x >= p.targetX : p.x <= p.targetX;
-        const timeExpired = p.elapsedTravel >= p.totalTravelTime;
-        
-        if (reachedEnd || timeExpired) {
-            p.done = true;
-            
-            // Activar arma permanente en el operador
-            const shooterList = p.isAlly ? battle.allies : battle.enemies;
-            const operator = shooterList.find(u => u.instanceId === p.attackerInstanceId);
-            
-            if (operator) {
-                operator.jetActive = false;
-                operator.hasWeapon = true;
-                operator.attackTimer = 0; // Empezar a disparar inmediatamente
-                
-                addFloatingText(operator.x, operator.y - 60, '🔫 GLOCK 17 ACTIVA', '#38BDF8', 1.5);
-                setBattleLog(`¡El Jet completó su pasada! ${operator.name} ahora tiene Glock 17.`);
-            }
-            
-            // Efecto visual final
-            addFloatingText(p.x, battle.laneY - 70, '✈️ ¡JET SALIENDO!', '#FDE047', 1.0);
+        // Daño a base si pasa cerca
+        const opposingBase = p.isAlly ? battle.enemyBase : battle.allyBase;
+        const opposingBaseX = p.isAlly ? battle.enemyBaseX : battle.allyBaseX;
+        if (Math.abs(opposingBaseX - p.x) <= jetAoEPx + 20) {
+            opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - p.missileDmg * 0.5) * 10) / 10);
+            addFloatingText(opposingBaseX, battle.laneY - 80, `💥 -${Math.round(p.missileDmg * 0.5)}`, '#FBBF24', 0.6);
         }
-        continue; // Saltar resto de la lógica de proyectiles normales
+        
+        if (hitCount > 0) setBattleLog(`¡Jet del Operador impactó a ${hitCount} enemigo(s)!`);
     }
+    
+    // Verificar si completó el recorrido o el tiempo máximo (2s)
+    const reachedEnd = p.dir === 1 ? p.x >= p.targetX : p.x <= p.targetX;
+    const timeExpired = p.elapsedTravel >= p.totalTravelTime;
+    
+    if (reachedEnd || timeExpired) {
+        p.done = true;
+        
+        // Activar arma permanente en el operador
+        const shooterList = p.isAlly ? battle.allies : battle.enemies;
+        const operator = shooterList.find(u => u.instanceId === p.attackerInstanceId);
+        
+        if (operator) {
+            operator.jetActive = false;
+            operator.hasWeapon = true;
+            operator.attackTimer = 0; // Empezar a disparar inmediatamente
+            
+            addFloatingText(operator.x, operator.y - 60, '🔫 GLOCK 17 ACTIVA', '#38BDF8', 1.5);
+            setBattleLog(`¡El Jet completó su pasada! ${operator.name} ahora tiene Glock 17.`);
+        }
+        
+        // Efecto visual final
+        addFloatingText(p.x, battle.laneY - 70, '✈️ ¡JET SALIENDO!', '#FDE047', 1.0);
+    }
+    continue; // Saltar resto de la lógica de proyectiles normales
+}
 
     // Lógica estándar para otros proyectiles
     const totalSpan = Math.max(20, Math.abs(p.targetX - p.startX));
@@ -1100,7 +1101,7 @@ if (unit.id === 'mini_tanque_dextroyer' && !unit.isStructure) {
     
     continue; // Saltar lógica de ataque/movimiento normal
 }
-// --- LOBITO OPERADOR (Animación de Grito + Jet) ---
+// --- LOBITO OPERADOR (Airstrike + Transformación Permanente) ---
 if (unit.id === 'lobito_operador' && !unit.isStructure) {
     const kit = unit.operatorKit || {};
     
@@ -1108,11 +1109,10 @@ if (unit.id === 'lobito_operador' && !unit.isStructure) {
     if (typeof unit.airstrikeTimer === 'undefined') unit.airstrikeTimer = kit.callDelaySeconds;
     if (typeof unit.jetActive === 'undefined') unit.jetActive = false;
     if (typeof unit.hasWeapon === 'undefined') unit.hasWeapon = false;
-    if (typeof unit.animPhase === 'undefined') unit.animPhase = 'idle'; // idle, stretch, crouch, ready
-    if (typeof unit.animTimer === 'undefined') unit.animTimer = 0;
+    if (typeof unit.jetLaunchTime === 'undefined') unit.jetLaunchTime = 0;
 
     // FASE 1: LLAMADA AL WALKIE-TALKIE (2 segundos inmóvil)
-    if (!unit.jetActive && !unit.hasWeapon) {
+    if (!unit.hasWeapon && !unit.jetActive) {
         unit.airstrikeTimer -= dt;
         
         // Texto flotante de cuenta regresiva
@@ -1121,65 +1121,54 @@ if (unit.id === 'lobito_operador' && !unit.isStructure) {
         }
 
         if (unit.airstrikeTimer <= 0) {
-            // ✅ ACTIVAR ANIMACIÓN DE GRITO
-            unit.animPhase = 'stretch';
-            unit.animTimer = 0;
+            // ✅ ACTIVAR EL JET
+            unit.jetActive = true;
+            unit.airstrikeTimer = 0;
+            unit.jetLaunchTime = battle.elapsed; // Guardar tiempo de lanzamiento
             
-            // Reproducir SFX
+            // Crear proyectil especial tipo JET
+            battle.projectiles.push({
+                x: unit.x, 
+                y: unit.y - 40, 
+                startX: unit.x, 
+                targetX: isAlly ? battle.enemyBaseX : battle.allyBaseX,
+                dir: isAlly ? 1 : -1, 
+                speedPx: kit.jetSpeedPx || 80, 
+                radius: 4,
+                color: '#FDE047', 
+                damage: 0, 
+                isHeal: false, 
+                hitsBase: false,
+                isJet: true, // Bandera especial
+                attackerInstanceId: unit.instanceId, 
+                isAlly,
+                missileDmg: kit.missileDamage || 50, 
+                missileInterval: kit.missileInterval || 1.0
+            });
+            
+            setBattleLog(`¡${unit.name} ha solicitado cubierta aérea! ¡El Jet está en camino!`);
+            addFloatingText(unit.x, unit.y - 60, '✈️ ¡JET DESPEGANDO!', '#FDE047', 1.2);
+            
+            // Reproducir SFX si está activado
             if (audioEnabled) {
-                const scream = new Audio(OPERATOR_SCREAM_SFX);
+                const scream = new Audio('units-sfx/operator_wolfy_scream.mp3');
                 scream.volume = 0.8;
                 scream.play().catch(() => {});
             }
-            
-            setBattleLog(`¡${unit.name} está llamando a cubierta aérea!`);
         }
-        
-        // Animación de estiramiento/encorvamiento durante la carga
-        if (unit.animPhase === 'stretch') {
-            unit.animTimer += dt;
-            // Estirarse hacia atrás (simulado visualmente en drawUnit)
-            if (unit.animTimer >= 1.0) { // Mitad del tiempo
-                unit.animPhase = 'crouch';
-            }
-        } else if (unit.animPhase === 'crouch') {
-            unit.animTimer += dt;
-            if (unit.animTimer >= 2.0) { // Final de la carga
-                unit.animPhase = 'ready';
-                unit.jetActive = true;
-                
-                // Crear proyectil especial tipo JET
-                battle.projectiles.push({
-                    x: unit.x, 
-                    y: unit.y - 40, 
-                    startX: unit.x, 
-                    targetX: isAlly ? battle.enemyBaseX : battle.allyBaseX,
-                    dir: isAlly ? 1 : -1, 
-                    speedPx: kit.jetSpeedPx, 
-                    radius: 0, 
-                    color: 'transparent', 
-                    damage: 0, 
-                    isHeal: false, 
-                    hitsBase: false,
-                    isJet: true, 
-                    attackerInstanceId: unit.instanceId, 
-                    isAlly,
-                    missileDmg: kit.missileDamage, 
-                    missileInterval: kit.missileInterval,
-                    totalTravelTime: 2.0, 
-                    elapsedTravel: 0
-                });
-                
-                addFloatingText(unit.x, unit.y - 60, '✈️ ¡JET DESPEGANDO!', '#FDE047', 1.2);
-            }
-        }
-        
-        continue; // NO SE MUEVE NI ATACA DURANTE LA ANIMACIÓN
+        continue; // NO SE MUEVE NI ATACA DURANTE LA LLAMADA
     }
 
     // FASE 2: ESPERAR A QUE EL JET TERMINE SU RECORRIDO
     if (unit.jetActive) {
-        continue;
+        // Seguridad: Si han pasado más de 4 segundos desde el lanzamiento, forzar transformación
+        if (battle.elapsed - unit.jetLaunchTime > 4.0) {
+            unit.jetActive = false;
+            unit.hasWeapon = true;
+            unit.attackTimer = 0;
+            console.warn("⚠️ Jet timeout: Forzando transformación del Operador.");
+        }
+        continue; // Se queda quieto viendo volar a su amigo
     }
 
     // FASE 3: POST-JET (Glock 17 Permanente)
@@ -1210,7 +1199,7 @@ if (unit.id === 'lobito_operador' && !unit.isStructure) {
                 }
             } else {
                 // Calcular daño con crítico
-                let rawDmg = kit.glockBaseDmg;
+                let rawDmg = kit.glockBaseDmg || 12;
                 let isCrit = Math.random() < kit.glockCritChance;
                 if (isCrit) rawDmg *= 3;
                 
@@ -1219,7 +1208,7 @@ if (unit.id === 'lobito_operador' && !unit.isStructure) {
                 // Efecto visual de disparo
                 addFloatingText(unit.x + (isAlly ? 12 : -12), unit.y - 25, isCrit ? '💥' : '🔫', isCrit ? '#FBBF24' : '#9CA3AF', 0.2);
             }
-            unit.attackTimer = kit.glockReload; // ~0.2s = 60 DPS base
+            unit.attackTimer = kit.glockReload || 0.2; // ~0.2s = 60 DPS base
         }
     }
     
