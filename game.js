@@ -70,7 +70,8 @@ const UNIT_PATHS = {
     lobito_espadachin_dual: 'units/enemies/lobito_espadachin_dual.json', lobito_patinador: 'units/enemies/lobito_patinador.json',
     lobito_demoledor: 'units/enemies/lobito_demoledor.json', lobito_ragefuel: 'units/enemies/lobito_ragefuel.json',
     lobito_herboost: 'units/enemies/lobito_herboost.json', lobito_trickpound: 'units/enemies/lobito_trickpound.json',
-    steelfang: 'units/enemies/steelfang.json'
+    steelfang: 'units/enemies/steelfang.json',
+    lobito_maratonero: 'units/enemies/lobito_maratonero.json'
   }
 };
 const FALLBACK_UNITS = {
@@ -219,7 +220,28 @@ const FALLBACK_UNITS = {
     lobito_trickpound: { id: 'lobito_trickpound', name: 'Lobito Trickpound', faction: 'ENEMY', traits: [], color: '#0655D4', subtitle: '"¿Me ves? ¡JAJA!"', trickJumpSkill: { airTimeSeconds: 2.0, dodgeChance: 0.5, landingDamage: 10, aoeRadiusStuds: 2, postLandRest: 1.0 }, stats: { hp: 225, atk: 10, armor: 0, resistance: 0, speed: 6, range: 2, reload: 3.0, dcd: 8.0, cost: 300 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Saltador evasivo: permanece en el aire 2s con 50% dodge. Al aterrizar hace 10 DMG fijo + AoE de 2 studs. Ciclo: 2s aire + 1s descanso.' },
     kitsunito_ninja: { id: 'kitsunito_ninja', name: 'Kitsunito Ninja', faction: 'ENEMY', traits: ['red'], color: '#EF4444', chapter0Multiplier: 0.5, projectile: { type: 'shuriken', speedPx: 520, radius: 5, color: '#F87171', burstCount: 3, burstInterval: 0.1 }, lowHpBurstSkill: { hpThresholdRatio: 0.5, atkMultiplier: 1.5, blastForwardStuds: 5, blastBackwardStuds: 5, blastDamageMultiplier: 3.0 }, stats: { hp: 100, atk: 5, armor: 0, resistance: 0, speed: 6, range: 9, reload: 1.0 }, icons: { ...DEFAULT_STAT_ICONS } },
     lobito_espadachin_dual: { id: 'lobito_espadachin_dual', name: 'Lobito Espadachín Dual', faction: 'ENEMY', enemyExclusive: true, traits: [], color: '#EC4899', chapter0Multiplier: 0.5, immunities: { stun: true, knockback: true, freeze: false }, knockbackImmune: true, stats: { hp: 300, atk: 20, armor: 0, resistance: 0, speed: 2, range: 5, reload: 0.75 }, icons: { ...DEFAULT_STAT_ICONS } },
-    steelfang: { id: 'steelfang', name: 'Steelfang', faction: 'ENEMY', isBoss: true, traits: [], color: '#64748B', scale: 1.35, chapter0Multiplier: 1.0, immunities: { stun: true, knockback: true, freeze: false }, knockbackImmune: true, steelfangKit: { restSeconds: 5.0, backflipStuds: 10, airSlashTravelStuds: 30, airSlashDamageMultiplier: 0.45, airSlashKnockbackStuds: 4, enrageHpThresholdRatio: 0.2, enrageReload: 0.5, enrageRestSeconds: 2.0, enrageSummons: [{ unitId: 'lobito_espadachin_dual', count: 2 }, { unitId: 'kitsunito_ninja', count: 2 }] }, stats: { hp: 1000, atk: 50, armor: 0, resistance: 0, speed: 2, range: 5, reload: 1.0 }, icons: { ...DEFAULT_STAT_ICONS } }
+    steelfang: { id: 'steelfang', name: 'Steelfang', faction: 'ENEMY', isBoss: true, traits: [], color: '#64748B', scale: 1.35, chapter0Multiplier: 1.0, immunities: { stun: true, knockback: true, freeze: false }, knockbackImmune: true, steelfangKit: { restSeconds: 5.0, backflipStuds: 10, airSlashTravelStuds: 30, airSlashDamageMultiplier: 0.45, airSlashKnockbackStuds: 4, enrageHpThresholdRatio: 0.2, enrageReload: 0.5, enrageRestSeconds: 2.0, enrageSummons: [{ unitId: 'lobito_espadachin_dual', count: 2 }, { unitId: 'kitsunito_ninja', count: 2 }] }, stats: { hp: 1000, atk: 50, armor: 0, resistance: 0, speed: 2, range: 5, reload: 1.0 }, icons: { ...DEFAULT_STAT_ICONS } },
+    lobito_maratonero: { 
+    id: 'lobito_maratonero', 
+    name: 'Lobito Maratonero', 
+    faction: 'ENEMY', 
+    traits: [], 
+    color: '#F97316', // Naranja deportivo
+    chapter0Multiplier: 1.0, 
+    stats: { 
+        hp: 60,       // Frágil pero no tanto
+        atk: 12,      // Daño moderado pero constante
+        armor: 0, 
+        resistance: 0, 
+        speed: 7,     // Muy rápido (Speed 7 vs Speed 4 normal)
+        range: 3,     // Rango corto para zarpazos
+        reload: 0.4,  // ¡Zarpazos cada 0.4s! (2.5 ataques por segundo)
+        dcd: 8.0, 
+        cost: 200 
+    }, 
+    icons: { ...DEFAULT_STAT_ICONS },
+    description: 'Ignora a todas las unidades aliadas. Su único objetivo es llegar a tu base y darle zarpazos cada 0.4s sin parar.' 
+}
   }
 };
 const CHAPTER_0_STAGES = [
@@ -915,6 +937,34 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
   const dir = isAlly ? 1 : -1;
   for (const unit of units) {
     if (unit.hp <= 0) continue;
+    // --- LOBITO MARATONERO (Ignora enemigos, solo ataca base) ---
+if (unit.id === 'lobito_maratonero' && !unit.isStructure) {
+    const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+    
+    // Si aún no ha llegado a la base, corre ignorando todo
+    if (distToBase > unit.range * RANGE_TO_PX) {
+        unit.x += dir * unit.speed * SPEED_TO_PX * dt;
+        
+        // Efecto visual de correr (opcional)
+        if (Math.floor(battle.elapsed * 10) % 5 === 0) {
+             addFloatingText(unit.x, unit.y - 30, '💨', '#F97316', 0.2);
+        }
+    } 
+    // Si ya está en rango de la base, ataca sin parar
+    else {
+        unit.attackTimer -= dt;
+        if (unit.attackTimer <= 0) {
+            const baseMult = unit.baseDamageMultiplier || 1;
+            opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - unit.atk * baseMult) * 10) / 10);
+            
+            // Texto flotante de zarpazo
+            addFloatingText(opposingBaseX, battle.laneY - 60, `🐾 -${unit.atk}`, '#F97316', 0.5);
+            
+            unit.attackTimer = unit.reload; // Recarga súper rápida (0.4s)
+        }
+    }
+    continue; // Saltar toda la lógica normal de combate (selección de objetivos, etc.)
+}
     if (unit.id === 'lobito_herboost' && unit.burstHealSkill && !unit.isStructure) {
       const skill = unit.burstHealSkill;
       if (typeof unit.healTicksUsed === 'undefined') unit.healTicksUsed = 0;
@@ -1374,6 +1424,55 @@ function drawUnit(unit, isAlly) {
   const hasRedTrait = !isAlly && unit.traits?.includes('red'); 
   const hasAngelTrait = !isAlly && unit.traits?.includes('angel');
 
+  // ✅ RENDERIZADO PERSONALIZADO: LOBITO MARATONERO
+if (unit.id === 'lobito_maratonero') {
+    const s = unit.scale || 1.0;
+    const w = 28 * s; const h = 28 * s; const halfW = w / 2; const earH = 10 * s;
+    
+    // Banda deportiva en la cabeza
+    ctx.fillStyle = '#EA580C'; // Naranja oscuro
+    ctx.fillRect(-halfW, -h + 2*s, w, 4*s);
+    
+    // Cuerpo
+    ctx.fillStyle = unit.color || '#F97316';
+    ctx.beginPath();
+    ctx.roundRect(-halfW, -h, w, h, 7 * s);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    
+    // Orejas
+    ctx.fillStyle = unit.color;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-10 * s, -h);
+    ctx.lineTo(-5 * s, -h - earH);
+    ctx.lineTo(-1 * s, -h);
+    ctx.moveTo(1 * s, -h);
+    ctx.lineTo(5 * s, -h - earH);
+    ctx.lineTo(10 * s, -h);
+    ctx.fill();
+    ctx.stroke();
+    
+    // Ojos concentrados
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(dir * 6 * s, -17 * s, 2.5 * s, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Barra de vida
+    const barW = Math.max(22, 32 * s);
+    const pct = Math.max(0, unit.hp / unit.maxHp);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-barW / 2, -h - earH - 8, barW, 5);
+    ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444';
+    ctx.fillRect(-barW / 2, -h - earH - 8, barW * pct, 5);
+    
+    return; // Salir para no dibujar ojos genéricos encima
+}
+  
   // ✅ RENDERIZADO PERSONALIZADO: MINI-TANQUE DEXTROYER
   if (unit.id === 'mini_tanque_dextroyer') {
     const tankW = 46 * s; const tankH = 26 * s; const towerW = 24 * s; const towerH = 22 * s;
