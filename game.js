@@ -1997,24 +1997,107 @@ function evaluateLilSteelfangChallenge() {
   if (!passed) return null; saveData.unlockedAllies.push('lil_steelfang'); if (saveData.loadout.length < saveData.maxLoadoutSlots && !saveData.loadout.includes('lil_steelfang')) saveData.loadout.push('lil_steelfang'); persistSave(); return lilDef;
 }
 function finishBattle(victory) {
-  battle.active = false; persistSave(); if (animFrameId) cancelAnimationFrame(animFrameId); const hadSpecialTrack = Boolean(battle.stage.trackKey);
+  battle.active = false; 
+  persistSave(); 
+  if (animFrameId) cancelAnimationFrame(animFrameId); 
+  const hadSpecialTrack = Boolean(battle.stage.trackKey);
+  
   if (victory) {
-    const st = battle.stage; const chNum = st.chapter ?? activeChapter ?? 0; const stageKey = `${chNum}-${st.stage}`; const firstClear = !saveData.clearedStages.includes(stageKey); if (firstClear) saveData.clearedStages.push(stageKey);
-    const reward = firstClear ? st.rewardCoins : st.replayCoins; saveData.wolfichas += reward; let extraMsg = ''; let unlockedFifthSlotNow = false; let unlockedChapter1Now = false;
-    if (stageKey === '0-10') { unlockedChapter1Now = true; activeChapter = 1; if (firstClear) extraMsg += ' ¡Desbloqueaste CHAPTER 1: THE BATTLE BEGINS!'; }
-    if (firstClear && st.firstClearExtras) { const wCount = st.firstClearExtras.normalWhistles || 0; const bCount = st.firstClearExtras.wolfilletes || 0; saveData.normalWhistles += wCount; saveData.wolfilletes += bCount; const addedParts = []; if (wCount > 0) addedParts.push(`+${wCount} Silbato${wCount === 1 ? '' : 's'} Normal${wCount === 1 ? '' : 'es'}`); if (bCount > 0) addedParts.push(`+${bCount} Wolfilletes`); if (addedParts.length > 0) extraMsg += ` Además recibiste ${addedParts.join(' y ')}.`; if (st.firstClearExtras.unlockFifthSlot && saveData.maxLoadoutSlots < 5) { saveData.maxLoadoutSlots = 5; unlockedFifthSlotNow = true; } }
-    if (st.unlockReward && !saveData.unlockedAllies.includes(st.unlockReward)) { saveData.unlockedAllies.push(st.unlockReward); extraMsg += ' ¡Desbloqueaste gratis al Lobito Obrero en el Campamento!'; }
-    else if (st.shopUnlockAvailable === 'lobito_espadachin' && !saveData.unlockedAllies.includes('lobito_espadachin')) extraMsg += ' ¡Ya puedes reclutar al Lobito Espadachín en el Campamento por 750 ¢!';
-    else if (st.shopUnlockAvailable === 'lobito_resortero' && !saveData.unlockedAllies.includes('lobito_resortero')) extraMsg += ' ¡Ya puedes reclutar al Lobito Resortero en el Campamento por 1200 ¢!';
-    else if (st.shopUnlockAvailable === 'lobito_dodgeball' && !saveData.unlockedAllies.includes('lobito_dodgeball')) extraMsg += ' ¡Ya puedes reclutar a Lobito Dodgeball en el Campamento por 2500 ¢!';
-    else if (st.shopUnlockAvailable === 'lobita_daga_agil' && !saveData.unlockedAllies.includes('lobita_daga_agil')) extraMsg += ' ¡Ya puedes reclutar a Lobita Daga Ágil en el Campamento por 50 Wolfilletes!';
-    else if (st.shopUnlockAvailable === 'lobito_katana' && !saveData.unlockedAllies.includes('lobito_katana')) extraMsg += ' ¡Ya puedes reclutar a Lobito Katana en el Campamento por 100 Wolfilletes!';
-    else if (st.shopUnlockAvailable === 'lobito_paintball' && !saveData.unlockedAllies.includes('lobito_paintball')) extraMsg += ' ¡Ya puedes reclutar a Lobito Paintball en el Campamento por 400 ¢!';
-    else if (st.shopUnlockAvailable === 'lobito_demoledor' && !saveData.unlockedAllies.includes('lobito_demoledor')) extraMsg += ' ¡Ya puedes reclutar a Lobito Demoledor en el Campamento por 3000 ¢!';
-    const unlockedLilSteelfang = evaluateLilSteelfangChallenge(); if (unlockedLilSteelfang) extraMsg += ` ¡GLORIA ABSOLUTA! Completaste el reto contra Steelfang con Lobito Katana y desbloqueaste a "${unlockedLilSteelfang.name}" ("${unlockedLilSteelfang.motto}")!`;
-    persistSave(); refreshChapterButtonsUI();
-    showModal(unlockedChapter1Now ? '¡Victoria y Chapter 1 Desbloqueado!' : '¡Victoria!', `Superaste ${st.name} y ganaste +${reward} Wolfichas.${extraMsg}`, () => { if (hadSpecialTrack) restoreMenuTrackIfEnabled(); if (unlockedLilSteelfang) playWhistleSummonScene(unlockedLilSteelfang, '¡Te juró lealtad eterna tras vencer a Steelfang!', () => { showScreen('screen-hub'); showHubSubpanel('panel-camp'); }); else if (unlockedFifthSlotNow) playSlotUpgradeCelebration(() => { showScreen('screen-hub'); showHubSubpanel('panel-camp'); }); else { showScreen('screen-hub'); showHubSubpanel(st.shopUnlockAvailable ? 'panel-camp' : 'panel-map'); } });
-  } else { showModal('Derrota', 'La base aliada cayó. Ajusta tu equipo o sube niveles en el Campamento e inténtalo de nuevo.', () => { if (hadSpecialTrack) restoreMenuTrackIfEnabled(); showScreen('screen-hub'); showHubSubpanel('panel-camp'); }); }
+    const st = battle.stage; 
+    const chNum = st.chapter ?? activeChapter ?? 0; 
+    const stageKey = `${chNum}-${st.stage}`; 
+    const firstClear = !saveData.clearedStages.includes(stageKey); 
+    
+    if (firstClear) saveData.clearedStages.push(stageKey);
+    
+    const reward = firstClear ? st.rewardCoins : st.replayCoins; 
+    saveData.wolfichas += reward; 
+    let extraMsg = ''; 
+    let unlockedFifthSlotNow = false; 
+    let unlockedChapter1Now = false;
+    
+    // Desbloqueo de Capítulo 1
+    if (stageKey === '0-10') { 
+      unlockedChapter1Now = true; 
+      activeChapter = 1; 
+      if (firstClear) extraMsg += ' ¡Desbloqueaste CHAPTER 1: THE BATTLE BEGINS!'; 
+    }
+    
+    // Recompensas extras
+    if (firstClear && st.firstClearExtras) { 
+      const wCount = st.firstClearExtras.normalWhistles || 0; 
+      const bCount = st.firstClearExtras.wolfilletes || 0; 
+      saveData.normalWhistles += wCount; 
+      saveData.wolfilletes += bCount; 
+      
+      const addedParts = []; 
+      if (wCount > 0) addedParts.push(`+${wCount} Silbato${wCount === 1 ? '' : 's'} Normal${wCount === 1 ? '' : 'es'}`); 
+      if (bCount > 0) addedParts.push(`+${bCount} Wolfilletes`); 
+      
+      if (addedParts.length > 0) extraMsg += ` Además recibiste ${addedParts.join(' y ')}.`; 
+      
+      if (st.firstClearExtras.unlockFifthSlot && saveData.maxLoadoutSlots < 5) { 
+        saveData.maxLoadoutSlots = 5; 
+        unlockedFifthSlotNow = true; 
+      } 
+    }
+    
+    // Mensajes de desbloqueo de unidades
+    if (st.unlockReward && !saveData.unlockedAllies.includes(st.unlockReward)) { 
+      saveData.unlockedAllies.push(st.unlockReward); 
+      extraMsg += ' ¡Desbloqueaste gratis al Lobito Obrero en el Campamento!'; 
+    }
+    else if (st.shopUnlockAvailable === 'lobito_espadachin' && !saveData.unlockedAllies.includes('lobito_espadachin')) 
+      extraMsg += ' ¡Ya puedes reclutar al Lobito Espadachín en el Campamento por 750 ¢!';
+    else if (st.shopUnlockAvailable === 'lobito_resortero' && !saveData.unlockedAllies.includes('lobito_resortero')) 
+      extraMsg += ' ¡Ya puedes reclutar al Lobito Resortero en el Campamento por 1200 ¢!';
+    else if (st.shopUnlockAvailable === 'lobito_dodgeball' && !saveData.unlockedAllies.includes('lobito_dodgeball')) 
+      extraMsg += ' ¡Ya puedes reclutar a Lobito Dodgeball en el Campamento por 2500 ¢!';
+    else if (st.shopUnlockAvailable === 'lobita_daga_agil' && !saveData.unlockedAllies.includes('lobita_daga_agil')) 
+      extraMsg += ' ¡Ya puedes reclutar a Lobita Daga Ágil en el Campamento por 50 Wolfilletes!';
+    else if (st.shopUnlockAvailable === 'lobito_katana' && !saveData.unlockedAllies.includes('lobito_katana')) 
+      extraMsg += ' ¡Ya puedes reclutar a Lobito Katana en el Campamento por 100 Wolfilletes!';
+    else if (st.shopUnlockAvailable === 'lobito_paintball' && !saveData.unlockedAllies.includes('lobito_paintball')) 
+      extraMsg += ' ¡Ya puedes reclutar a Lobito Paintball en el Campamento por 400 ¢!';
+    else if (st.shopUnlockAvailable === 'lobito_demoledor' && !saveData.unlockedAllies.includes('lobito_demoledor')) 
+      extraMsg += ' ¡Ya puedes reclutar a Lobito Demoledor en el Campamento por 3000 ¢!';
+      
+    const unlockedLilSteelfang = evaluateLilSteelfangChallenge(); 
+    if (unlockedLilSteelfang) extraMsg += ` ¡GLORIA ABSOLUTA! Completaste el reto contra Steelfang con Lobito Katana y desbloqueaste a "${unlockedLilSteelfang.name}" ("${unlockedLilSteelfang.motto}")!`;
+    
+    persistSave(); 
+    refreshChapterButtonsUI();
+    
+    // ✅ AQUÍ ESTABA EL ERROR PROBABLEMENTE: Cierre correcto de showModal
+    showModal(
+      unlockedChapter1Now ? '¡Victoria y Chapter 1 Desbloqueado!' : '¡Victoria!', 
+      `Superaste ${st.name} y ganaste +${reward} Wolfichas.${extraMsg}`, 
+      () => { 
+        if (hadSpecialTrack) restoreMenuTrackIfEnabled(); 
+        if (unlockedLilSteelfang) {
+          playWhistleSummonScene(unlockedLilSteelfang, '¡Te juró lealtad eterna tras vencer a Steelfang!', () => { 
+            showScreen('screen-hub'); 
+            showHubSubpanel('panel-camp'); 
+          }); 
+        } else if (unlockedFifthSlotNow) {
+          playSlotUpgradeCelebration(() => { 
+            showScreen('screen-hub'); 
+            showHubSubpanel('panel-camp'); 
+          }); 
+        } else { 
+          showScreen('screen-hub'); 
+          showHubSubpanel(st.shopUnlockAvailable ? 'panel-camp' : 'panel-map'); 
+        } 
+      }
+    );
+    
+  } else { 
+    showModal('Derrota', 'La base aliada cayó. Ajusta tu equipo o sube niveles en el Campamento e inténtalo de nuevo.', () => { 
+      if (hadSpecialTrack) restoreMenuTrackIfEnabled(); 
+      showScreen('screen-hub'); 
+      showHubSubpanel('panel-camp'); 
+    }); 
+  }
 }
 function battleLoop(now) {
   if (!battle || !battle.active) return; 
