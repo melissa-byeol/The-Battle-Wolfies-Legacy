@@ -252,7 +252,7 @@ const defaultUnitLevels = () => ({
   lobito_ragefuel: 1, lobito_herboost: 1, lobito_trickpound: 1, lil_steelfang: 1,
   lobito_callejero: 1, lobita_volleyball: 1, lobito_trainee: 1, gamma_w: 1,
   lobito_medico: 1, mini_tanque_dextroyer: 1, cachorrito_obrero: 1, cachorro_demoledor: 1,
-  cachorrito_asaltante: 1, cachorrito_granadero: 1, cachorrito_elfo: 1, lobito_regalo_sorpresa: 1, lobito_operador: 1
+  cachorrito_asaltante: 1, cachorrito_granadero: 1, cachorrito_elfo: 1, lobito_regalo_sorpresa: 1, lobito_operado
 });
 const defaultSave = () => ({
   wolfichas: 200, normalWhistles: 0, goldenWhistles: 0, wolfilletes: 0,
@@ -471,7 +471,7 @@ async function loadAllUnits() {
     const loadPromises = [];
     for (const [faction, entries] of Object.entries(UNIT_PATHS)) {
       for (const [id, path] of Object.entries(entries)) {
-        loadPromises.push(fetch(path).then(res => { if (!res.ok) throw new Error(`HTTP ${res.status} en ${path}`); return res.json(); }).then(loaded => { const fallback = FALLBACK_UNITS[faction]?.[id] || {}; unitDB[faction][id] = { ...fallback, ...loaded, stats: { ...(fallback.stats || {}), ...(loaded.stats || {}) }, icons: { ...(fallback.icons || DEFAULT_STAT_ICONS), ...(loaded.icons || {}) } }; }).catch(err => { console.warn(`⚠️ Fallback usado para ${id}:`, err.message); unitDB[faction][id] = JSON.parse(JSON.stringify(fallback)); }));
+        loadPromises.push(fetch(path).then(res => { if (!res.ok) throw new Error(`HTTP ${res.status} en ${path}`); return res.json(); }).then(loaded => { const fallback = FALLBACK_UNITS[faction]?.[id] || {}; unitDB[faction][id] = { ...fallback, ...loaded, stats: { ...(fallback.stats || {}), ...(loaded.stats || {}) }, icons: { ...(fallback.icons || DEFAULT_STAT_ICONS), ...(loaded.icons || {}) } }; }).catch(err => { console.warn(`⚠️ Fallback usado para ${id}:`, err.message); unitDB[faction][id] = JSON.parse(JSON.stringify(fallback)); })));
       }
     }
     await Promise.all(loadPromises);
@@ -2022,6 +2022,59 @@ function initEvents() {
       if (medic) { medic.pendingHealTargetId = clickedAlly.instanceId; addFloatingText(medic.x, medic.y - 50, '🎯 ¡Orden recibida!', '#EC4899', 1.0); }
       else { setBattleLog("No hay Lobito Médico disponible para curar ahora."); }
     }
+    const unitName = unitDB.allies[bundle.unlockUnitId]?.name || FALLBACK_UNITS.allies[bundle.unlockUnitId]?.name || bundle.unlockUnitId;
+    summary.push(`Unidad desbloqueada: ${unitName}`);
+  }
+  if (bundle.specialItem) {
+    if (!saveData.specialItems.includes(bundle.specialItem)) saveData.specialItems.push(bundle.specialItem);
+    if (bundle.specialItem === 'caja_almacenamiento') saveData.hasStorageBox = true;
+    summary.push(SPECIAL_ITEM_LABELS[bundle.specialItem] || bundle.specialItem);
+  }
+  return summary;
+}
+function renderMailboxPanel() {
+  ensureCC1SaveState(); const container = document.getElementById('mailbox-content'); if (!container) return; container.innerHTML = '';
+  document.querySelectorAll('#mailbox-tabs [data-mail-tab]').forEach((btn) => { btn.classList.toggle('active', btn.dataset.mailTab === activeMailboxTab); });
+  if (activeMailboxTab === 'wolfy') {
+    const mobGift = MOBILE_COMPENSATION_GIFT; const mobClaimed = Boolean(saveData.mailbox.mobileCompensationClaimed);
+    const isExpired = Date.now() > mobGift.expiresAt; const daysLeft = Math.max(0, Math.ceil((mobGift.expiresAt - Date.now()) / (1000 * 60 * 60 * 24)));
+    const mobCard = document.createElement('div'); mobCard.className = `mail-card ${mobClaimed ? 'claimed' : 'ready'}`; mobCard.style.borderColor = '#FACC15';
+    mobCard.innerHTML = `<div class="mail-header"><strong>📱 ${mobGift.title}</strong><span>${isExpired ? '⏰ Expirado' : mobClaimed ? '✅ Reclamado' : `⏳ Vence en ${daysLeft}d`}</span></div><p style="font-size:0.88rem;color:#cbd5e1;font-style:italic;margin:8px 0;">"${mobGift.message}"</p><div class="mail-rewards-list">• <strong>Mini-Tanque Dextroyer</strong> (Desbloqueado Lv.1)<br/>• <strong>Tesoro "Caja de almacenamiento"</strong> (+400 Energía Max)</div>`;
+    const mobBtn = document.createElement('button'); mobBtn.className = mobClaimed || isExpired ? 'btn btn-secondary' : 'btn btn-success'; mobBtn.disabled = mobClaimed || isExpired; mobBtn.textContent = mobClaimed ? 'Ya reclamado' : isExpired ? 'Expirado' : 'Reclamar Compensación';
+    mobBtn.onclick = () => {
+      if (mobClaimed || isExpired) return; saveData.mailbox.mobileCompensationClaimed = true;
+      applyRewardBundle(mobGift.rewards); persistSave(); renderMailboxPanel();
+      showModal('¡Compensación Móvil Reclamada!', `Has recibido:\n• Mini-Tanque Dextroyer (Lv.1)\n• Caja de Almacenamiento (+400 Energía Max)\n\n¡Gracias por jugar desde móvil! 🐺📱`);
+    };
+    mobCard.appendChild(mobBtn); container.appendChild(mobCard);
+    const separator = document.createElement('hr'); separator.style.cssText = 'border:none;border-top:1px solid rgba(148,163,184,0.2);margin:16px 0;'; container.appendChild(separator);
+    const claimed = Boolean(saveData.mailbox.wolfyClaimed); const card = document.createElement('div'); card.className = `mail-card ${claimed ? 'claimed' : 'ready'}`;
+    card.innerHTML = `<div class="mail-header"><strong>🎁 ${WOLFY_WELCOME_GIFT.title}</strong><span>${claimed ? '✅ Reclamado' : '📩 Disponible'}</span></div><p style="font-size:0.88rem;color:#cbd5e1;font-style:italic;">"${WOLFY_WELCOME_GIFT.message}"</p><div class="mail-rewards-list">• <strong>20</strong> Silbatos Dorados<br/>• <strong>2026</strong> Wolfilletes<br/>• <strong>202600</strong> XP / Wolfichas</div>`;
+    const btn = document.createElement('button'); btn.className = claimed ? 'btn btn-secondary' : 'btn btn-success'; btn.disabled = claimed; btn.textContent = claimed ? 'Ya reclamado' : 'Reclamar Regalo de Wolfy';
+    btn.onclick = () => { if (saveData.mailbox.wolfyClaimed) return; saveData.mailbox.wolfyClaimed = true; const got = applyRewardBundle(WOLFY_WELCOME_GIFT.rewards); persistSave(); renderMailboxPanel(); showModal('¡REGALO DE WOLFY!', `Recibiste:\n${got.join('\n')}`); };
+    card.appendChild(btn); container.appendChild(card); return;
+  }
+  if (activeMailboxTab === 'coil7') {
+    COIL_CHAOS_7_DAYS.forEach((entry) => {
+      const claimed = saveData.mailbox.coilChaosClaimedDays.includes(entry.day); const card = document.createElement('div'); card.className = `mail-card ${claimed ? 'claimed' : 'ready'}`;
+      const rewardText = entry.goldenWhistles > 0 ? `<strong>${entry.goldenWhistles} Silbatos Dorados</strong>` : `<strong>${entry.normalWhistles} Silbatos Normales</strong>`;
+      card.innerHTML = `<div class="mail-header"><strong>⚡ Coil Chaos — Día ${entry.day}/7</strong><span>${claimed ? '✅ Reclamado' : '📩 Entregado'}</span></div><div class="mail-rewards-list">Recompensa: ${rewardText}</div>`;
+      const btn = document.createElement('button'); btn.className = claimed ? 'btn btn-secondary' : 'btn btn-primary'; btn.disabled = claimed; btn.textContent = claimed ? 'Reclamado' : `Reclamar Día ${entry.day}`;
+      btn.onclick = () => { if (saveData.mailbox.coilChaosClaimedDays.includes(entry.day)) return; saveData.mailbox.coilChaosClaimedDays.push(entry.day); const got = applyRewardBundle(entry); persistSave(); renderMailboxPanel(); showModal(`Coil Chaos • Día ${entry.day}/7`, `Obtuviste: ${got.join(', ')}`); };
+      card.appendChild(btn); container.appendChild(card);
+    });
+    return;
+  }
+  ADVENT_CALENDAR_24_DAYS.forEach((entry) => {
+    const unlocked = entry.day <= saveData.mailbox.adventUnlockedUpTo; const claimed = saveData.mailbox.adventClaimedDays.includes(entry.day);
+    const stateClass = claimed ? 'claimed' : unlocked ? 'ready' : 'locked';
+    const statusLabel = claimed ? '✅ Reclamado' : unlocked ? (entry.day <= 7 ? '📬 En Buzón (Listo)' : '🎄 Desbloqueado') : '🔒 Por desbloquear';
+    const card = document.createElement('div'); card.className = `mail-card ${stateClass}`;
+    card.innerHTML = `<div class="mail-header"><strong>🎄 Adviento — Día ${String(entry.day).padStart(2, '0')}</strong><span>${statusLabel}</span></div><div class="mail-rewards-list">${entry.label}</div>`;
+    const btn = document.createElement('button'); btn.className = claimed ? 'btn btn-secondary' : unlocked ? 'btn btn-success' : 'btn btn-disabled'; btn.disabled = claimed || !unlocked;
+    btn.textContent = claimed ? 'Reclamado' : unlocked ? `Abrir Día ${entry.day}` : `Bloqueado (Día ${entry.day})`;
+    btn.onclick = () => { if (!unlocked || saveData.mailbox.adventClaimedDays.includes(entry.day)) return; saveData.mailbox.adventClaimedDays.push(entry.day); const got = applyRewardBundle(entry); persistSave(); renderMailboxPanel(); if (entry.unlockUnitId === 'cachorrito_elfo') { const elfDef = unitDB.allies.cachorrito_elfo || FALLBACK_UNITS.allies.cachorrito_elfo; playWhistleSummonScene(elfDef, '¡Se unió desde el Calendario de Adviento con robo de vida y regalos curativos!'); } else { showModal(`Calendario de Adviento • Día ${entry.day}`, `Recibiste:\n${got.join('\n')}`); } };
+    card.appendChild(btn); container.appendChild(card);
   });
 }
 
