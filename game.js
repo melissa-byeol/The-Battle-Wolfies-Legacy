@@ -344,6 +344,67 @@ const CHAPTER_1_STAGES = [
   { chapter: 1, stage: 5, name: 'The Four Horsemen of Skating', acronym: '4HS', theme: 'on_the_streets', trackKey: 'its_challenge_time', arenaLengthStuds: 140, description: '¡El primer examen del sector 1 del Chapter 1! Los 4 Jinetes del Patinaje (Patinador, Ragefuel, Herboost y Trickpound) entran en escena. Sobrevive a su sinergia destructiva.', rewardCoins: 5500, replayCoins: 1700, firstClearExtras: { wolfilletes: 50 }, enemyMultiplier: 1.5, enemyBase: { hp: 1600, maxHp: 1600 }, allyBase: { hp: 900, maxHp: 900 }, fieldLimits: { maxEnemiesInField: 16, perUnitLimit: { lobito_patinador: 3, lobito_ragefuel: 2, lobito_trickpound: 1, kitsunito_ninja: 2 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 60.0, events: [{ at: 2.0, unitId: 'lobito_patinador', count: 1, logMsg: '¡El primer Jinete entra rodando!' }, { at: 8.0, unitId: 'lobito_ragefuel', count: 1, logMsg: '¡Ragefuel acelera su ritmo!' }, { at: 14.0, unitId: 'lobito_patinador', count: 2 }, { at: 20.0, unitId: 'lobito_ragefuel', count: 1 }, { at: 30.0, unitId: 'lobito_trickpound', count: 1, logMsg: '⚠️ ¡TRICKPOUND ENTRA EN ESCENA! Cuidado con sus saltos.' }, { at: 35.0, unitId: 'lobito_herboost', count: 1, logMsg: '💚 ¡HERBOOST ENEMIGO DETECTADO! Prioriza eliminarlo.' }, { at: 42.0, unitId: 'lobito_patinador', count: 3 }, { at: 48.0, unitId: 'lobito_ragefuel', count: 2 }, { at: 55.0, unitId: 'kitsunito_ninja', count: 2 }] } },
   { chapter: 1, stage: 6, name: 'Rat Racing', theme: 'on_the_streets', trackKey: 'on_the_streets', arenaLengthStuds: 100, description: 'Cuidado, aquí corretean por todos lados, ¡hasta hacia tu base!.', rewardCoins: 6000, replayCoins: 2000, firstClearExtras: { normalWhistles: 2 }, enemyMultiplier: 1.0, enemyBase: { hp: 1200, maxHp: 1200 }, allyBase: { hp: 1500, maxHp: 1500 }, fieldLimits: { maxEnemiesInField: 13,  perUnitLimit: { lobito_maratonero: 4} }, spawns: { mode: 'pattern', loop: true, cycleDuration: 9.0, events: [{at: 3.0, unitId: 'lobito_maratonero', count: 1}, {at: 3.5, unitId: 'lobito_maratonero', count: 1}, {at: 4.0, unitId: 'lobito_maratonero', count: 1}, {at: 6.0, unitId: 'cachorrito_travieso', count: 1}, {at: 7.0, unitId: 'cachorrito_travieso', count: 1}, {at: 8.0, unitId: 'cachorrito_travieso', count: 1}, {at: 8.1, unitId: 'lobito_patinador', count: 1} ] } }
 ];
+const COIL_CHAOS_STAGES = [
+  {
+    chapter: 'coil_chaos',
+    stage: 1,
+    name: 'Into The Canyon',
+    theme: 'urban_canyon_noon', // Ciudad de edificios altos, mediodía nublado
+    trackKey: 'coil_chaos_stage',
+    
+    arenaLengthStuds: 120,
+    description: 'El cañón urbano bajo un cielo nublado. La primera prueba del Caos de Bobinas: una marea de enemigos que no deja de rodar hacia tu base.',
+    
+    rewardCoins: 4000,
+    replayCoins: 1500,
+    firstClearExtras: { 
+        normalWhistles: 3,
+        wolfichas: 2000 
+    },
+    
+    enemyMultiplier: 1.0, // Stats al 100% como pediste
+    enemyBase: { hp: 1000, maxHp: 1000 },
+    allyBase: { hp: 1800, maxHp: 1800 }, 
+    
+    fieldLimits: {
+        maxEnemiesInField: 12,
+        perUnitLimit: {
+            lobito_basico: 4,
+            lobito_obrero: 3,
+            cachorrito_travieso: 4,
+            lobito_espadachin: 2,
+            lobito_patinador: 2
+        }
+    },
+    
+    spawns: {
+        mode: 'pattern',
+        loop: true,
+        cycleDuration: 18.0,
+        events: [
+            // Oleada inicial de reconocimiento
+            { at: 2.0, unitId: 'lobito_basico', count: 1 },
+            { at: 3.5, unitId: 'lobito_basico', count: 1 },
+            { at: 5.0, unitId: 'lobito_basico', count: 1 },
+            { at: 6.5, unitId: 'lobito_basico', count: 1 },
+            
+            // Refuerzos de infraestructura
+            { at: 8.0, unitId: 'lobito_obrero', count: 1, logMsg: '🔨 ¡Obreros enemigos avanzando!' },
+            { at: 9.5, unitId: 'lobito_obrero', count: 1 },
+            
+            // Ráfaga traviesa (con el mensaje icónico)
+            { at: 11.0, unitId: 'cachorrito_travieso', count: 1 },
+            { at: 12.0, unitId: 'cachorrito_travieso', count: 1 },
+            { at: 13.0, unitId: 'cachorrito_travieso', count: 1, logMsg: '⏰ "AGH!! Siempre llego tarde"' },
+            
+            // Amenazas pesadas al final del ciclo
+            { at: 14.5, unitId: 'lobito_espadachin', count: 1, logMsg: '⚔️ ¡Espadachín enemigo!' },
+            { at: 15.5, unitId: 'lobito_espadachin', count: 1 },
+            { at: 17.0, unitId: 'lobito_patinador', count: 1, logMsg: '🛹 ¡Patinador entra en escena!' }
+        ]
+    }
+}
+]
 const OPERATOR_SCREAM_SFX = 'units-sfx/operator_wolfy_scream.mp3';
 const SAVE_KEY = 'battle_wolfies_save_v8';
 const defaultShopUpgrades = () => ({ strongerGeneratorLevel: 0, bagCapacityLevel: 0, budgetBoostLevel: 0, ballistaTower: false, investorGenerator: false, hammerTower: false, nextGenGenerator: false });
@@ -372,6 +433,26 @@ let currentTrackKey = null;
 let currentAudioObj = null;
 let sceneAnimId = null;
 const campState = { activeTab: 'All', sortBy: null, sortDir: 'desc', onlyUnlocked: false, specialties: new Set() };
+
+// Navegación Sub-capítulos
+document.getElementById('btn-open-subchapters').onclick = () => {
+  showScreen('screen-subchapters');
+};
+
+document.getElementById('btn-back-to-chapters').onclick = () => {
+  showScreen('screen-chapters');
+};
+
+// Entrar a Coil Chaos
+document.getElementById('btn-enter-coil-chaos').onclick = () => {
+  startCoilChaosStage();
+};
+
+// Función global para cerrar modal (necesaria para el onclick inline)
+window.closeBronzeWheel = () => {
+  document.getElementById('modal-bronze-wheel').classList.add('hidden');
+  showScreen('screen-subchapters'); // Volver al menú
+};
 
 function loadSave() {
   try {
@@ -1470,6 +1551,38 @@ function renderBattle() {
   else if (battle.stage?.theme === 'last_sunset') { skyGrad.addColorStop(0, '#312e81'); skyGrad.addColorStop(0.52, '#c2410c'); skyGrad.addColorStop(1, '#fbbf24'); }
   else { skyGrad.addColorStop(0, '#0ea5e9'); skyGrad.addColorStop(1, '#bae6fd'); }
   ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, w, ly);
+  // DENTRO DE renderBattle(), después de ctx.fillRect(0, 0, w, ly);
+
+if (battle.stage?.theme === 'urban_canyon_noon') {
+    // 1. Dibujar siluetas de edificios en el fondo
+    ctx.fillStyle = 'rgba(38, 50, 56, 0.8)';
+    const buildingWidths = [60, 90, 45, 110, 70];
+    const buildingHeights = [180, 140, 220, 160, 190];
+    let bx = -20;
+    
+    for (let i = 0; i < Math.ceil(w / 50) + 2; i++) {
+        const bw = buildingWidths[i % buildingWidths.length];
+        const bh = buildingHeights[i % buildingHeights.length];
+        ctx.fillRect(bx, ly - bh, bw, bh);
+        
+        // Ventanas tenues (faros)
+        if (i % 3 === 0) {
+            ctx.fillStyle = 'rgba(255, 235, 59, 0.15)';
+            ctx.fillRect(bx + 10, ly - bh + 20, 8, 12);
+            ctx.fillRect(bx + 25, ly - bh + 50, 8, 12);
+            ctx.fillStyle = 'rgba(38, 50, 56, 0.8)'; // Restaurar color edificio
+        }
+        
+        bx += bw + 15 + (Math.sin(i) * 10); // Espaciado irregular
+    }
+
+    // 2. Bruma atmosférica superior
+    const hazeGrad = ctx.createLinearGradient(0, 0, 0, ly * 0.6);
+    hazeGrad.addColorStop(0, 'rgba(176, 190, 197, 0.4)');
+    hazeGrad.addColorStop(1, 'rgba(176, 190, 197, 0)');
+    ctx.fillStyle = hazeGrad;
+    ctx.fillRect(0, 0, w, ly * 0.6);
+}
   if (battle.stage?.theme === 'initiation_woodhouse') { ctx.fillStyle = '#3b1808'; ctx.fillRect(0, 0, w, 22); ctx.fillRect(w * 0.25, 22, 14, ly - 22); ctx.fillRect(w * 0.75, 22, 14, ly - 22); }
   else if (battle.stage?.theme === 'on_the_streets') {
     const houseColors = ['#fde68a', '#fed7aa', '#ddd6fe', '#bbf7d0']; const roofColors = ['#b45309', '#991b1b', '#475569', '#1e40af']; const houseW = 76; const houseH = 54; const gap = 36; let idx = 0;
@@ -2129,7 +2242,16 @@ function finishBattle(victory) {
     let extraMsg = ''; 
     let unlockedFifthSlotNow = false; 
     let unlockedChapter1Now = false;
-    
+
+// ✅ RECOMPENSA ESPECIAL: COIL CHAOS
+if (battle.stage?.chapter === 'coil_chaos' && !saveData.completedSubchapters?.includes('coil_chaos')) {
+  if (!saveData.completedSubchapters) saveData.completedSubchapters = [];
+  saveData.completedSubchapters.push('coil_chaos');
+  
+  setTimeout(() => {
+    document.getElementById('modal-bronze-wheel').classList.remove('hidden');
+  }, 500);
+}
     // Desbloqueo de Capítulo 1
     if (stageKey === '0-10') { 
       unlockedChapter1Now = true; 
@@ -2213,6 +2335,34 @@ function finishBattle(victory) {
     }); 
   }
 }
+function updateSubchapterUI() {
+  const btn = document.getElementById('btn-enter-coil-chaos');
+  const statusSpan = btn.querySelector('.sub-status');
+  
+  // Por ahora siempre desbloqueado como pediste, pero preparado para futuro
+  const isUnlocked = saveData.unlockedSubchapters?.includes('coil_chaos') || true; 
+  const isCompleted = saveData.completedSubchapters?.includes('coil_chaos');
+
+  if (!isUnlocked) {
+    btn.classList.add('locked');
+    btn.disabled = true;
+    statusSpan.textContent = 'Bloqueado';
+  } else if (!isCompleted) {
+    btn.classList.remove('locked', 'completed');
+    btn.disabled = false;
+    statusSpan.textContent = 'Explorar Sub-sector';
+  } else {
+    btn.classList.remove('locked');
+    btn.classList.add('completed');
+    btn.disabled = false;
+    statusSpan.textContent = 'Revivir Recuerdo';
+  }
+}
+
+function startCoilChaosStage() {
+  const stage = COIL_CHAOS_STAGES[0];
+  if (stage) startBattle(stage);
+}
 function battleLoop(now) {
   if (!battle || !battle.active) return; 
   const dt = Math.min(0.05, (now - battle.lastFrameTime) / 1000); 
@@ -2285,7 +2435,30 @@ function initEvents() {
   document.getElementById('btn-back-title').onclick = () => showScreen('screen-title'); 
   document.getElementById('btn-back-chapters').onclick = () => showScreen('screen-chapters'); 
   document.getElementById('btn-enter-ch0').onclick = () => enterChapter(0);
+  // Navegación Sub-capítulos
+document.getElementById('btn-open-subchapters').onclick = () => {
+  showScreen('screen-subchapters');
+  updateSubchapterUI();
+};
+
+document.getElementById('btn-back-to-chapters').onclick = () => {
+  showScreen('screen-chapters');
+};
+
+// Entrar a Coil Chaos
+document.getElementById('btn-enter-coil-chaos').onclick = () => {
+  if (!saveData.unlockedSubchapters?.includes('coil_chaos')) return;
   
+  // Cargar la primera etapa de Coil Chaos
+  const stage = COIL_CHAOS_STAGES[0];
+  if (stage) startBattle(stage);
+};
+
+// Función global para cerrar modal de rueda bronce
+window.closeBronzeWheel = () => {
+  document.getElementById('modal-bronze-wheel').classList.add('hidden');
+  showScreen('screen-subchapters');
+};
   const ch1Btn = document.getElementById('btn-enter-ch1'); 
   if (ch1Btn) ch1Btn.onclick = () => enterChapter(1);
   
