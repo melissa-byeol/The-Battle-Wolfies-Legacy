@@ -13,11 +13,11 @@
   },
   "knockbackImmune": true,
   "stats": {
-    "hp": 300,
+    "hp": 250,
     "atk": 20,
     "armor": 0,
     "resistance": 0,
-    "speed": 2,
+    "speed": 3,
     "range": 5,
     "reload": 0.75
   },
