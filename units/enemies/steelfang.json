@@ -25,7 +25,13 @@
     "enrageSummons": [
       { "unitId": "lobito_espadachin_dual", "count": 2 },
       { "unitId": "kitsunito_ninja", "count": 2 }
-    ]
+    ],
+    "summonComboThreshold": 2,
+    "summonPool": [
+      { "unitId": "lobito_katana", "count": 2 },
+      { "unitId": "kitsunito_ninja", "count": 2 }
+    ],
+    "guaranteedSummon": { "unitId": "lobito_espadachin_dual", "count": 1 }
   },
   "stats": {
     "hp": 1000,
