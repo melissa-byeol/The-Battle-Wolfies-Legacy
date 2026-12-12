@@ -18,26 +18,23 @@
           <button id="btn-open-chapters" class="btn btn-primary">Chapters</button>
           <!-- Añade esto donde quieras que aparezca el acceso a Sub-capítulos -->
 <button id="btn-open-subchapters" class="btn btn-secondary">🏛️ Sub-capítulos</button>
-          <!-- PANTALLA DE SUB-CAPÍTULOS -->
+          <!-- PANTALLA DE SUB-CAPÍTULOS (SALA DE TROFEOS) -->
 <div id="screen-subchapters" class="screen hidden">
-  <!-- Fondo de Estantería -->
-  <div class="bookshelf-bg"></div>
-  
-  <div class="subchapter-ui">
-    <h2 class="sub-title">SUB-CAPÍTULOS</h2>
-    <p class="sub-desc">Desafíos especiales fuera de la línea temporal principal.</p>
+  <div class="subchapter-container">
+    <h2>🏛️ SALÓN DE LA MEMORIA</h2>
+    <p class="sub-desc">Revive los momentos más intensos. Cada placa guarda una batalla inolvidable.</p>
     
     <div class="sub-grid">
-      <!-- COIL CHAOS (Siempre desbloqueado por ahora) -->
-      <button id="btn-enter-coil-chaos" class="sub-card unlocked">
+      <!-- COIL CHAOS -->
+      <button id="btn-enter-coil-chaos" class="sub-card locked" disabled>
         <span class="sub-icon">⚡</span>
         <span class="sub-name">COIL CHAOS</span>
-        <span class="sub-status">Explorar Sub-sector</span>
+        <span class="sub-status">Bloqueado</span>
       </button>
       
       <!-- PLACEHOLDER FUTURO -->
       <button class="sub-card locked" disabled>
-        <span class="sub-icon">🔒</span>
+        <span class="sub-icon">❓</span>
         <span class="sub-name">???</span>
         <span class="sub-status">Próximamente</span>
       </button>
@@ -47,6 +44,24 @@
   </div>
 </div>
 
+<!-- MODAL RECOMPENSA RUEDA BRONCE -->
+<div id="modal-bronze-wheel" class="modal hidden">
+  <div class="modal-content bronze-theme">
+    <h3>¡Coil Chaos Completado!</h3>
+    <p>Has sobrevivido al caos de las bobinas.</p>
+    
+    <div class="bronze-wheel-container">
+      <div class="bronze-wheel">
+        <div class="spring-coil"></div>
+        <div class="spring-coil rotate-90"></div>
+        <div class="center-nut"></div>
+      </div>
+    </div>
+    
+    <p class="reward-text">Recompensa: <strong>Rueda de Resortes (Bronce)</strong></p>
+    <button onclick="closeBronzeWheel()" class="btn btn-primary">Recoger</button>
+  </div>
+</div>
 <!-- MODAL DE RECOMPENSA: RUEDA DE RESORTES BRONCE -->
 <div id="modal-bronze-wheel" class="modal hidden">
   <div class="modal-content bronze-theme">
