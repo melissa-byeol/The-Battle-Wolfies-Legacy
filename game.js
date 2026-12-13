@@ -714,31 +714,132 @@ function getStagesForChapter(chapterNum) { return chapterNum === 1 ? CHAPTER_1_S
 function refreshChapterButtonsUI() { const ch1Btn = document.getElementById('btn-enter-ch1'); if (!ch1Btn) return; const unlocked = isChapter1Unlocked(); ch1Btn.disabled = !unlocked; ch1Btn.className = unlocked ? 'btn btn-primary' : 'btn btn-disabled'; ch1Btn.textContent = unlocked ? 'Chapter 1: The Battle Begins' : 'Chapter 1 (Vence Stage 10 del Ch.0)'; }
 function enterChapter(chapterNum) { if (chapterNum === 1 && !isChapter1Unlocked()) { showModal('Chapter 1 bloqueado', 'Debes vencer la Stage 10 (Initiation Woodhouse) del Chapter 0 para desbloquear Chapter 1: The Battle Begins.'); return; } activeChapter = chapterNum; updateCurrencyUI(); refreshChapterButtonsUI(); showScreen('screen-hub'); showHubSubpanel('panel-map'); }
 function renderStagesList() {
-  const container = document.getElementById('stages-list'); container.innerHTML = ''; const stages = getStagesForChapter(activeChapter); const ch1Unlocked = isChapter1Unlocked();
-  const header = document.createElement('div'); header.style.cssText = 'display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;'; header.innerHTML = `<button id="btn-tab-ch0" class="btn ${activeChapter === 0 ? 'btn-primary' : 'btn-secondary'}">Chapter 0</button><button id="btn-tab-ch1" class="btn ${!ch1Unlocked ? 'btn-disabled' : activeChapter === 1 ? 'btn-primary' : 'btn-secondary'}" ${!ch1Unlocked ? 'disabled' : ''}>${ch1Unlocked ? 'Chapter 1: The Battle Begins' : '🔒 Chapter 1 (Vence 0-10)'}</button>`; container.appendChild(header);
-  const tabCh0 = header.querySelector('#btn-tab-ch0'); const tabCh1 = header.querySelector('#btn-tab-ch1');
-  if (tabCh0) tabCh0.onclick = () => { activeChapter = 0; renderStagesList(); };
-  if (tabCh1 && ch1Unlocked) tabCh1.onclick = () => { activeChapter = 1; renderStagesList(); };
-  stages.forEach((st) => {
-    const chNum = st.chapter ?? activeChapter; const stageKey = `${chNum}-${st.stage}`; const isCleared = saveData.clearedStages.includes(stageKey); let isUnlocked = false; let lockedReason = 'Completa la anterior';
-    if (chNum === 0) isUnlocked = st.stage === 1 || saveData.clearedStages.includes(`0-${st.stage - 1}`);
-    else if (chNum === 1) { if (!ch1Unlocked) { isUnlocked = false; lockedReason = 'Vence la Stage 10 del Chapter 0'; } else isUnlocked = st.stage === 1 || saveData.clearedStages.includes(`1-${st.stage - 1}`); }
-    let extraRewardText = '';
-    if (st.firstClearExtras) { const extras = []; if (st.firstClearExtras.normalWhistles) extras.push(`<strong>+${st.firstClearExtras.normalWhistles} Silbato Normal</strong>`); if (st.firstClearExtras.wolfilletes) extras.push(`<strong>+${st.firstClearExtras.wolfilletes} Wolfilletes</strong>`); if (st.firstClearExtras.unlockFifthSlot) extras.push('<strong>5.º Slot</strong>'); if (extras.length > 0) extraRewardText += ` + ${extras.join(' + ')}`; }
-    if (st.unlockReward) extraRewardText += ' + <strong>Lobito Obrero (Gratis)</strong>';
-    else if (st.shopUnlockAvailable === 'lobito_espadachin') extraRewardText += ' + <strong>Habilita Espadachín (750 ¢)</strong>';
-    else if (st.shopUnlockAvailable === 'lobito_resortero') extraRewardText += ' + <strong>Habilita Resortero (1200 ¢)</strong>';
-    else if (st.shopUnlockAvailable === 'lobito_dodgeball') extraRewardText += ' + <strong>Habilita Lobito Dodgeball (2500 ¢)</strong>';
-    else if (st.shopUnlockAvailable === 'lobita_daga_agil') extraRewardText += ' + <strong>Habilita Lobita Daga Ágil (50 Wolfilletes)</strong>';
-    else if (st.shopUnlockAvailable === 'lobito_katana') extraRewardText += ' + <strong>Habilita Lobito Katana (100 Wolfilletes)</strong>';
-    else if (st.shopUnlockAvailable === 'lobito_paintball') extraRewardText += ' + <strong>Habilita Lobito Paintball (400 ¢)</strong>';
-    else if (st.shopUnlockAvailable === 'lobito_demoledor') extraRewardText += ' + <strong>Habilita Lobito Demoledor (3000 ¢)</strong>';
-    const multPct = Math.round((st.enemyMultiplier ?? (chNum === 0 ? 0.5 : 1.0)) * 100); const multBadge = multPct > 50 ? ` • 🔥 ${multPct}% Stats` : '';
-    const card = document.createElement('div'); card.className = 'stage-card'; card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong>Stage ${st.stage}: ${st.name}</strong><span>${isCleared ? '✅ Superada' : isUnlocked ? '⚔️ Disponible' : '🔒 Bloqueada'}</span></div><p style="font-size:0.86rem;color:#94a3b8;">${st.description}</p><div style="font-size:0.82rem;color:#cbd5e1;">Arena: <strong>${st.arenaLengthStuds} studs</strong> • Max Enemies: <strong>${st.fieldLimits.maxEnemiesInField}</strong>${multBadge}<br />1.ª Win: <strong>+${st.rewardCoins} ¢</strong>${extraRewardText} • Replay: <strong>+${st.replayCoins} ¢</strong></div>`;
-    const btn = document.createElement('button'); btn.className = isUnlocked ? 'btn btn-primary' : 'btn btn-disabled'; btn.textContent = isUnlocked ? 'Jugar Etapa' : lockedReason; btn.disabled = !isUnlocked; btn.onclick = () => startBattle(st); card.appendChild(btn); container.appendChild(card);
-  });
-}
+    const container = document.getElementById('stages-list');
+    if (!container) return;
+    
+    container.innerHTML = '';
+    const ch1Unlocked = isChapter1Unlocked();
+    
+    // ✅ DETECTAR SI ESTAMOS EN MODO SUBCAPÍTULO
+    const isSubchapterMode = window.activeSubchapterMode === 'coil_chaos';
+    
+    // Obtener las etapas correctas según el modo
+    let stages = [];
+    if (isSubchapterMode) {
+        stages = COIL_CHAOS_STAGES || [];
+    } else {
+        stages = getStagesForChapter(activeChapter);
+    }
 
+    // Crear encabezado dinámico
+    const header = document.createElement('div');
+    header.style.cssText = 'display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center; border-bottom:1px solid rgba(148,163,184,0.2); padding-bottom:10px;';
+    
+    if (isSubchapterMode) {
+        // Encabezado para Coil Chaos
+        header.innerHTML = `
+            <button id="btn-back-to-main-chapters" class="btn btn-secondary">← Volver a Capítulos</button>
+            <h3 style="margin-left:auto; color:#D7CCC8; font-size:1rem;">⚡ COIL CHAOS</h3>
+        `;
+    } else {
+        // Encabezado normal para Chapter 0 y 1
+        header.innerHTML = `
+            <button id="btn-tab-ch0" class="btn ${activeChapter === 0 ? 'btn-primary' : 'btn-secondary'}">Chapter 0</button>
+            <button id="btn-tab-ch1" class="btn ${!ch1Unlocked ? 'btn-disabled' : activeChapter === 1 ? 'btn-primary' : 'btn-secondary'}" ${!ch1Unlocked ? 'disabled' : ''}>
+                ${ch1Unlocked ? 'Chapter 1: The Battle Begins' : '🔒 Chapter 1 (Vence 0-10)'}
+            </button>
+        `;
+    }
+    container.appendChild(header);
+
+    // Asignar eventos a las pestañas normales
+    if (!isSubchapterMode) {
+        const tabCh0 = header.querySelector('#btn-tab-ch0');
+        const tabCh1 = header.querySelector('#btn-tab-ch1');
+        if (tabCh0) tabCh0.onclick = () => { activeChapter = 0; renderStagesList(); };
+        if (tabCh1 && ch1Unlocked) tabCh1.onclick = () => { activeChapter = 1; renderStagesList(); };
+    } else {
+        // Botón de retorno desde subcapítulos
+        const backBtn = header.querySelector('#btn-back-to-main-chapters');
+        if (backBtn) {
+            backBtn.onclick = () => {
+                window.activeSubchapterMode = null; // Salir del modo subcapítulo
+                activeChapter = 0; // Resetear a Ch0 por defecto
+                renderStagesList();
+            };
+        }
+    }
+
+    // Renderizar tarjetas de etapas
+    stages.forEach((st) => {
+        // En subcapítulos usamos un prefijo diferente para la clave de guardado
+        const stageKey = isSubchapterMode 
+            ? `sub-${st.stage}` 
+            : `${st.chapter ?? activeChapter}-${st.stage}`;
+            
+        const isCleared = saveData.clearedStages.includes(stageKey);
+        
+        // En subcapítulos, siempre están desbloqueados (por ahora)
+        let isUnlocked = false;
+        let lockedReason = 'Completa la anterior';
+        
+        if (isSubchapterMode) {
+            isUnlocked = true; 
+        } else if ((st.chapter ?? activeChapter) === 0) {
+            isUnlocked = st.stage === 1 || saveData.clearedStages.includes(`0-${st.stage - 1}`);
+        } else if ((st.chapter ?? activeChapter) === 1) {
+            if (!ch1Unlocked) {
+                isUnlocked = false;
+                lockedReason = 'Vence la Stage 10 del Chapter 0';
+            } else {
+                isUnlocked = st.stage === 1 || saveData.clearedStages.includes(`1-${st.stage - 1}`);
+            }
+        }
+
+        // Texto de recompensas extras
+        let extraRewardText = '';
+        if (st.firstClearExtras) {
+            const extras = [];
+            if (st.firstClearExtras.normalWhistles) extras.push(`<strong>+${st.firstClearExtras.normalWhistles} Silbato Normal</strong>`);
+            if (st.firstClearExtras.wolfilletes) extras.push(`<strong>+${st.firstClearExtras.wolfilletes} Wolfilletes</strong>`);
+            if (st.firstClearExtras.unlockFifthSlot) extras.push('<strong>5.º Slot</strong>');
+            if (extras.length > 0) extraRewardText += ` + ${extras.join(' + ')}`;
+        }
+        if (st.unlockReward) extraRewardText += ' + <strong>Lobito Obrero (Gratis)</strong>';
+        else if (st.shopUnlockAvailable === 'lobito_espadachin') extraRewardText += ' + <strong>Habilita Espadachín (750 ¢)</strong>';
+        else if (st.shopUnlockAvailable === 'lobito_resortero') extraRewardText += ' + <strong>Habilita Resortero (1200 ¢)</strong>';
+        else if (st.shopUnlockAvailable === 'lobito_dodgeball') extraRewardText += ' + <strong>Habilita Lobito Dodgeball (2500 ¢)</strong>';
+        else if (st.shopUnlockAvailable === 'lobita_daga_agil') extraRewardText += ' + <strong>Habilita Lobita Daga Ágil (50 Wolfilletes)</strong>';
+        else if (st.shopUnlockAvailable === 'lobito_katana') extraRewardText += ' + <strong>Habilita Lobito Katana (100 Wolfilletes)</strong>';
+        else if (st.shopUnlockAvailable === 'lobito_paintball') extraRewardText += ' + <strong>Habilita Lobito Paintball (400 ¢)</strong>';
+        else if (st.shopUnlockAvailable === 'lobito_demoledor') extraRewardText += ' + <strong>Habilita Lobito Demoledor (3000 ¢)</strong>';
+
+        const multPct = Math.round((st.enemyMultiplier ?? (isSubchapterMode ? 1.0 : (activeChapter === 0 ? 0.5 : 1.0))) * 100);
+        const multBadge = multPct > 50 ? ` • 🔥 ${multPct}% Stats` : '';
+
+        const card = document.createElement('div');
+        card.className = 'stage-card';
+        card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${isSubchapterMode ? `CC-${st.stage}: ${st.name}` : `Stage ${st.stage}: ${st.name}`}</strong>
+                <span>${isCleared ? '✅ Superada' : isUnlocked ? '⚔️ Disponible' : '🔒 Bloqueada'}</span>
+            </div>
+            <p style="font-size:0.86rem;color:#94a3b8;">${st.description}</p>
+            <div style="font-size:0.82rem;color:#cbd5e1;">
+                Arena: <strong>${st.arenaLengthStuds} studs</strong> • Max Enemies: <strong>${st.fieldLimits.maxEnemiesInField}</strong>${multBadge}<br />
+                1.ª Win: <strong>+${st.rewardCoins} ¢</strong>${extraRewardText} • Replay: <strong>+${st.replayCoins} ¢</strong>
+            </div>
+        `;
+        
+        const btn = document.createElement('button');
+        btn.className = isUnlocked ? 'btn btn-primary' : 'btn btn-disabled';
+        btn.textContent = isUnlocked ? 'Jugar Etapa' : lockedReason;
+        btn.disabled = !isUnlocked;
+        btn.onclick = () => startBattle(st);
+        card.appendChild(btn);
+        container.appendChild(card);
+    });
+}
 function ensureCampControls(panelCamp, grid) {
   let controlsRoot = document.getElementById('camp-controls-root');
   if (!controlsRoot) { controlsRoot = document.createElement('div'); controlsRoot.id = 'camp-controls-root'; controlsRoot.style.cssText = 'display:flex;flex-direction:column;gap:10px;margin-bottom:14px;'; panelCamp.insertBefore(controlsRoot, grid); }
@@ -2509,8 +2610,15 @@ function updateSubchapterUI() {
 }
 
 function startCoilChaosStage() {
-    const stage = COIL_CHAOS_STAGES[0];
-    if (stage) startBattle(stage);
+    // Activamos una bandera global temporal para saber que estamos en modo Sub-capítulo
+    window.activeSubchapterMode = 'coil_chaos'; 
+    
+    // Navegamos al Hub y abrimos el panel del mapa
+    showScreen('screen-hub');
+    showHubSubpanel('panel-map');
+    
+    // Renderizamos la lista personalizada
+    renderStagesList(); 
 }
 
 // Función global para cerrar modal de rueda bronce
