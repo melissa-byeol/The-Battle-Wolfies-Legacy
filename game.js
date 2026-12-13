@@ -25,7 +25,8 @@ const STAGE_TRACKS = {
   steelfang_battle1: { src: 'menu-ost/come_and_bite_hard_(steelfang_battle1).mp3', forcePlay: true },
   on_the_streets: { src: 'menu-ost/on_the_streets.mp3', forcePlay: true },
   its_challenge_time: { src: 'menu-ost/its_challenge_time.mp3', forcePlay: true },
-  star_frenzy: { src: 'menu-ost/star_frenzy.mp3', forcePlay: true }
+  star_frenzy: { src: 'menu-ost/star_frenzy.mp3', forcePlay: true },
+  coil_chaos_stage: { src: 'menu-ost/coil_chaos_stage.mp3', forcePlay: true }
 };
 const NORMAL_WHISTLE_POOL = [
   { unitId: 'lobito_vagabundo', weight: 60 },
