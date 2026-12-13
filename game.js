@@ -2634,7 +2634,7 @@ function getAdventCalendarDays() {
     // Solo desbloquea días si estamos en Diciembre (mes 11)
     const currentDayInDec = now.getMonth() === 11 ? now.getDate() : 0; 
     
-    // Plantilla base de recompensas (puedes editar esto sin tocar lógica)
+    // Plantilla base de recompensas
     const rewardsTemplate = [
         { day: 1, label: '25000 XP/Wolfichas + 50 Cascabeles', wolfichas: 25000, cascabeles: 50 },
         { day: 2, label: '250 Wolfilletes + 75 Cascabeles', wolfilletes: 250, cascabeles: 75 },
@@ -2666,8 +2666,8 @@ function getAdventCalendarDays() {
         ...entry,
         // Desbloquea solo si el día real <= día actual de diciembre
         unlocked: entry.day <= currentDayInDec, 
-        // Expira si NO es diciembre O si ya pasó ese día específico
-        isExpired: now.getMonth() !== 11 || now.getDate() > entry.day 
+        // Expira si NO es diciembre O si ya pasó ese día específico (>= permite reclamar el mismo día)
+        isExpired: now.getMonth() !== 11 || now.getDate() >= entry.day + 1 
     }));
 }
 
@@ -2737,7 +2737,7 @@ function renderMailboxPanel() {
         };
         card.appendChild(btn); 
         container.appendChild(card); 
-        return;
+        return; // ⚠️ IMPORTANTE: Este return evita que se dibuje el Adviento debajo
     }
 
     if (activeMailboxTab === 'coil7') {
@@ -2900,6 +2900,36 @@ function updateMailboxBadgeUI() {
         badge.textContent = '✓'; 
         badge.classList.add('claimed'); 
     }
+}
+
+// ✅ FUNCIÓN QUE FALTABA: APLICAR RECOMPENSAS
+function applyRewardBundle(bundle = {}) {
+    ensureCC1SaveState(); 
+    const summary = [];
+    
+    if (bundle.wolfichas) { saveData.wolfichas += bundle.wolfichas; summary.push(`+${bundle.wolfichas} XP/Wolfichas`); }
+    if (bundle.wolfilletes) { saveData.wolfilletes += bundle.wolfilletes; summary.push(`+${bundle.wolfilletes} Wolfilletes`); }
+    if (bundle.normalWhistles) { saveData.normalWhistles += bundle.normalWhistles; summary.push(`+${bundle.normalWhistles} Silbato${bundle.normalWhistles === 1 ? '' : 's'} Normal${bundle.normalWhistles === 1 ? '' : 'es'}`); }
+    if (bundle.goldenWhistles) { saveData.goldenWhistles += bundle.goldenWhistles; summary.push(`+${bundle.goldenWhistles} Silbato${bundle.goldenWhistles === 1 ? '' : 's'} Dorado${bundle.goldenWhistles === 1 ? '' : 's'}`); }
+    if (bundle.cascabeles) { saveData.cascabeles += bundle.cascabeles; summary.push(`+${bundle.cascabeles} Cascabeles`); }
+    
+    if (bundle.unlockUnitId) {
+        if (!saveData.unlockedAllies.includes(bundle.unlockUnitId)) {
+            saveData.unlockedAllies.push(bundle.unlockUnitId);
+            if (!saveData.unitLevels[bundle.unlockUnitId]) saveData.unitLevels[bundle.unlockUnitId] = 1;
+            if (saveData.loadout.length < saveData.maxLoadoutSlots && !saveData.loadout.includes(bundle.unlockUnitId)) saveData.loadout.push(bundle.unlockUnitId);
+        }
+        const unitName = unitDB.allies[bundle.unlockUnitId]?.name || FALLBACK_UNITS.allies[bundle.unlockUnitId]?.name || bundle.unlockUnitId;
+        summary.push(`Unidad desbloqueada: ${unitName}`);
+    }
+    
+    if (bundle.specialItem) {
+        if (!saveData.specialItems.includes(bundle.specialItem)) saveData.specialItems.push(bundle.specialItem);
+        if (bundle.specialItem === 'caja_almacenamiento') saveData.hasStorageBox = true;
+        summary.push(SPECIAL_ITEM_LABELS[bundle.specialItem] || bundle.specialItem);
+    }
+    
+    return summary;
 }
 
 function initMailboxPatchCC1() {
