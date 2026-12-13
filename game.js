@@ -2242,15 +2242,24 @@ function finishBattle(victory) {
     let unlockedFifthSlotNow = false; 
     let unlockedChapter1Now = false;
 
-// ✅ RECOMPENSA ESPECIAL: COIL CHAOS
-if (battle.stage?.chapter === 'coil_chaos' && !saveData.completedSubchapters?.includes('coil_chaos')) {
-  if (!saveData.completedSubchapters) saveData.completedSubchapters = [];
-  saveData.completedSubchapters.push('coil_chaos');
-  
-  setTimeout(() => {
-    document.getElementById('modal-bronze-wheel').classList.remove('hidden');
-  }, 500);
+// ✅ RECOMPENSA ESPECIAL: COIL CHAOS (Versión Dinámica)
+// Verificamos si la etapa actual existe DENTRO del array COIL_CHAOS_STAGES
+const isCoilChaosStage = COIL_CHAOS_STAGES.some(s => s.id === battle.stage?.id);
+
+if (isCoilChaosStage && !saveData.completedSubchapters?.includes('coil_chaos')) {
+    if (!saveData.completedSubchapters) saveData.completedSubchapters = [];
+    
+    // Solo marcamos como completado si es la primera vez
+    if (!saveData.completedSubchapters.includes('coil_chaos')) {
+        saveData.completedSubchapters.push('coil_chaos');
+        
+        setTimeout(() => {
+            const modal = document.getElementById('modal-bronze-wheel');
+            if (modal) modal.classList.remove('hidden');
+        }, 500);
+    }
 }
+    
     // Desbloqueo de Capítulo 1
     if (stageKey === '0-10') { 
       unlockedChapter1Now = true; 
@@ -2336,6 +2345,8 @@ if (battle.stage?.chapter === 'coil_chaos' && !saveData.completedSubchapters?.in
 }
 function updateSubchapterUI() {
   const btn = document.getElementById('btn-enter-coil-chaos');
+  if (!btn) return; // Seguridad: si no existe el botón, salir sin error
+  
   const statusSpan = btn.querySelector('.sub-status');
   
   // Por ahora siempre desbloqueado como pediste, pero preparado para futuro
@@ -2344,6 +2355,7 @@ function updateSubchapterUI() {
 
   if (!isUnlocked) {
     btn.classList.add('locked');
+    btn.classList.remove('completed');
     btn.disabled = true;
     statusSpan.textContent = 'Bloqueado';
   } else if (!isCompleted) {
