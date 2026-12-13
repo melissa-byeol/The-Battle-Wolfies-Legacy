@@ -417,13 +417,16 @@ const defaultUnitLevels = () => ({
   cachorrito_asaltante: 1, cachorrito_granadero: 1, cachorrito_elfo: 1, lobito_regalo_sorpresa: 1, lobito_operador: 1
 });
 const defaultSave = () => ({
-  wolfichas: 200, normalWhistles: 0, goldenWhistles: 0, wolfilletes: 0,
-  maxLoadoutSlots: 4, unlockedAllies: ['lobito'], loadout: ['lobito'],
-  unitLevels: defaultUnitLevels(), shopUpgrades: defaultShopUpgrades(),
-  clearedStages: [], dailyStreak: 0,
-  gachaPity: { destruyelo_todo: 0, normal_banner: 0 },
-  masteryProgress: { lobito_callejero: { surviveCompletions: 0, enemyLobitosDefeatedByLobito: 0, totalDamageDealt: 0 } },
-  lastDailyClaimDate: null
+    wolfichas: 200, normalWhistles: 0, goldenWhistles: 0, wolfilletes: 0,
+    maxLoadoutSlots: 4, unlockedAllies: ['lobito'], loadout: ['lobito'],
+    unitLevels: defaultUnitLevels(), shopUpgrades: defaultShopUpgrades(),
+    clearedStages: [], dailyStreak: 0,
+    gachaPity: { destruyelo_todo: 0, normal_banner: 0 },
+    masteryProgress: { lobito_callejero: { surviveCompletions: 0, enemyLobitosDefeatedByLobito: 0, totalDamageDealt: 0 } },
+    lastDailyClaimDate: null,
+    // ✅ NUEVOS CAMPOS PARA SUB-CAPÍTULOS
+    unlockedSubchapters: ['coil_chaos'], // Siempre desbloqueado por ahora
+    completedSubchapters: []             // Lista de subcaps completados
 });
 let saveData = loadSave();
 let unitDB = { allies: {}, enemies: {} };
@@ -432,26 +435,6 @@ let currentTrackKey = null;
 let currentAudioObj = null;
 let sceneAnimId = null;
 const campState = { activeTab: 'All', sortBy: null, sortDir: 'desc', onlyUnlocked: false, specialties: new Set() };
-
-// Navegación Sub-capítulos
-document.getElementById('btn-open-subchapters').onclick = () => {
-  showScreen('screen-subchapters');
-};
-
-document.getElementById('btn-back-to-chapters').onclick = () => {
-  showScreen('screen-chapters');
-};
-
-// Entrar a Coil Chaos
-document.getElementById('btn-enter-coil-chaos').onclick = () => {
-  startCoilChaosStage();
-};
-
-// Función global para cerrar modal (necesaria para el onclick inline)
-window.closeBronzeWheel = () => {
-  document.getElementById('modal-bronze-wheel').classList.add('hidden');
-  showScreen('screen-subchapters'); // Volver al menú
-};
 
 function loadSave() {
   try {
@@ -2242,17 +2225,17 @@ function finishBattle(victory) {
     let unlockedFifthSlotNow = false; 
     let unlockedChapter1Now = false;
 
-// ✅ RECOMPENSA ESPECIAL: COIL CHAOS (Versión Dinámica)
-// Verificamos si la etapa actual existe DENTRO del array COIL_CHAOS_STAGES
+// ✅ RECOMPENSA ESPECIAL: COIL CHAOS
 const isCoilChaosStage = COIL_CHAOS_STAGES.some(s => s.id === battle.stage?.id);
 
-if (isCoilChaosStage && !saveData.completedSubchapters?.includes('coil_chaos')) {
+if (victory && isCoilChaosStage && !saveData.completedSubchapters?.includes('coil_chaos')) {
     if (!saveData.completedSubchapters) saveData.completedSubchapters = [];
     
-    // Solo marcamos como completado si es la primera vez
+    // Solo marcar como completado si es la primera vez
     if (!saveData.completedSubchapters.includes('coil_chaos')) {
         saveData.completedSubchapters.push('coil_chaos');
         
+        // Mostrar Modal de Rueda Bronce con delay dramático
         setTimeout(() => {
             const modal = document.getElementById('modal-bronze-wheel');
             if (modal) modal.classList.remove('hidden');
@@ -2343,37 +2326,7 @@ if (isCoilChaosStage && !saveData.completedSubchapters?.includes('coil_chaos')) 
     }); 
   }
 }
-function updateSubchapterUI() {
-  const btn = document.getElementById('btn-enter-coil-chaos');
-  if (!btn) return; // Seguridad: si no existe el botón, salir sin error
-  
-  const statusSpan = btn.querySelector('.sub-status');
-  
-  // Por ahora siempre desbloqueado como pediste, pero preparado para futuro
-  const isUnlocked = saveData.unlockedSubchapters?.includes('coil_chaos') || true; 
-  const isCompleted = saveData.completedSubchapters?.includes('coil_chaos');
 
-  if (!isUnlocked) {
-    btn.classList.add('locked');
-    btn.classList.remove('completed');
-    btn.disabled = true;
-    statusSpan.textContent = 'Bloqueado';
-  } else if (!isCompleted) {
-    btn.classList.remove('locked', 'completed');
-    btn.disabled = false;
-    statusSpan.textContent = 'Explorar Sub-sector';
-  } else {
-    btn.classList.remove('locked');
-    btn.classList.add('completed');
-    btn.disabled = false;
-    statusSpan.textContent = 'Revivir Recuerdo';
-  }
-}
-
-function startCoilChaosStage() {
-  const stage = COIL_CHAOS_STAGES[0];
-  if (stage) startBattle(stage);
-}
 function battleLoop(now) {
   if (!battle || !battle.active) return; 
   const dt = Math.min(0.05, (now - battle.lastFrameTime) / 1000); 
@@ -2441,104 +2394,131 @@ function battleLoop(now) {
 }
 
 function initEvents() {
-  document.getElementById('btn-open-chapters').onclick = () => { updateCurrencyUI(); refreshChapterButtonsUI(); showScreen('screen-chapters'); };
-  document.getElementById('btn-toggle-audio').onclick = (e) => { audioEnabled = !audioEnabled; if (audioEnabled) { e.target.textContent = 'Audio: ON'; if (!battle || !battle.active || !battle.stage.trackKey) playStageTrack('menu'); } else { e.target.textContent = 'Audio: OFF'; if (!battle || !battle.active || !battle.stage.trackKey) stopCurrentAudio(); } };
-  document.getElementById('btn-back-title').onclick = () => showScreen('screen-title'); 
-  document.getElementById('btn-back-chapters').onclick = () => showScreen('screen-chapters'); 
-  document.getElementById('btn-enter-ch0').onclick = () => enterChapter(0);
-  // Navegación Sub-capítulos
-document.getElementById('btn-open-subchapters').onclick = () => {
-  showScreen('screen-subchapters');
-  updateSubchapterUI();
-};
+    document.getElementById('btn-open-chapters').onclick = () => { updateCurrencyUI(); refreshChapterButtonsUI(); showScreen('screen-chapters'); };
+    document.getElementById('btn-toggle-audio').onclick = (e) => { audioEnabled = !audioEnabled; if (audioEnabled) { e.target.textContent = 'Audio: ON'; if (!battle || !battle.active || !battle.stage.trackKey) playStageTrack('menu'); } else { e.target.textContent = 'Audio: OFF'; if (!battle || !battle.active || !battle.stage.trackKey) stopCurrentAudio(); } };
+    document.getElementById('btn-back-title').onclick = () => showScreen('screen-title');
+    document.getElementById('btn-back-chapters').onclick = () => showScreen('screen-chapters');
+    document.getElementById('btn-enter-ch0').onclick = () => enterChapter(0);
+    
+    const ch1Btn = document.getElementById('btn-enter-ch1');
+    if (ch1Btn) ch1Btn.onclick = () => enterChapter(1);
+    
+    document.getElementById('hub-open-map').onclick = () => showHubSubpanel('panel-map');
+    document.getElementById('hub-open-camp').onclick = () => showHubSubpanel('panel-camp');
+    document.getElementById('hub-open-shop').onclick = () => showHubSubpanel('panel-shop');
+    document.getElementById('hub-open-daily').onclick = () => openDailyRewardModal();
+    document.getElementById('btn-use-whistle').onclick = () => useNormalWhistle();
+    document.getElementById('btn-free-coins').onclick = () => { saveData.wolfichas += 500; persistSave(); showModal('Suministros recibidos', '¡Obtuviste +500 Wolfichas para reclutar o subir niveles!'); };
+    document.getElementById('btn-reset-save').onclick = () => { activeChapter = 0; saveData = defaultSave(); persistSave(); refreshChapterButtonsUI(); renderStagesList(); renderCampUnits(); renderShopPanel(); showModal('Progreso reiniciado', 'Volviste al inicio del Chapter 0.'); };
+    document.getElementById('btn-upgrade-wallet').onclick = () => {
+        if (!battle || !battle.active || battle.walletLevel >= (battle.maxWalletLevel || 5)) return;
+        if (battle.energy >= battle.walletUpgradeCost) {
+            battle.energy -= battle.walletUpgradeCost;
+            battle.walletLevel += 1;
+            battle.maxEnergy += 120;
+            battle.energyRate += 5;
+            battle.walletUpgradeCost += battle.walletCostStep || 40;
+        }
+    };
+    document.getElementById('btn-retreat').onclick = () => {
+        const hadSpecialTrack = Boolean(battle?.stage?.trackKey);
+        if (battle) battle.active = false;
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        if (hadSpecialTrack) restoreMenuTrackIfEnabled();
+        showScreen('screen-hub');
+        showHubSubpanel('panel-map');
+    };
+    initMailboxPatchCC1();
 
-document.getElementById('btn-back-to-chapters').onclick = () => {
-  showScreen('screen-chapters');
-};
+    // Evento de clic en el canvas de batalla para seleccionar objetivo de cura (Lobito Medico)
+    canvas.addEventListener('click', (e) => {
+        if (!battle || !battle.active) return;
+        const rect = canvas.getBoundingClientRect();
+        const clickX = (e.clientX - rect.left) / battle.zoom;
+        const clickY = (e.clientY - rect.top) / battle.zoom;
+        let clickedAlly = null;
+        for (const ally of battle.allies) {
+            if (ally.hp <= 0 || ally.isStructure) continue;
+            const w = 28 * (ally.scale || 1.0);
+            const h = 28 * (ally.scale || 1.0);
+            if (clickX >= ally.x - w/2 && clickX <= ally.x + w/2 && clickY >= ally.y - h && clickY <= ally.y) {
+                clickedAlly = ally;
+                break;
+            }
+        }
+        if (clickedAlly) {
+            const medic = battle.allies.find(u =>
+                u.id === 'lobito_medico' &&
+                u.hp > 0 &&
+                !u.pendingHealTargetId &&
+                (battle.elapsed - (u.lastManualHealTime || -999)) >= u.manualHealSkill.cooldownSeconds
+            );
+            if (medic) {
+                medic.pendingHealTargetId = clickedAlly.instanceId;
+                addFloatingText(medic.x, medic.y - 50, '🎯 ¡Orden recibida!', '#EC4899', 1.0);
+            } else {
+                setBattleLog("No hay Lobito Médico disponible para curar ahora.");
+            }
+        }
+    });
 
-// Entrar a Coil Chaos
-document.getElementById('btn-enter-coil-chaos').onclick = () => {
-  if (!saveData.unlockedSubchapters?.includes('coil_chaos')) return;
-  
-  // Cargar la primera etapa de Coil Chaos
-  const stage = COIL_CHAOS_STAGES[0];
-  if (stage) startBattle(stage);
-};
+    // ✅ NUEVO: Navegación Sub-capítulos (DENTRO de initEvents)
+    const btnOpenSub = document.getElementById('btn-open-subchapters');
+    if (btnOpenSub) {
+        btnOpenSub.onclick = () => {
+            showScreen('screen-subchapters');
+            updateSubchapterUI();
+        };
+    }
+
+    const btnBackToChap = document.getElementById('btn-back-to-chapters');
+    if (btnBackToChap) {
+        btnBackToChap.onclick = () => showScreen('screen-chapters');
+    }
+
+    const btnEnterCoil = document.getElementById('btn-enter-coil-chaos');
+    if (btnEnterCoil) {
+        btnEnterCoil.onclick = () => startCoilChaosStage();
+    }
+}
+
+// ✅ NUEVO: Funciones auxiliares (ponlas justo DESPUÉS de initEvents)
+function updateSubchapterUI() {
+    const btn = document.getElementById('btn-enter-coil-chaos');
+    if (!btn) return;
+    
+    const statusSpan = btn.querySelector('.sub-status');
+    const isUnlocked = saveData.unlockedSubchapters?.includes('coil_chaos') || true; 
+    const isCompleted = saveData.completedSubchapters?.includes('coil_chaos');
+
+    if (!isUnlocked) {
+        btn.classList.add('locked');
+        btn.classList.remove('completed');
+        btn.disabled = true;
+        statusSpan.textContent = 'Bloqueado';
+    } else if (!isCompleted) {
+        btn.classList.remove('locked', 'completed');
+        btn.disabled = false;
+        statusSpan.textContent = 'Explorar Sub-sector';
+    } else {
+        btn.classList.remove('locked');
+        btn.classList.add('completed');
+        btn.disabled = false;
+        statusSpan.textContent = 'Revivir Recuerdo';
+    }
+}
+
+function startCoilChaosStage() {
+    const stage = COIL_CHAOS_STAGES[0];
+    if (stage) startBattle(stage);
+}
 
 // Función global para cerrar modal de rueda bronce
 window.closeBronzeWheel = () => {
-  document.getElementById('modal-bronze-wheel').classList.add('hidden');
-  showScreen('screen-subchapters');
+    const modal = document.getElementById('modal-bronze-wheel');
+    if (modal) modal.classList.add('hidden');
+    showScreen('screen-subchapters');
 };
-  const ch1Btn = document.getElementById('btn-enter-ch1'); 
-  if (ch1Btn) ch1Btn.onclick = () => enterChapter(1);
-  
-  document.getElementById('hub-open-map').onclick = () => showHubSubpanel('panel-map'); 
-  document.getElementById('hub-open-camp').onclick = () => showHubSubpanel('panel-camp'); 
-  document.getElementById('hub-open-shop').onclick = () => showHubSubpanel('panel-shop'); 
-  document.getElementById('hub-open-daily').onclick = () => openDailyRewardModal();
-  document.getElementById('btn-use-whistle').onclick = () => useNormalWhistle();
-  
-  document.getElementById('btn-free-coins').onclick = () => { saveData.wolfichas += 500; persistSave(); showModal('Suministros recibidos', '¡Obtuviste +500 Wolfichas para reclutar o subir niveles!'); };
-  document.getElementById('btn-reset-save').onclick = () => { activeChapter = 0; saveData = defaultSave(); persistSave(); refreshChapterButtonsUI(); renderStagesList(); renderCampUnits(); renderShopPanel(); showModal('Progreso reiniciado', 'Volviste al inicio del Chapter 0.'); };
-  
-  document.getElementById('btn-upgrade-wallet').onclick = () => { 
-    if (!battle || !battle.active || battle.walletLevel >= (battle.maxWalletLevel || 5)) return; 
-    if (battle.energy >= battle.walletUpgradeCost) { 
-      battle.energy -= battle.walletUpgradeCost; 
-      battle.walletLevel += 1; 
-      battle.maxEnergy += 120; 
-      battle.energyRate += 5; 
-      battle.walletUpgradeCost += battle.walletCostStep || 40; 
-    } 
-  };
-  
-  document.getElementById('btn-retreat').onclick = () => { 
-    const hadSpecialTrack = Boolean(battle?.stage?.trackKey); 
-    if (battle) battle.active = false; 
-    if (animFrameId) cancelAnimationFrame(animFrameId); 
-    if (hadSpecialTrack) restoreMenuTrackIfEnabled(); 
-    showScreen('screen-hub'); 
-    showHubSubpanel('panel-map'); 
-  };
-  
-  initMailboxPatchCC1();
-  
-  // Evento de clic en el canvas de batalla para seleccionar objetivo de cura (Lobito Medico)
-  canvas.addEventListener('click', (e) => {
-    if (!battle || !battle.active) return;
-    const rect = canvas.getBoundingClientRect();
-    const clickX = (e.clientX - rect.left) / battle.zoom;
-    const clickY = (e.clientY - rect.top) / battle.zoom;
-    
-    let clickedAlly = null;
-    for (const ally of battle.allies) {
-      if (ally.hp <= 0 || ally.isStructure) continue;
-      const w = 28 * (ally.scale || 1.0); 
-      const h = 28 * (ally.scale || 1.0);
-      if (clickX >= ally.x - w/2 && clickX <= ally.x + w/2 && clickY >= ally.y - h && clickY <= ally.y) { 
-        clickedAlly = ally; 
-        break; 
-      }
-    }
-    
-    if (clickedAlly) {
-      const medic = battle.allies.find(u => 
-        u.id === 'lobito_medico' && 
-        u.hp > 0 && 
-        !u.pendingHealTargetId && 
-        (battle.elapsed - (u.lastManualHealTime || -999)) >= u.manualHealSkill.cooldownSeconds
-      );
-      
-      if (medic) { 
-        medic.pendingHealTargetId = clickedAlly.instanceId; 
-        addFloatingText(medic.x, medic.y - 50, '🎯 ¡Orden recibida!', '#EC4899', 1.0); 
-      } else { 
-        setBattleLog("No hay Lobito Médico disponible para curar ahora."); 
-      }
-    }
-  });
-}
 function renderMailboxPanel() {
   ensureCC1SaveState(); const container = document.getElementById('mailbox-content'); if (!container) return; container.innerHTML = '';
   document.querySelectorAll('#mailbox-tabs [data-mail-tab]').forEach((btn) => { btn.classList.toggle('active', btn.dataset.mailTab === activeMailboxTab); });
