@@ -60,7 +60,9 @@ const UNIT_PATHS = {
     lobito_trainee: 'units/allies/lobito_trainee.json', gamma_w: 'units/allies/gamma_w.json',
     lobito_medico: 'units/allies/lobito_medico.json', lobito_demoledor: 'units/allies/lobito_demoledor.json',
     cachorrito_elfo: 'units/allies/cachorrito_elfo.json', lobito_regalo_sorpresa: 'units/allies/lobito_regalo_sorpresa.json',
-    mini_tanque_dextroyer: 'units/allies/mini_tanque_dextroyer.json', lobito_operador: 'units/allies/lobito_operador.json'
+    mini_tanque_dextroyer: 'units/allies/mini_tanque_dextroyer.json', lobito_operador: 'units/allies/lobito_operador.json',
+    lobito_celebratorio: 'units/allies/lobito_celebratorio.json', lobito_reno: 'units/allies/lobito_reno.json', 
+    lobito_snowtrooper: 'units/allies/lobito_snowtrooper.json'
   },
   enemies: {
     lobito: 'units/enemies/lobito.json', lobito_obrero: 'units/enemies/lobito_obrero.json',
@@ -76,7 +78,7 @@ const UNIT_PATHS = {
   }
 };
 const FALLBACK_UNITS = {
-  allies: {
+allies: {
     lobito: { id: 'lobito', name: 'Lobito', faction: 'ALLY', category: 'Adventure', color: '#FDFDFD', stats: { hp: 50, atk: 10, armor: 0, resistance: 0, speed: 4, range: 3, reload: 2.0, dcd: 3.0, cost: 50 }, level10: { hp: 250, atk: 45 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Explorador ágil de la manada. Rápido, económico e ideal para presionar al Lobito Obrero.' },
     lobito_obrero: { id: 'lobito_obrero', name: 'Lobito Obrero', faction: 'ALLY', category: 'Adventure', color: '#F59E0B', unlockRequirement: { stageCleared: '0-2', cost: 0 }, stats: { hp: 30, atk: 4, armor: 0, resistance: 0, speed: 3, range: 4, reload: 4.0, dcd: 4.0, cost: 100 }, level10: { hp: 180, atk: 14 }, wallSkill: { wallId: 'pared_concreto', wallName: 'Pared de Concreto', everyAttacks: 3, startCharged: true, hpMultiplier: 3, durationSeconds: 11.0 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Construye una Pared de Concreto (x3 HP, 11s) cada 3 golpes. Arranca con la carga lista.' },
     lobito_espadachin: { id: 'lobito_espadachin', name: 'Lobito Espadachín', faction: 'ALLY', category: 'Adventure', color: '#DE6294', antiTraits: ['red'], antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 }, unlockRequirement: { stageCleared: '0-3', cost: 750 }, stats: { hp: 70, atk: 15, armor: 0, resistance: 0, speed: 4, range: 5, reload: 1.0, dcd: 5.0, cost: 150 }, level10: { hp: 310, atk: 55 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Duelista veloz anti-Rojos con alcance medio (5) y ataques cada 1s. Ideal para limpiar enjambres y enemigos Rojos.' },
@@ -93,118 +95,29 @@ const FALLBACK_UNITS = {
     lobita_volleyball: { id: 'lobita_volleyball', name: 'Lobita Volleyball', subtitle: 'Precisión en la cancha', faction: 'ALLY', category: 'Common', rarity: 'Common', color: '#4AFFFF', targeting: 'furthest_or_boss', projectile: { type: 'volleyball', speedPx: 450, radius: 6, color: '#4AFFFF' }, stats: { hp: 40, atk: 15, armor: 0, resistance: 0, speed: 3, range: 32, reload: 2.0, dcd: 7.0, cost: 300 }, level10: { hp: 165, atk: 55 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Precisión Irregular: apunta al enemigo más retrasado dentro de su rango (32); si hay un jefe, prioriza automáticamente al jefe (Single Target).' },
     lobito_trainee: { id: 'lobito_trainee', name: 'Lobito Trainee', subtitle: '¿Cómo se disparaba? T~T', faction: 'ALLY', category: 'Common', rarity: 'Common', color: '#86A7B0', antiTraits: ['dark'], antiTraitBonus: { dmgMultiplier: 1.0, defenseMultiplier: 1.0 }, projectile: { type: 'bullet', speedPx: 540, radius: 3, color: '#86A7B0' }, stats: { hp: 30, atk: 5, armor: 0, resistance: 0, speed: 4, range: 12, reload: 0.6, reloadContraOscuros: 0.45, dcd: 2.0, cost: 50 }, level10: { hp: 125, atk: 20 }, icons: { ...DEFAULT_STAT_ICONS }, description: '"¿Cómo se disparaba? T~T". Económico y spameable. Su envidia competitiva frente a enemigos Oscuros reduce su recarga a 0.45s contra ellos.' },
     gamma_w: { id: 'gamma_w', name: 'Gamma-W', subtitle: 'Evan Morgan Walker - Gammalord Wolfbrid', faction: 'ALLY', category: 'Legendary', rarity: 'Legendary', color: '#048724', weakenOnHit: { enabled: true, durationSeconds: 3.0 }, offedefense: { enabled: true, healAmount: 15, counterMultiplier: 10, shieldCooldownSeconds: 5.0 }, stats: { hp: 100, atk: 15, armor: 0, resistance: -0.2, speed: 6, range: 5, reload: 1.0, dcd: 10.0, cost: 400 }, level10: { hp: 420, atk: 60 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Evan Morgan Walker - Gammalord Wolfbrid. Híbrido experimental con espada Biograft verde: aplica Weaken (+50% daño recibido) y Offedefense (+15 HP tras el primer golpe y contraataque x10 ATK, apagando su escudo 5s).' },
-    lobito_medico: {
-      id: 'lobito_medico', name: 'Lobito Medico', subtitle: '"¡Toma tu jarabe!"', faction: 'ALLY', category: 'Common', rarity: 'Common', color: '#EC4899',
-      unlockRequirement: { stageCleared: '1-2', currency: 'wolfichas', cost: 600 },
-      manualHealSkill: { healAmountMultiplier: 1.0, rangeStuds: 15, cooldownSeconds: 2.0, projectileSpeedPx: 400, projectileColor: '#F472B6' },
-      stats: { hp: 30, atk: 6, armor: 0, resistance: 0, speed: 6, range: 15, reload: 2.0, dcd: 4.0, cost: 90 },
-      level10: { hp: 120, atk: 24 }, icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Soporte táctico: no ataca. Lanza frascos de jarabe a aliados clickeados dentro de 15 studs. Cura cantidad igual a su ATK.'
-    },
-    lobito_demoledor: {
-      id: 'lobito_demoledor', name: 'Lobito Demoledor', faction: 'ALLY', category: 'Adventure', color: '#7C3AED', scale: 1.15,
-      structureDamageMultiplier: 3, baseDamageMultiplier: 3, aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 },
-      unlockRequirement: { stageCleared: '1-4', cost: 3000 },
-      stats: { hp: 100, atk: 10, armor: 5, resistance: 0, speed: 3, range: 5, reload: 2.0, dcd: 6.0, cost: 250 },
-      level10: { hp: 400, atk: 60, armor: 30 }, icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Tanque lento con martillo de trineo: x3 daño contra estructuras y base, plus AoE de 2x2 studs.'
-    },
-    cachorrito_elfo: {
-      id: 'cachorrito_elfo', name: 'Cachorrito Elfo', subtitle: 'Espadita navideña y regalos curativos', faction: 'ALLY', category: 'Special', rarity: 'Special', color: '#22C55E',
-      elfHealSkill: { lifestealRatio: 1.0, giftDropChance: 0.20, giftFuseSeconds: 1.6, giftHealRatio: 0.25, lowHpThresholdRatio: 0.25 },
-      stats: { hp: 50, atk: 15, armor: 0, resistance: 0, speed: 6, range: 4, reload: 0.75, dcd: 10.0, cost: 120 },
-      level10: { hp: 220, atk: 65, armor: 0 }, icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Cura el 100% del daño infligido en cada golpe. Cada baja tiene 20% de soltar un regalo que estalla y cura 25% HP (o cura al 100% si el aliado tiene HP muy bajo).'
-    },
-    lobito_regalo_sorpresa: {
-      id: 'lobito_regalo_sorpresa', name: 'Lobito Regalo Sorpresa', subtitle: '¡Sorpresa festiva en el campo!', faction: 'ALLY', category: 'Special', rarity: 'Special', color: '#EF4444',
-      stats: { hp: 110, atk: 20, armor: 5, resistance: 0, speed: 5, range: 4, reload: 1.2, dcd: 12.0, cost: 180 },
-      level10: { hp: 460, atk: 80, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Unidad especial del Calendario de Adviento con espíritu navideño combativo.'
-    },
-    mini_tanque_dextroyer: {
-      id: 'mini_tanque_dextroyer', name: 'Mini-Tanque Dextroyer', subtitle: 'Torre-Tanque de Cachorritos Constructores', faction: 'ALLY', category: 'Mythic', rarity: 'Mythic', exclusiveBanner: 'destruyelo_todo', color: '#78350F', scale: 1.6,
-      stats: { hp: 420, atk: 140, armor: 18, resistance: 0.15, speed: 2, range: 30, reload: 8.0, dcd: 26.0, cost: 1200 },
-      level10: { hp: 1850, atk: 560, armor: 45 },
-      scaling: { finalExplosionBaseDmg: 100, finalExplosionPerLevel: 35 },
-      dextroyerKit: {
-        volleyInterval: 8.0, detectionRangeStuds: 30,
-        volleyZones: [
-          { id: 'close', minStuds: 0, maxStuds: 10, label: 'Frente/Ex-punto ciego' },
-          { id: 'mid', minStuds: 11, maxStuds: 20, label: 'Centro' },
-          { id: 'far', minStuds: 21, maxStuds: 30, label: 'Línea 30 studs' }
-        ],
-        everyVolleys: 2,
-        volleySpawns: [ { unitId: 'cachorrito_obrero', count: 2 }, { unitId: 'cachorro_demoledor', count: 1 } ],
-        lowHpRatio: 0.25, lowHpInterval: 1.6, lowHpGrenadeChance: 0.55,
-        lowHpSpawnPool: [
-          { unitId: 'cachorrito_obrero', weight: 0.55 }, { unitId: 'cachorro_demoledor', weight: 0.20 },
-          { unitId: 'cachorrito_asaltante', weight: 0.15 }, { unitId: 'cachorrito_granadero', weight: 0.10 }
-        ],
-        onDestroySpawns: [
-          { unitId: 'cachorrito_asaltante', count: 3 }, { unitId: 'cachorrito_granadero', count: 3 },
-          { unitId: 'cachorro_demoledor', count: 5 }, { unitId: 'cachorrito_obrero', count: 10 }
-        ],
-        finalExplosionRadiusStuds: 6
-      },
-      icons: { ...DEFAULT_STAT_ICONS },
-      description: 'Torre-tanque de madera/bambú/hierro. Salva triple (0-10, 11-20, 21-30 studs) cada 8s. Invoca 2 Obreros + 1 Demoledor cada 2 descargas. Tambalea al 25% HP lanzando granadas/cachorritos. Explosión final + desbandada al morir.'
-    },
-    cachorrito_obrero: {
-      id: 'cachorrito_obrero', name: 'Cachorrito Obrero', faction: 'ALLY', category: 'Common', color: '#F8FAFC', scale: 0.72,
-      stats: { hp: 30, atk: 5, armor: 5, resistance: 0, speed: 8, range: 2, reload: 0.5, dcd: 4.0, cost: 0 },
-      level10: { hp: 120, atk: 20, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Obrero rápido de la tripulación del Dextroyer.'
-    },
-    cachorro_demoledor: {
-      id: 'cachorro_demoledor', name: 'Cachorro Demoledor', faction: 'ALLY', category: 'Rare', color: '#F8FAFC', scale: 1.05,
-      aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 },
-      stats: { hp: 70, atk: 10, armor: 5, resistance: 0, speed: 5, range: 3, reload: 1.5, dcd: 8.0, cost: 0 },
-      level10: { hp: 280, atk: 40, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Demoledor con martillo de trineo de la tripulación.'
-    },
-    cachorrito_asaltante: {
-      id: 'cachorrito_asaltante', name: 'Cachorrito Asaltante', faction: 'ALLY', category: 'Epic', color: '#F8FAFC', scale: 0.85,
-      magazine: { capacity: 60, reloadSeconds: 3.0 },
-      stats: { hp: 30, atk: 4, armor: 5, resistance: 0, speed: 2, range: 10, reload: 0.15, dcd: 10.0, cost: 0 },
-      level10: { hp: 120, atk: 16, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Asaltante con rifle automático de la tripulación.'
-    },
-    cachorrito_granadero: {
-      id: 'cachorrito_granadero', name: 'Cachorrito Granadero', faction: 'ALLY', category: 'Epic', color: '#F8FAFC', scale: 0.85,
-      aoeStuds: { width: 4, height: 4, delaySeconds: 1.0, dmgMultiplier: 1.0 },
-      stats: { hp: 30, atk: 20, armor: 5, resistance: 0, speed: 4, range: 15, reload: 4.0, dcd: 12.0, cost: 0 },
-      level10: { hp: 120, atk: 80, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Granadero con AoE retardado de la tripulación.'
-    },
-    lobito_operador: {
-    id: 'lobito_operador',
-    name: 'Lobito Operador',
-    subtitle: '"Cubierta aérea solicitada"',
-    faction: 'ALLY',
-    category: 'Legendary',
-    rarity: 'Legendary',
-    color: '#374151',
-    antiTraits: ['dark'],
-    antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 },
+    lobito_medico: { id: 'lobito_medico', name: 'Lobito Medico', subtitle: '"¡Toma tu jarabe!"', faction: 'ALLY', category: 'Common', rarity: 'Common', color: '#EC4899', unlockRequirement: { stageCleared: '1-2', currency: 'wolfichas', cost: 600 }, manualHealSkill: { healAmountMultiplier: 1.0, rangeStuds: 15, cooldownSeconds: 2.0, projectileSpeedPx: 400, projectileColor: '#F472B6' }, stats: { hp: 30, atk: 6, armor: 0, resistance: 0, speed: 6, range: 15, reload: 2.0, dcd: 4.0, cost: 90 }, level10: { hp: 120, atk: 24 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Soporte táctico: no ataca. Lanza frascos de jarabe a aliados clickeados dentro de 15 studs. Cura cantidad igual a su ATK.' },
+    lobito_demoledor: { id: 'lobito_demoledor', name: 'Lobito Demoledor', faction: 'ALLY', category: 'Adventure', color: '#7C3AED', scale: 1.15, structureDamageMultiplier: 3, baseDamageMultiplier: 3, aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 }, unlockRequirement: { stageCleared: '1-4', cost: 3000 }, stats: { hp: 100, atk: 10, armor: 5, resistance: 0, speed: 3, range: 5, reload: 2.0, dcd: 6.0, cost: 250 }, level10: { hp: 400, atk: 60, armor: 30 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Tanque lento con martillo de trineo: x3 daño contra estructuras y base, plus AoE de 2x2 studs.' },
+    cachorrito_elfo: { id: 'cachorrito_elfo', name: 'Cachorrito Elfo', subtitle: 'Espadita navideña y regalos curativos', faction: 'ALLY', category: 'Special', rarity: 'Special', color: '#22C55E', elfHealSkill: { lifestealRatio: 1.0, giftDropChance: 0.20, giftFuseSeconds: 1.6, giftHealRatio: 0.25, lowHpThresholdRatio: 0.25 }, stats: { hp: 50, atk: 15, armor: 0, resistance: 0, speed: 6, range: 4, reload: 0.75, dcd: 10.0, cost: 120 }, level10: { hp: 220, atk: 65, armor: 0 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Cura el 100% del daño infligido en cada golpe. Cada baja tiene 20% de soltar un regalo que estalla y cura 25% HP (o cura al 100% si el aliado tiene HP muy bajo).' },
+    lobito_regalo_sorpresa: { id: 'lobito_regalo_sorpresa', name: 'Lobito Regalo Sorpresa', subtitle: '¡Sorpresa festiva en el campo!', faction: 'ALLY', category: 'Special', rarity: 'Special', color: '#EF4444', stats: { hp: 110, atk: 20, armor: 5, resistance: 0, speed: 5, range: 4, reload: 1.2, dcd: 12.0, cost: 180 }, level10: { hp: 460, atk: 80, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Unidad especial del Calendario de Adviento con espíritu navideño combativo.' },
+    mini_tanque_dextroyer: { id: 'mini_tanque_dextroyer', name: 'Mini-Tanque Dextroyer', subtitle: 'Torre-Tanque de Cachorritos Constructores', faction: 'ALLY', category: 'Mythic', rarity: 'Mythic', exclusiveBanner: 'destruyelo_todo', color: '#78350F', scale: 1.6, stats: { hp: 420, atk: 140, armor: 18, resistance: 0.15, speed: 2, range: 30, reload: 8.0, dcd: 26.0, cost: 1200 }, level10: { hp: 1850, atk: 560, armor: 45 }, scaling: { finalExplosionBaseDmg: 100, finalExplosionPerLevel: 35 }, dextroyerKit: { volleyInterval: 8.0, detectionRangeStuds: 30, volleyZones: [ { id: 'close', minStuds: 0, maxStuds: 10, label: 'Frente/Ex-punto ciego' }, { id: 'mid', minStuds: 11, maxStuds: 20, label: 'Centro' }, { id: 'far', minStuds: 21, maxStuds: 30, label: 'Línea 30 studs' } ], everyVolleys: 2, volleySpawns: [ { unitId: 'cachorrito_obrero', count: 2 }, { unitId: 'cachorro_demoledor', count: 1 } ], lowHpRatio: 0.25, lowHpInterval: 1.6, lowHpGrenadeChance: 0.55, lowHpSpawnPool: [ { unitId: 'cachorrito_obrero', weight: 0.55 }, { unitId: 'cachorro_demoledor', weight: 0.20 }, { unitId: 'cachorrito_asaltante', weight: 0.15 }, { unitId: 'cachorrito_granadero', weight: 0.10 } ], onDestroySpawns: [ { unitId: 'cachorrito_asaltante', count: 3 }, { unitId: 'cachorrito_granadero', count: 3 }, { unitId: 'cachorro_demoledor', count: 5 }, { unitId: 'cachorrito_obrero', count: 10 } ], finalExplosionRadiusStuds: 6 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Torre-tanque de madera/bambú/hierro. Salva triple (0-10, 11-20, 21-30 studs) cada 8s. Invoca 2 Obreros + 1 Demoledor cada 2 descargas. Tambalea al 25% HP lanzando granadas/cachorritos. Explosión final + desbandada al morir.' },
+    cachorrito_obrero: { id: 'cachorrito_obrero', name: 'Cachorrito Obrero', faction: 'ALLY', category: 'Common', color: '#F8FAFC', scale: 0.72, stats: { hp: 30, atk: 5, armor: 5, resistance: 0, speed: 8, range: 2, reload: 0.5, dcd: 4.0, cost: 0 }, level10: { hp: 120, atk: 20, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Obrero rápido de la tripulación del Dextroyer.' },
+    cachorro_demoledor: { id: 'cachorro_demoledor', name: 'Cachorro Demoledor', faction: 'ALLY', category: 'Rare', color: '#F8FAFC', scale: 1.05, aoeStuds: { width: 2, height: 2, dmgMultiplier: 1.0 }, stats: { hp: 70, atk: 10, armor: 5, resistance: 0, speed: 5, range: 3, reload: 1.5, dcd: 8.0, cost: 0 }, level10: { hp: 280, atk: 40, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Demoledor con martillo de trineo de la tripulación.' },
+    cachorrito_asaltante: { id: 'cachorrito_asaltante', name: 'Cachorrito Asaltante', faction: 'ALLY', category: 'Epic', color: '#F8FAFC', scale: 0.85, magazine: { capacity: 60, reloadSeconds: 3.0 }, stats: { hp: 30, atk: 4, armor: 5, resistance: 0, speed: 2, range: 10, reload: 0.15, dcd: 10.0, cost: 0 }, level10: { hp: 120, atk: 16, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Asaltante con rifle automático de la tripulación.' },
+    cachorrito_granadero: { id: 'cachorrito_granadero', name: 'Cachorrito Granadero', faction: 'ALLY', category: 'Epic', color: '#F8FAFC', scale: 0.85, aoeStuds: { width: 4, height: 4, delaySeconds: 1.0, dmgMultiplier: 1.0 }, stats: { hp: 30, atk: 20, armor: 5, resistance: 0, speed: 4, range: 15, reload: 4.0, dcd: 12.0, cost: 0 }, level10: { hp: 120, atk: 80, armor: 15 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Granadero con AoE retardado de la tripulación.' },
+    lobito_operador: { id: 'lobito_operador', name: 'Lobito Operador', subtitle: '"Cubierta aérea solicitada"', faction: 'ALLY', category: 'Legendary', rarity: 'Legendary', color: '#374151', antiTraits: ['dark'], antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 }, operatorKit: { callDelaySeconds: 2.0, jetSpeedPx: 80, jetDamagePerSecond: 60, missileDamage: 50, missileInterval: 1, glockCritChance: 0.20, glockBaseDmg: 12, glockReload: 0.2 }, stats: { hp: 55, atk: 0, armor: 0, resistance: 0.20, speed: 3, range: 15, reload: 999, dcd: 20.0, cost: 500 }, level10: { hp: 280, atk: 0 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Legendario Anti-Oscuros. Inicialmente inofensivo (ATK 0), pero con 20% Resistencia para sobrevivir cargando su "Furious Airstrike". Tras 2s de llamada, invoca un Jet que recorre TODO el carril en 2s lanzando misiles (50 DMG c/0.2s). Tras esto, equipa Glock 17 permanentemente (20% crit x3).' },
     
-    operatorKit: {
-        callDelaySeconds: 2.0,
-        jetSpeedPx: 80,
-        jetDamagePerSecond: 60,
-        missileDamage: 50,
-        missileInterval: 1,
-        glockCritChance: 0.20,
-        glockBaseDmg: 12,
-        glockReload: 0.2
+    // ✅ NUEVAS UNIDADES FESTIVAS
+    lobito_celebratorio: { 
+        id: 'lobito_celebratorio', name: 'Lobito Celebratorio', subtitle: '"¡Guirnaldas y garrazos!"', faction: 'ALLY', category: 'Common', rarity: 'Common', color: '#EF4444', spotsColor: '#22C55E', scale: 0.9, antiTraits: ['traitless'], antiTraitBonus: { dmgMultiplier: 1.5, defenseMultiplier: 1.25 }, stats: { hp: 100, atk: 15, armor: 5, resistance: 0.2, speed: 3, range: 4, reload: 1.0, dcd: 4.0, cost: 80 }, level10: { hp: 420, atk: 60, armor: 20 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Unidad común con guirnalda navideña. x1.5 Daño y x1.25 Defensa contra enemigos sin rasgos (Traitless).' 
     },
-    
-    stats: { 
-        hp: 55, atk: 0, armor: 0, resistance: 0.20, speed: 3, range: 15, reload: 999, dcd: 20.0, cost: 500 
+    lobito_snowtrooper: { 
+        id: 'lobito_snowtrooper', name: 'Lobito Snowtrooper', subtitle: '"El frío nunca se detiene... hasta que recarga"', faction: 'ALLY', category: 'Rare', rarity: 'Rare', color: '#A5D6FF', magazine: { capacity: 60, reloadSeconds: 3.0 }, chillOnHit: { enabled: true, durationSeconds: 2.0, speedMultiplier: 0.6, reloadMultiplier: 1.4 }, projectile: { type: 'snowball', speedPx: 480, radius: 5, color: '#E0F2FE' }, stats: { hp: 60, atk: 4, armor: 0, resistance: 0.2, speed: 3, range: 20, reload: 0.2, dcd: 10.0, cost: 400 }, level10: { hp: 240, atk: 16 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Artillero invernal con mag de 60 bolas. Aplica Chill (slow a Speed/Reload) al impactar. Tras vaciar su mag, recarga 3s.' 
     },
-    level10: { hp: 280, atk: 0 },
-    
-    icons: { ...DEFAULT_STAT_ICONS },
-    description: 'Legendario Anti-Oscuros. Inicialmente inofensivo (ATK 0), pero con 20% Resistencia para sobrevivir cargando su "Furious Airstrike". Tras 2s de llamada, invoca un Jet que recorre TODO el carril en 2s lanzando misiles (50 DMG c/0.2s). Tras esto, equipa Glock 17 permanentemente (20% crit x3).'
-}
-  },
-  enemies: {
+    lobito_reno: { 
+        id: 'lobito_reno', name: 'Lobito Reno', subtitle: '"¡Astazos y regalos para la manada!"', faction: 'ALLY', category: 'Epic', rarity: 'Epic', color: '#D97706', beltColor: '#EF4444', giftDropChance: 0.25, giftHealAmount: 15, stats: { hp: 120, atk: 10, armor: 0, resistance: 0, speed: 10, range: 4, reload: 0.5, dcd: 12.0, cost: 750 }, level10: { hp: 500, atk: 40 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Rusher veloz (Speed 10) con astas. Al matar tiene 25% chance de soltar un regalo que cura +15 HP a aliados cercanos.' 
+    }
+},
+enemies: {
     lobito: { id: 'lobito', name: 'Lobito', faction: 'ENEMY', traits: [], color: '#E2E8F0', chapter0Multiplier: 0.5, stats: { hp: 50, atk: 10, armor: 0, resistance: 0, speed: 4, range: 3, reload: 2.0, dcd: 3.0, cost: 50 }, icons: { ...DEFAULT_STAT_ICONS } },
     lobito_obrero: { id: 'lobito_obrero', name: 'Lobito Obrero', faction: 'ENEMY', traits: [], color: '#F59E0B', chapter0Multiplier: 0.5, stats: { hp: 30, atk: 4, armor: 0, resistance: 0, speed: 3, range: 4, reload: 4.0, dcd: 4.0, cost: 100 }, wallSkill: { wallId: 'pared_concreto', wallName: 'Pared de Concreto', everyAttacks: 3, startCharged: true, hpMultiplier: 3, durationSeconds: 11.0 }, icons: { ...DEFAULT_STAT_ICONS } },
     lobito_espadachin: { id: 'lobito_espadachin', name: 'Lobito Espadachín', faction: 'ENEMY', traits: [], color: '#DE6294', chapter0Multiplier: 0.5, stats: { hp: 70, atk: 15, armor: 0, resistance: 0, speed: 4, range: 5, reload: 1.0, dcd: 5.0, cost: 150 }, icons: { ...DEFAULT_STAT_ICONS } },
@@ -220,108 +133,11 @@ const FALLBACK_UNITS = {
     lobito_herboost: { id: 'lobito_herboost', name: 'Lobito Herboost', faction: 'ENEMY', traits: [], color: '#84CC16', subtitle: '"We are together and bulletproof"', burstHealSkill: { maxTicks: 60, tickInterval: 0.2, healPerTickMultiplier: 1.0, forcedRestSeconds: 5.0, restDurationPerTickUsed: 0.5 }, stats: { hp: 150, atk: 5, armor: 0, resistance: 0, speed: 8, range: 15, reload: 0.2, dcd: 15.0, cost: 400 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Soporte enemigo: cura aliados cercanos cada 0.2s. Si agota sus 60 ticks, se desmaya 5s + 0.5s por tick usado.' },
     lobito_trickpound: { id: 'lobito_trickpound', name: 'Lobito Trickpound', faction: 'ENEMY', traits: [], color: '#0655D4', subtitle: '"¿Me ves? ¡JAJA!"', trickJumpSkill: { airTimeSeconds: 2.0, dodgeChance: 0.5, landingDamage: 10, aoeRadiusStuds: 2, postLandRest: 1.0 }, stats: { hp: 225, atk: 10, armor: 0, resistance: 0, speed: 6, range: 2, reload: 3.0, dcd: 8.0, cost: 300 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Saltador evasivo: permanece en el aire 2s con 50% dodge. Al aterrizar hace 10 DMG fijo + AoE de 2 studs. Ciclo: 2s aire + 1s descanso.' },
     kitsunito_ninja: { id: 'kitsunito_ninja', name: 'Kitsunito Ninja', faction: 'ENEMY', traits: ['red'], color: '#EF4444', chapter0Multiplier: 0.5, projectile: { type: 'shuriken', speedPx: 520, radius: 5, color: '#F87171', burstCount: 3, burstInterval: 0.1 }, lowHpBurstSkill: { hpThresholdRatio: 0.5, atkMultiplier: 1.5, blastForwardStuds: 5, blastBackwardStuds: 5, blastDamageMultiplier: 3.0 }, stats: { hp: 100, atk: 5, armor: 0, resistance: 0, speed: 6, range: 9, reload: 1.0 }, icons: { ...DEFAULT_STAT_ICONS } },
-    lobito_espadachin_dual: { 
-    id: 'lobito_espadachin_dual', 
-    name: 'Lobito Espadachín Dual', 
-    faction: 'ENEMY', 
-    enemyExclusive: true, 
-    traits: [], 
-    color: '#EC4899', 
-    chapter0Multiplier: 0.5, 
-    
-    // ✅ NUEVAS INMUNIDADES Y PROPIEDADES
-    immunities: { stun: true, knockback: true, freeze: false }, 
-    knockbackImmune: true, 
-    
-    // ✅ STATS BALANCEADOS
-    stats: { 
-        hp: 250,      // Bajado de 300 a 250 (más frágil)
-        atk: 20, 
-        armor: 0, 
-        resistance: 0, 
-        speed: 3,     // Subido de 2 a 3 (más rápido cerrando distancia)
-        range: 5, 
-        reload: 0.75 
-    }, 
-    
-    icons: { ...DEFAULT_STAT_ICONS },
-    
-    // ✅ DESCRIPCIÓN ACTUALIZADA PARA REFLEJAR EL NUEVO COMBO
-    description: 'Enemigo exclusivo inmune al aturdimiento y empuje. Realiza un combo letal: Corte Derecho + Corte Izquierdo + Giro de 4 ticks (Daño total: ATK * 3).' 
-},
-    steelfang: { 
-    id: 'steelfang', 
-    name: 'Steelfang', 
-    faction: 'ENEMY', 
-    isBoss: true, 
-    traits: [], 
-    color: '#64748B', 
-    scale: 1.35, 
-    chapter0Multiplier: 1.0, 
-    
-    // ✅ INMUNIDADES DE JEFE
-    immunities: { stun: true, knockback: true, freeze: false }, 
-    knockbackImmune: true, 
-    
-    // ✅ KIT ACTUALIZADO CON SISTEMA DE INVOCACIÓN POR COMBO
-    steelfangKit: { 
-        restSeconds: 5.0, 
-        backflipStuds: 10, 
-        airSlashTravelStuds: 30, 
-        airSlashDamageMultiplier: 0.45, 
-        airSlashKnockbackStuds: 4, 
-        
-        // Enrage
-        enrageHpThresholdRatio: 0.2, 
-        enrageReload: 0.5, 
-        enrageRestSeconds: 2.0, 
-        enrageSummons: [
-            { unitId: 'lobito_espadachin_dual', count: 2 }, 
-            { unitId: 'kitsunito_ninja', count: 2 }
-        ],
-
-        // ✅ NUEVO: Sistema de invocación tras combos
-        summonComboThreshold: 2, // Invooca después de completar 2 combos
-        summonPool: [
-            { unitId: 'lobito_katana', count: 2 },
-            { unitId: 'kitsunito_ninja', count: 2 }
-        ],
-        guaranteedSummon: { unitId: 'lobito_espadachin_dual', count: 1 }
-    }, 
-    
-    stats: { 
-        hp: 1000, 
-        atk: 50, 
-        armor: 0, 
-        resistance: 0, 
-        speed: 2, 
-        range: 5, 
-        reload: 1.0 
-    }, 
-    
-    icons: { ...DEFAULT_STAT_ICONS },
-    description: 'Jefe del Chapter 0. Tras completar 2 combos de espada, choca sus katanas para invocar refuerzos antes de descansar.' 
-},
-    id: 'lobito_maratonero', 
-    name: 'Lobito Maratonero', 
-    faction: 'ENEMY', 
-    traits: [], 
-    color: '#F97316', // Naranja deportivo
-    chapter0Multiplier: 1.0, 
-    stats: { 
-        hp: 60,       // Frágil pero no tanto
-        atk: 12,      // Daño moderado pero constante
-        armor: 0, 
-        resistance: 0, 
-        speed: 7,     // Muy rápido (Speed 7 vs Speed 4 normal)
-        range: 3,     // Rango corto para zarpazos
-        reload: 0.4,  // ¡Zarpazos cada 0.4s! (2.5 ataques por segundo)
-        dcd: 8.0, 
-        cost: 200 
-    }, 
-    icons: { ...DEFAULT_STAT_ICONS },
-    description: 'Ignora a todas las unidades aliadas. Su único objetivo es llegar a tu base y darle zarpazos cada 0.4s sin parar.' 
+    lobito_espadachin_dual: { id: 'lobito_espadachin_dual', name: 'Lobito Espadachín Dual', faction: 'ENEMY', enemyExclusive: true, traits: [], color: '#EC4899', chapter0Multiplier: 0.5, immunities: { stun: true, knockback: true, freeze: false }, knockbackImmune: true, stats: { hp: 250, atk: 20, armor: 0, resistance: 0, speed: 3, range: 5, reload: 0.75 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Enemigo exclusivo inmune al aturdimiento y empuje. Realiza un combo letal: Corte Derecho + Corte Izquierdo + Giro de 4 ticks (Daño total: ATK * 3).' },
+    steelfang: { id: 'steelfang', name: 'Steelfang', faction: 'ENEMY', isBoss: true, traits: [], color: '#64748B', scale: 1.35, chapter0Multiplier: 1.0, immunities: { stun: true, knockback: true, freeze: false }, knockbackImmune: true, steelfangKit: { restSeconds: 5.0, backflipStuds: 10, airSlashTravelStuds: 30, airSlashDamageMultiplier: 0.45, airSlashKnockbackStuds: 4, enrageHpThresholdRatio: 0.2, enrageReload: 0.5, enrageRestSeconds: 2.0, enrageSummons: [ { unitId: 'lobito_espadachin_dual', count: 2 }, { unitId: 'kitsunito_ninja', count: 2 } ], summonComboThreshold: 2, summonPool: [ { unitId: 'lobito_katana', count: 2 }, { unitId: 'kitsunito_ninja', count: 2 } ], guaranteedSummon: { unitId: 'lobito_espadachin_dual', count: 1 } }, stats: { hp: 1000, atk: 50, armor: 0, resistance: 0, speed: 2, range: 5, reload: 1.0 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Jefe del Chapter 0. Tras completar 2 combos de espada, choca sus katanas para invocar refuerzos antes de descansar.' },
+    lobito_maratonero: { id: 'lobito_maratonero', name: 'Lobito Maratonero', faction: 'ENEMY', traits: [], color: '#F97316', chapter0Multiplier: 1.0, stats: { hp: 60, atk: 12, armor: 0, resistance: 0, speed: 7, range: 3, reload: 0.4, dcd: 8.0, cost: 200 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Ignora a todas las unidades aliadas. Su único objetivo es llegar a tu base y darle zarpazos cada 0.4s sin parar.' }
 }
+};
   };
 const CHAPTER_0_STAGES = [
   { chapter: 0, stage: 1, name: 'Hello World', arenaLengthStuds: 40, description: 'Tu primera escaramuza en Initiation Meadows. Límite de 3 enemigos.', rewardCoins: 1000, replayCoins: 300, enemyMultiplier: 0.5, enemyBase: { hp: 250, maxHp: 250 }, allyBase: { hp: 250, maxHp: 250 }, fieldLimits: { maxEnemiesInField: 3, perUnitLimit: {} }, spawns: { mode: 'loop', interval: 5.0, unitId: 'lobito' } },
@@ -418,16 +234,17 @@ const defaultUnitLevels = () => ({
   cachorrito_asaltante: 1, cachorrito_granadero: 1, cachorrito_elfo: 1, lobito_regalo_sorpresa: 1, lobito_operador: 1
 });
 const defaultSave = () => ({
-    wolfichas: 200, normalWhistles: 0, goldenWhistles: 0, wolfilletes: 0,
+    wolfichas: 200, normalWhistles: 0, goldenWhistles: 0, wolfilletes: 0, cascabeles: 0,
     maxLoadoutSlots: 4, unlockedAllies: ['lobito'], loadout: ['lobito'],
     unitLevels: defaultUnitLevels(), shopUpgrades: defaultShopUpgrades(),
     clearedStages: [], dailyStreak: 0,
     gachaPity: { destruyelo_todo: 0, normal_banner: 0 },
     masteryProgress: { lobito_callejero: { surviveCompletions: 0, enemyLobitosDefeatedByLobito: 0, totalDamageDealt: 0 } },
     lastDailyClaimDate: null,
-    // ✅ NUEVOS CAMPOS PARA SUB-CAPÍTULOS
-    unlockedSubchapters: ['coil_chaos'], // Siempre desbloqueado por ahora
-    completedSubchapters: []             // Lista de subcaps completados
+    specialItems: [], hasStorageBox: false,
+    mailbox: { wolfyClaimed: false, coilChaosClaimedDays: [], adventClaimedDays: [], mobileCompensationClaimed: false },
+    unlockedSubchapters: ['coil_chaos'],
+    completedSubchapters: []
 });
 let saveData = loadSave();
 let unitDB = { allies: {}, enemies: {} };
@@ -989,16 +806,70 @@ function checkAndTriggerLowHpBurst(unit, opposingUnits, opposingBase, opposingBa
   for (const foe of opposingUnits) { if (foe.hp <= 0) continue; if (foe.x >= minX && foe.x <= maxX) { const dmg = computeDamageToTarget(unit, foe, blastDmgRaw); foe.hp = Math.round((foe.hp - dmg) * 10) / 10; addFloatingText(foe.x, foe.y - 28, `💥 -${dmg}`, '#F87171', 0.9); } }
   if (opposingBaseX >= minX && opposingBaseX <= maxX) { const baseDmg = Math.max(1, Math.round(blastDmgRaw * 10) / 10); opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - baseDmg) * 10) / 10); addFloatingText(opposingBaseX, battle.laneY - 78, `💥 -${baseDmg}`, '#FBBF24', 0.9); }
 }
+// ✅ NUEVA FUNCIÓN CENTRALIZADA PARA EVENTOS AL MORIR
+function handleOnKillEvents(attacker, target) {
+    if (!attacker || !target || target.hp > 0) return;
+
+    // 1. Maestría (Siempre primero para registrar el kill correctamente)
+    recordMasteryKill(attacker, target);
+
+    // 2. Regalos Festivos / Especiales
+    if (attacker.id === 'cachorrito_elfo') {
+        trySpawnElfHealingGift(attacker, target, attacker.faction === 'ALLY');
+    }
+    if (attacker.id === 'lobito_reno') {
+        trySpawnRenoGift(attacker, target, attacker.faction === 'ALLY');
+    }
+
+    // 3. Contador de Desafíos (Lil Steelfang vs Steelfang Boss)
+    if (attacker.id === 'lobito_katana' && battle?.challengeTracker && target.id === 'steelfang') {
+        battle.challengeTracker.katanaBossHits += 1;
+    }
+}
 function applyDamageToUnit(attacker, target, rawDamage, textColor = '#38bdf8', suffix = '') {
-  if (!target || target.hp <= 0) return 0; const wasAlive = target.hp > 0; recordMasteryDamage(attacker, rawDamage);
-  const finalDmg = computeDamageToTarget(attacker, target, rawDamage); target.hp = Math.round((target.hp - finalDmg) * 10) / 10; addFloatingText(target.x, target.y - 28, `-${finalDmg}${suffix}`, textColor);
-  if (attacker?.id === 'cachorrito_elfo') applyElfLifesteal(attacker, finalDmg);
-  if (target.offedefense?.enabled && target.offedefenseReady) { const healAmt = target.offedefense.healAmount ?? 15; target.hp = Math.min(target.maxHp, Math.round((target.hp + healAmt) * 10) / 10); target.offedefenseReady = false; target.offedefenseCooldown = target.offedefense.shieldCooldownSeconds ?? 5.0; addFloatingText(target.x, target.y - 46, `🛡️ +${healAmt} HP!`, '#4ADE80', 1.1); if (target.hp > 0 && attacker && attacker.hp > 0 && !attacker.isStructure) applyDamageToUnit(target, attacker, target.atk * (target.offedefense.counterMultiplier ?? 10), '#22C55E', ' OFFEDEFENSE x10'); }
-  if (wasAlive && target.hp <= 0) recordMasteryKill(attacker, target);
-  if (wasAlive && target.hp <= 0 && attacker?.id === 'cachorrito_elfo') trySpawnElfHealingGift(attacker, target, attacker.faction === 'ALLY');
-  if (attacker?.id === 'lobito_katana' && battle?.challengeTracker && target.id === 'steelfang') battle.challengeTracker.katanaBossHits += 1;
-  if (target.hp > 0 && target.lowHpBurstSkill && !target.hasTriggeredLowHpBurst) { const targetIsAlly = target.faction === 'ALLY'; checkAndTriggerLowHpBurst(target, targetIsAlly ? battle.enemies : battle.allies, targetIsAlly ? battle.enemyBase : battle.allyBase, targetIsAlly ? battle.enemyBaseX : battle.allyBaseX, targetIsAlly); }
-  return finalDmg;
+    if (!target || target.hp <= 0) return 0; 
+    
+    const wasAlive = target.hp > 0; 
+    recordMasteryDamage(attacker, rawDamage);
+
+    // Calcular y aplicar daño base
+    const finalDmg = computeDamageToTarget(attacker, target, rawDamage);
+    target.hp = Math.round((target.hp - finalDmg) * 10) / 10;
+    addFloatingText(target.x, target.y - 28, `-${finalDmg}${suffix}`, textColor);
+
+    // Efectos al impactar (Lifesteal, Offedefense, etc.)
+    if (attacker?.id === 'cachorrito_elfo') applyElfLifesteal(attacker, finalDmg);
+    
+    if (target.offedefense?.enabled && target.offedefenseReady) {
+        const healAmt = target.offedefense.healAmount ?? 15;
+        target.hp = Math.min(target.maxHp, Math.round((target.hp + healAmt) * 10) / 10);
+        target.offedefenseReady = false;
+        target.offedefenseCooldown = target.offedefense.shieldCooldownSeconds ?? 5.0;
+        addFloatingText(target.x, target.y - 46, `🛡️ +${healAmt} HP!`, '#4ADE80', 1.1);
+        
+        if (target.hp > 0 && attacker && attacker.hp > 0 && !attacker.isStructure) {
+            applyDamageToUnit(target, attacker, target.atk * (target.offedefense.counterMultiplier ?? 10), '#22C55E', ' OFFEDEFENSE x10');
+        }
+    }
+
+    // ✅ LLAMAR A LA NUEVA FUNCIÓN SI HAY MUERTE CONFIRMADA
+    if (wasAlive && target.hp <= 0) {
+        handleOnKillEvents(attacker, target);
+    }
+
+    // Verificar Low Hp Burst del OBJETIVO (esto va fuera de la muerte, es por recibir daño)
+    if (target.hp > 0 && target.lowHpBurstSkill && !target.hasTriggeredLowHpBurst) {
+        const targetIsAlly = target.faction === 'ALLY';
+        checkAndTriggerLowHpBurst(
+            target, 
+            targetIsAlly ? battle.enemies : battle.allies, 
+            targetIsAlly ? battle.enemyBase : battle.allyBase, 
+            targetIsAlly ? battle.enemyBaseX : battle.allyBaseX, 
+            targetIsAlly
+        );
+    }
+
+    return finalDmg;
 }
 function triggerSteelfangEnrage(boss, isAlly) {
   const kit = boss.steelfangKit || boss.lilSteelfangKit; if (!kit || boss.hasEnraged || boss.hp <= 0) return;
@@ -1469,6 +1340,62 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
         }
         continue;
     }
+
+// --- LOBITO SNOWTROOPER (Magazine + Chill) ---
+if (unit.id === 'lobito_snowtrooper' && !unit.isStructure) {
+    const mag = unit.magazine || { capacity: 60, reloadSeconds: 3.0 };
+    
+    if (typeof unit.currentShots === 'undefined') unit.currentShots = mag.capacity;
+    if (typeof unit.isReloading === 'undefined') unit.isReloading = false;
+    if (typeof unit.reloadTimer === 'undefined') unit.reloadTimer = 0;
+
+    if (unit.isReloading) {
+        unit.reloadTimer -= dt;
+        if (unit.reloadTimer <= 0) {
+            unit.isReloading = false; 
+            unit.currentShots = mag.capacity;
+            addFloatingText(unit.x, unit.y - 50, '✅ ¡MAG LLENO!', '#A5D6FF', 1.0);
+        }
+        continue;
+    }
+
+    let target = null; 
+    let closestDist = Infinity;
+    for (const foe of opposingUnits) {
+        if (foe.hp <= 0 || foe.isStructure) continue;
+        const dist = isAlly ? foe.x - unit.x : unit.x - foe.x;
+        if (dist >= -12 && dist <= unit.range * RANGE_TO_PX && dist < closestDist) { 
+            closestDist = dist; 
+            target = foe; 
+        }
+    }
+
+    if (target && unit.currentShots > 0) {
+        unit.attackTimer -= dt;
+        if (unit.attackTimer <= 0) {
+            launchProjectile(unit, target, opposingBaseX, isAlly);
+            
+            if (unit.chillOnHit?.enabled) {
+                target.chillTimer = Math.max(target.chillTimer || 0, unit.chillOnHit.durationSeconds);
+                target.chillSpeedMult = unit.chillOnHit.speedMultiplier || 0.6;
+                target.chillReloadMult = unit.chillOnHit.reloadMultiplier || 1.4;
+                addFloatingText(target.x, target.y - 44, '❄️ CHILL', '#A5D6FF', 0.6);
+            }
+            
+            unit.currentShots--; 
+            unit.attackTimer = unit.reload;
+            
+            if (unit.currentShots <= 0) {
+                unit.isReloading = true; 
+                unit.reloadTimer = mag.reloadSeconds;
+                addFloatingText(unit.x, unit.y - 50, '🔫 RECARGANDO...', '#EF4444', 1.0);
+            }
+        }
+    } else if (!target) { 
+        unit.x += dir * unit.speed * SPEED_TO_PX * dt; 
+    }
+    continue;
+}
 
     // --- LOBITO OPERADOR ---
     if (unit.id === 'lobito_operador' && !unit.isStructure) {
@@ -2631,11 +2558,9 @@ window.closeBronzeWheel = () => {
 // ✅ CALENDARIO DE ADVIENTO DINÁMICO POR FECHA REAL
 function getAdventCalendarDays() {
     const now = new Date();
-    // Solo desbloquea días si estamos en Diciembre (mes 11)
     const currentDayInDec = now.getMonth() === 11 ? now.getDate() : 0; 
     
-    // Plantilla base de recompensas
-    const rewardsTemplate = [
+    const rewardsTemplate = [ 
         { day: 1, label: '25000 XP/Wolfichas + 50 Cascabeles', wolfichas: 25000, cascabeles: 50 },
         { day: 2, label: '250 Wolfilletes + 75 Cascabeles', wolfilletes: 250, cascabeles: 75 },
         { day: 3, label: '10 Silbatos Normales + 75 Cascabeles', normalWhistles: 10, cascabeles: 75 },
@@ -2661,15 +2586,57 @@ function getAdventCalendarDays() {
         { day: 23, label: '40 Silbatos Normales + 10 Silbatos Dorados + 300 Cascabeles', normalWhistles: 40, goldenWhistles: 10, cascabeles: 300 },
         { day: 24, label: '202600 XP/Wolfichas + 2026 Wolfilletes + 20 Silbatos Dorados + 500 Cascabeles', wolfichas: 202600, wolfilletes: 2026, goldenWhistles: 20, cascabeles: 500 }
     ];
-
+    
     return rewardsTemplate.map(entry => ({
         ...entry,
-        // Desbloquea solo si el día real <= día actual de diciembre
         unlocked: entry.day <= currentDayInDec, 
-        // Expira si NO es diciembre O si ya pasó ese día específico (>= permite reclamar el mismo día)
         isExpired: now.getMonth() !== 11 || now.getDate() >= entry.day + 1 
     }));
 }
+
+// ✅ FUNCIÓN PARA APLICAR RECOMPENSAS
+function applyRewardBundle(bundle = {}) {
+    ensureCC1SaveState(); 
+    const summary = [];
+    
+    if (bundle.wolfichas) { saveData.wolfichas += bundle.wolfichas; summary.push(`+${bundle.wolfichas} XP/Wolfichas`); }
+    if (bundle.wolfilletes) { saveData.wolfilletes += bundle.wolfilletes; summary.push(`+${bundle.wolfilletes} Wolfilletes`); }
+    if (bundle.normalWhistles) { saveData.normalWhistles += bundle.normalWhistles; summary.push(`+${bundle.normalWhistles} Silbato${bundle.normalWhistles === 1 ? '' : 's'} Normal${bundle.normalWhistles === 1 ? '' : 'es'}`); }
+    if (bundle.goldenWhistles) { saveData.goldenWhistles += bundle.goldenWhistles; summary.push(`+${bundle.goldenWhistles} Silbato${bundle.goldenWhistles === 1 ? '' : 's'} Dorado${bundle.goldenWhistles === 1 ? '' : 's'}`); }
+    if (bundle.cascabeles) { saveData.cascabeles += bundle.cascabeles; summary.push(`+${bundle.cascabeles} Cascabeles`); }
+    
+    if (bundle.unlockUnitId) {
+        if (!saveData.unlockedAllies.includes(bundle.unlockUnitId)) {
+            saveData.unlockedAllies.push(bundle.unlockUnitId);
+            if (!saveData.unitLevels[bundle.unlockUnitId]) saveData.unitLevels[bundle.unlockUnitId] = 1;
+            if (saveData.loadout.length < saveData.maxLoadoutSlots && !saveData.loadout.includes(bundle.unlockUnitId)) saveData.loadout.push(bundle.unlockUnitId);
+        }
+        const unitName = unitDB.allies[bundle.unlockUnitId]?.name || FALLBACK_UNITS.allies[bundle.unlockUnitId]?.name || bundle.unlockUnitId;
+        summary.push(`Unidad desbloqueada: ${unitName}`);
+    }
+    
+    if (bundle.specialItem) {
+        if (!saveData.specialItems.includes(bundle.specialItem)) saveData.specialItems.push(bundle.specialItem);
+        if (bundle.specialItem === 'caja_almacenamiento') saveData.hasStorageBox = true;
+        summary.push(SPECIAL_ITEM_LABELS[bundle.specialItem] || bundle.specialItem);
+    }
+    
+    return summary;
+}
+
+// ✅ GENERADOR DE REGALOS DEL RENO
+function trySpawnRenoGift(reaper, deadTarget, isAlly) {
+    if (!reaper || reaper.id !== 'lobito_reno' || !deadTarget || deadTarget.hp > 0) return;
+    if (Math.random() >= (reaper.giftDropChance ?? 0.25)) return;
+    
+    if (!Array.isArray(battle.elfGifts)) battle.elfGifts = [];
+    battle.elfGifts.push({ 
+        x: deadTarget.x, y: battle.laneY - 12, isAlly, fuseTimer: 0.8, maxFuse: 0.8, 
+        healAmount: reaper.giftHealAmount ?? 15, isFixedHeal: true 
+    });
+    addFloatingText(deadTarget.x, battle.laneY - 34, '🎁 ¡Regalo Reno!', '#D97706', 0.85);
+}
+        
 
 function renderMailboxPanel() {
     ensureCC1SaveState(); 
@@ -2715,7 +2682,7 @@ function renderMailboxPanel() {
         
         // ✅ REGALO DE WOLFY CON EXPIRACIÓN ENERO
         const claimed = Boolean(saveData.mailbox.wolfyClaimed); 
-        const wolfyExpired = new Date().getMonth() > 11; // Expira automáticamente en Enero
+        const wolfyExpired = new Date().getMonth() > 11; 
         
         const card = document.createElement('div'); 
         card.className = `mail-card ${claimed ? 'claimed' : 'ready'}`;
@@ -2774,7 +2741,6 @@ function renderMailboxPanel() {
     adventDays.forEach((entry) => {
         const claimed = saveData.mailbox.adventClaimedDays.includes(entry.day);
         
-        // Determinar estado visual basado en fecha real
         let stateClass = claimed ? 'claimed' : entry.unlocked ? 'ready' : 'locked';
         let statusLabel = claimed ? '✅ Reclamado' : 
                           entry.isExpired ? '⏰ Expirado' : 
@@ -2902,36 +2868,6 @@ function updateMailboxBadgeUI() {
     }
 }
 
-// ✅ FUNCIÓN QUE FALTABA: APLICAR RECOMPENSAS
-function applyRewardBundle(bundle = {}) {
-    ensureCC1SaveState(); 
-    const summary = [];
-    
-    if (bundle.wolfichas) { saveData.wolfichas += bundle.wolfichas; summary.push(`+${bundle.wolfichas} XP/Wolfichas`); }
-    if (bundle.wolfilletes) { saveData.wolfilletes += bundle.wolfilletes; summary.push(`+${bundle.wolfilletes} Wolfilletes`); }
-    if (bundle.normalWhistles) { saveData.normalWhistles += bundle.normalWhistles; summary.push(`+${bundle.normalWhistles} Silbato${bundle.normalWhistles === 1 ? '' : 's'} Normal${bundle.normalWhistles === 1 ? '' : 'es'}`); }
-    if (bundle.goldenWhistles) { saveData.goldenWhistles += bundle.goldenWhistles; summary.push(`+${bundle.goldenWhistles} Silbato${bundle.goldenWhistles === 1 ? '' : 's'} Dorado${bundle.goldenWhistles === 1 ? '' : 's'}`); }
-    if (bundle.cascabeles) { saveData.cascabeles += bundle.cascabeles; summary.push(`+${bundle.cascabeles} Cascabeles`); }
-    
-    if (bundle.unlockUnitId) {
-        if (!saveData.unlockedAllies.includes(bundle.unlockUnitId)) {
-            saveData.unlockedAllies.push(bundle.unlockUnitId);
-            if (!saveData.unitLevels[bundle.unlockUnitId]) saveData.unitLevels[bundle.unlockUnitId] = 1;
-            if (saveData.loadout.length < saveData.maxLoadoutSlots && !saveData.loadout.includes(bundle.unlockUnitId)) saveData.loadout.push(bundle.unlockUnitId);
-        }
-        const unitName = unitDB.allies[bundle.unlockUnitId]?.name || FALLBACK_UNITS.allies[bundle.unlockUnitId]?.name || bundle.unlockUnitId;
-        summary.push(`Unidad desbloqueada: ${unitName}`);
-    }
-    
-    if (bundle.specialItem) {
-        if (!saveData.specialItems.includes(bundle.specialItem)) saveData.specialItems.push(bundle.specialItem);
-        if (bundle.specialItem === 'caja_almacenamiento') saveData.hasStorageBox = true;
-        summary.push(SPECIAL_ITEM_LABELS[bundle.specialItem] || bundle.specialItem);
-    }
-    
-    return summary;
-}
-
 function initMailboxPatchCC1() {
     ensureCC1SaveState();
     const openBtn = document.getElementById('hub-open-mailbox');
@@ -2958,16 +2894,38 @@ function trySpawnElfHealingGift(elfUnit, deadTarget, isAlly) {
   addFloatingText(deadTarget.x, battle.laneY - 34, '🎁 ¡Regalo Elfo!', '#22C55E', 0.85);
 }
 function detonateElfGift(gift) {
-  const recipients = gift.isAlly ? battle.allies : battle.enemies; let healedAny = false;
-  for (const unit of recipients) {
-    if (unit.hp <= 0 || unit.isStructure) continue;
-    const isVeryLowHp = unit.hp <= unit.maxHp * (gift.lowHpThreshold ?? 0.25); const prevHp = unit.hp;
-    if (isVeryLowHp) { unit.hp = unit.maxHp; } else { const bonusHeal = Math.round(unit.maxHp * (gift.healRatio ?? 0.25) * 10) / 10; unit.hp = Math.min(unit.maxHp, Math.round((unit.hp + bonusHeal) * 10) / 10); }
-    const gained = Math.round((unit.hp - prevHp) * 10) / 10;
-    if (gained > 0) { healedAny = true; addFloatingText(unit.x, unit.y - 42, isVeryLowHp ? `✨ FULL HP (+${gained})` : `🎁 +${gained} HP`, isVeryLowHp ? '#FDE047' : '#4ADE80', 0.95); }
-  }
-  battle.blastZones.push({ x1: gift.x - 28, x2: gift.x + 28, y: gift.y - 8, color: '#22C55E', life: 0.4 });
-  if (healedAny && battle.active) setBattleLog('¡El regalo de Cachorrito Elfo estalló curando a los aliados!');
+    const recipients = gift.isAlly ? battle.allies : battle.enemies; 
+    let healedAny = false;
+    
+    for (const unit of recipients) {
+        if (unit.hp <= 0 || unit.isStructure) continue;
+        
+        let healAmt = 0;
+        if (gift.isFixedHeal) {
+            healAmt = gift.healAmount ?? 15; // Curación fija del Reno
+        } else {
+            const isVeryLowHp = unit.hp <= unit.maxHp * (gift.lowHpThreshold ?? 0.25);
+            if (isVeryLowHp) { 
+                healAmt = unit.maxHp - unit.hp; 
+            } else { 
+                healAmt = Math.round(unit.maxHp * (gift.healRatio ?? 0.25) * 10) / 10; 
+            }
+        }
+        
+        const prevHp = unit.hp;
+        unit.hp = Math.min(unit.maxHp, Math.round((unit.hp + healAmt) * 10) / 10);
+        const gained = Math.round((unit.hp - prevHp) * 10) / 10;
+        
+        if (gained > 0) {
+            healedAny = true;
+            const label = gift.isFixedHeal ? `🎁 +${gained}` : (gained === unit.maxHp - prevHp ? `✨ FULL HP` : `🎁 +${gained} HP`);
+            const color = gift.isFixedHeal ? '#D97706' : (gained === unit.maxHp - prevHp ? '#FDE047' : '#4ADE80');
+            addFloatingText(unit.x, unit.y - 42, label, color, 0.95);
+        }
+    }
+    
+    battle.blastZones.push({ x1: gift.x - 28, x2: gift.x + 28, y: gift.y - 8, color: gift.isFixedHeal ? '#D97706' : '#22C55E', life: 0.4 });
+    if (healedAny && battle.active) setBattleLog(gift.isFixedHeal ? '¡El regalo del Reno estalló curando!' : '¡El regalo del Elfo estalló curando!');
 }
 function updateElfGifts(dt) {
   if (!Array.isArray(battle?.elfGifts) || battle.elfGifts.length === 0) return;
