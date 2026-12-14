@@ -1,0 +1,16 @@
+{
+  "id": "lobito_celebratorio",
+  "name": "Lobito Celebratorio",
+  "subtitle": "\"¡Guirnaldas y garrazos!\"",
+  "faction": "ALLY",
+  "category": "Common",
+  "rarity": "Common",
+  "color": "#EF4444",
+  "spotsColor": "#22C55E",
+  "scale": 0.9,
+  "antiTraits": ["traitless"],
+  "antiTraitBonus": { "dmgMultiplier": 1.5, "defenseMultiplier": 1.25 },
+  "stats": { "hp": 100, "atk": 15, "armor": 5, "resistance": 0.2, "speed": 3, "range": 4, "reload": 1.0, "dcd": 4.0, "cost": 80 },
+  "level10": { "hp": 420, "atk": 60, "armor": 20 },
+  "description": "Unidad común con guirnalda navideña. x1.5 Daño y x1.25 Defensa contra enemigos sin rasgos (Traitless)."
+}
