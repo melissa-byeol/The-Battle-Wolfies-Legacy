@@ -1344,10 +1344,12 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
 if (unit.id === 'lobito_snowtrooper' && !unit.isStructure) {
     const mag = unit.magazine || { capacity: 60, reloadSeconds: 3.0 };
     
+    // Inicializar estados si no existen
     if (typeof unit.currentShots === 'undefined') unit.currentShots = mag.capacity;
     if (typeof unit.isReloading === 'undefined') unit.isReloading = false;
     if (typeof unit.reloadTimer === 'undefined') unit.reloadTimer = 0;
 
+    // Fase de Recarga
     if (unit.isReloading) {
         unit.reloadTimer -= dt;
         if (unit.reloadTimer <= 0) {
@@ -1358,27 +1360,49 @@ if (unit.id === 'lobito_snowtrooper' && !unit.isStructure) {
         continue;
     }
 
+    // Buscar objetivo normal (Unidades)
     let target = null; 
     let closestDist = Infinity;
+    const rangePx = unit.range * RANGE_TO_PX;
+    
     for (const foe of opposingUnits) {
         if (foe.hp <= 0 || foe.isStructure) continue;
         const dist = isAlly ? foe.x - unit.x : unit.x - foe.x;
-        if (dist >= -12 && dist <= unit.range * RANGE_TO_PX && dist < closestDist) { 
+        if (dist >= -12 && dist <= rangePx && dist < closestDist) { 
             closestDist = dist; 
             target = foe; 
         }
     }
 
-    if (target && unit.currentShots > 0) {
+    // Verificar si puede atacar la BASE cuando no hay unidades
+    const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+    const canHitBase = !target && distToBase <= rangePx;
+
+    if (target || canHitBase) {
         unit.attackTimer -= dt;
         if (unit.attackTimer <= 0) {
-            launchProjectile(unit, target, opposingBaseX, isAlly);
             
-            if (unit.chillOnHit?.enabled) {
-                target.chillTimer = Math.max(target.chillTimer || 0, unit.chillOnHit.durationSeconds);
-                target.chillSpeedMult = unit.chillOnHit.speedMultiplier || 0.6;
-                target.chillReloadMult = unit.chillOnHit.reloadMultiplier || 1.4;
-                addFloatingText(target.x, target.y - 44, '❄️ CHILL', '#A5D6FF', 0.6);
+            // Si ataca a la BASE
+            if (!target && canHitBase) {
+                const baseMult = unit.baseDamageMultiplier || 1;
+                opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - unit.atk * baseMult) * 10) / 10);
+                addFloatingText(opposingBaseX, battle.laneY - 75, `-${unit.atk}`, '#fbbf24');
+                
+                // Aplicar CHILL a la base (opcional, visualmente curioso)
+                if (unit.chillOnHit?.enabled) {
+                    addFloatingText(opposingBaseX, battle.laneY - 90, '❄️ CHILL', '#A5D6FF', 0.6);
+                }
+            } 
+            // Si ataca a UNIDADES
+            else {
+                launchProjectile(unit, target, opposingBaseX, isAlly);
+                
+                if (unit.chillOnHit?.enabled) {
+                    target.chillTimer = Math.max(target.chillTimer || 0, unit.chillOnHit.durationSeconds);
+                    target.chillSpeedMult = unit.chillOnHit.speedMultiplier || 0.6;
+                    target.chillReloadMult = unit.chillOnHit.reloadMultiplier || 1.4;
+                    addFloatingText(target.x, target.y - 44, '❄️ CHILL', '#A5D6FF', 0.6);
+                }
             }
             
             unit.currentShots--; 
@@ -1390,7 +1414,8 @@ if (unit.id === 'lobito_snowtrooper' && !unit.isStructure) {
                 addFloatingText(unit.x, unit.y - 50, '🔫 RECARGANDO...', '#EF4444', 1.0);
             }
         }
-    } else if (!target) { 
+    } else { 
+        // Solo se mueve si NO hay unidades Y la base está fuera de rango
         unit.x += dir * unit.speed * SPEED_TO_PX * dt; 
     }
     continue;
