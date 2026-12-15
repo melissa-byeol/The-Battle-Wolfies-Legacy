@@ -26,7 +26,8 @@ const STAGE_TRACKS = {
   on_the_streets: { src: 'menu-ost/on_the_streets.mp3', forcePlay: true },
   its_challenge_time: { src: 'menu-ost/its_challenge_time.mp3', forcePlay: true },
   star_frenzy: { src: 'menu-ost/star_frenzy.mp3', forcePlay: true },
-  coil_chaos_stage: { src: 'menu-ost/coil_chaos_stage.mp3', forcePlay: true }
+  coil_chaos_stage: { src: 'menu-ost/coil_chaos_stage.mp3', forcePlay: true },
+  merry_but_fun: { src: 'menu-ost/merry_but_fun.mp3', forcePlay: true }
 };
 const NORMAL_WHISTLE_POOL = [
   { unitId: 'lobito_vagabundo', weight: 60 },
@@ -220,6 +221,69 @@ const COIL_CHAOS_STAGES = [
     }
 }
 ]
+// ✅ TALLER DE SANTA PAWS - CATÁLOGO Y CONFIGURACIÓN
+const SANTA_WORKSHOP_CATALOG = [
+    { 
+        id: 'wolfichas_box', name: 'Cajita de Wolfichas', type: 'resource', 
+        price: 10, currency: 'cascabeles', 
+        desc: 'Recibe entre 500 y 2000 Wolfichas aleatorias.',
+        rewardFn: () => ({ wolfichas: Math.floor(Math.random() * 1501) + 500 })
+    },
+    { 
+        id: 'festive_cards', name: 'Paquete Cartas Festivas', type: 'gacha', 
+        price: 50, currency: 'cascabeles', dailyLimit: 3,
+        desc: 'Invoca una unidad navideña exclusiva o temporal.',
+        pool: [
+            { unitId: 'lobito_celebratorio', weight: 40 },
+            { unitId: 'lobito_snowtrooper', weight: 25 },
+            { unitId: 'cachorrito_elfo', weight: 15 },
+            { unitId: 'lobito_reno', weight: 12 },
+            { unitId: 'lobito_regalo_sorpresa', weight: 8 }
+        ]
+    },
+    { 
+        id: 'energy_cookies', name: 'Galletas Energéticas', type: 'consumable', 
+        price: 25, currency: 'cascabeles', dailyLimit: 2,
+        desc: 'Tu próxima batalla inicia con +150 Energía y +20% ATK por 60s.',
+        rewardFn: () => ({ specialItem: 'galleta_energetica' })
+    },
+    { 
+        id: 'skate_candy_skin', name: 'Skin: Patineta Caramelo', type: 'cosmetic', 
+        price: 75, currency: 'cascabeles', oneTimeOnly: true,
+        desc: 'Cambia visualmente la patineta del Lobito Patinador (temporal hasta dic).',
+        rewardFn: () => ({ cosmeticSkins: ['patineta_caramelo'] })
+    },
+    { 
+        id: 'magic_yarn', name: 'Ovillo de Lana Mágica', type: 'buff', 
+        price: 30, currency: 'cascabeles', dailyLimit: 1,
+        desc: '-50% coste de subida de nivel en unidades Special/Adventure por 24h.',
+        rewardFn: () => ({ specialItem: 'ovillo_lana_magica' })
+    },
+    { 
+        id: 'battle_tree_deco', name: 'Árbol de Batalla Decorativo', type: 'cosmetic', 
+        price: 100, currency: 'cascabeles', oneTimeOnly: true,
+        desc: 'Añade un árbol navideño iluminado al fondo de todas las arenas.',
+        rewardFn: () => ({ cosmeticSkins: ['arbol_batalla_navidad'] })
+    },
+    { 
+        id: 'mystery_box_wolfy', name: 'Caja Misteriosa de Wolfy', type: 'jackpot', 
+        price: 150, currency: 'cascabeles', dailyLimit: 1,
+        desc: 'Jackpot navideño. ¿Te atreves?',
+        jackpotPool: [
+            { chance: 0.60, rewardFn: () => ({ wolfichas: 5000, goldenWhistles: 5 }) },
+            { chance: 0.30, rewardFn: () => ({ unlockUnitId: 'lobito_trineo_veloz' }) }, // Unidad secreta
+            { chance: 0.09, rewardFn: () => ({ maxLoadoutSlotsBonus: 1 }) }, // Slot extra permanente
+            { chance: 0.01, rewardFn: () => ({ specialItem: 'rueda_resortes_dorada' }) } // Trofeo secreto
+        ]
+    }
+];
+
+const SPECIAL_ITEM_LABELS_EXTENDED = {
+    ...SPECIAL_ITEM_LABELS,
+    galleta_energetica: '🍪 Galleta Energética (+150 Energía inicial)',
+    ovillo_lana_magica: '🧶 Ovillo de Lana Mágica (-50% coste upgrade x24h)',
+    rueda_resortes_dorada: '🏆 Rueda de Resortes Dorada (Trofeo Secreto)'
+};
 const OPERATOR_SCREAM_SFX = 'units-sfx/operator_wolfy_scream.mp3';
 const SAVE_KEY = 'battle_wolfies_save_v8';
 const defaultShopUpgrades = () => ({ strongerGeneratorLevel: 0, bagCapacityLevel: 0, budgetBoostLevel: 0, ballistaTower: false, investorGenerator: false, hammerTower: false, nextGenGenerator: false });
@@ -243,6 +307,11 @@ const defaultSave = () => ({
     specialItems: [], hasStorageBox: false,
     mailbox: { wolfyClaimed: false, coilChaosClaimedDays: [], adventClaimedDays: [], mobileCompensationClaimed: false },
     unlockedSubchapters: ['coil_chaos'],
+  cosmeticSkins: [], // Para guardar skins temporales/permanentes
+    santaWorkshop: {
+        purchasedOneTime: [], // IDs de items comprados una sola vez
+        dailyPurchases: {},   // { "2026-12-16": { festive_cards: 2, mystery_box_wolfy: 1 } }
+        activeBuffs: [],
     completedSubchapters: []
 });
 let saveData = loadSave();
@@ -514,7 +583,17 @@ function useNormalWhistle() {
 }
 
 function showScreen(screenId) { document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active')); document.getElementById(screenId).classList.add('active'); }
-function showHubSubpanel(panelId) { document.querySelectorAll('.hub-subpanel').forEach((p) => p.classList.remove('active')); document.getElementById(panelId).classList.add('active'); if (panelId === 'panel-map') renderStagesList(); if (panelId === 'panel-camp') renderCampUnits(); if (panelId === 'panel-shop') { updateCurrencyUI(); renderShopPanel(); } }
+function showHubSubpanel(panelId) { 
+    document.querySelectorAll('.hub-subpanel').forEach((p) => p.classList.remove('active')); 
+    document.getElementById(panelId).classList.add('active'); 
+    
+    if (panelId === 'panel-map') renderStagesList(); 
+    if (panelId === 'panel-camp') renderCampUnits(); 
+    if (panelId === 'panel-shop') { updateCurrencyUI(); renderShopPanel(); }
+    
+    // ✅ NUEVO: Renderizar Taller cuando se abre
+    if (panelId === 'panel-santa-workshop') renderSantaWorkshopPanel(); 
+}
 function renderShopPanel() {
   const container = document.getElementById('shop-upgrades-list'); if (!container) return; container.innerHTML = ''; const upg = saveData.shopUpgrades;
   const entries = [{ cfg: SHOP_CATALOG.strongerGenerator, owned: false, level: upg.strongerGeneratorLevel || 0, onBuy: (cost) => { saveData.wolfichas -= cost; upg.strongerGeneratorLevel += 1; } }, { cfg: SHOP_CATALOG.bagCapacity, owned: false, level: upg.bagCapacityLevel || 0, onBuy: (cost) => { saveData.wolfichas -= cost; upg.bagCapacityLevel += 1; } }, { cfg: SHOP_CATALOG.budgetBoost, owned: false, level: upg.budgetBoostLevel || 0, onBuy: (cost) => { saveData.wolfichas -= cost; upg.budgetBoostLevel += 1; } }, { cfg: SHOP_CATALOG.ballistaTower, owned: Boolean(upg.ballistaTower), onBuy: (cost) => { saveData.wolfilletes -= cost; upg.ballistaTower = true; } }, { cfg: SHOP_CATALOG.investorGenerator, owned: Boolean(upg.investorGenerator), onBuy: (cost) => { saveData.wolfilletes -= cost; upg.investorGenerator = true; } }, { cfg: SHOP_CATALOG.hammerTower, owned: Boolean(upg.hammerTower), onBuy: (cost) => { saveData.wolfilletes -= cost; upg.hammerTower = true; } }, { cfg: SHOP_CATALOG.nextGenGenerator, owned: Boolean(upg.nextGenGenerator), onBuy: (cost) => { saveData.wolfilletes -= cost; upg.nextGenGenerator = true; } }];
@@ -2446,6 +2525,164 @@ function battleLoop(now) {
   animFrameId = requestAnimationFrame(battleLoop);
 }
 
+// ✅ LÓGICA DEL TALLER DE SANTA PAWS
+function getSantaWorkshopDailyKey() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+}
+
+function getDailyPurchaseCount(itemId) {
+    const key = getSantaWorkshopDailyKey();
+    return saveData.santaWorkshop.dailyPurchases[key]?.[itemId] || 0;
+}
+
+function incrementDailyPurchase(itemId) {
+    const key = getSantaWorkshopDailyKey();
+    if (!saveData.santaWorkshop.dailyPurchases[key]) saveData.santaWorkshop.dailyPurchases[key] = {};
+    saveData.santaWorkshop.dailyPurchases[key][itemId] = (saveData.santaWorkshop.dailyPurchases[key][itemId] || 0) + 1;
+}
+
+function rollFestiveCardGacha() {
+    const pool = SANTA_WORKSHOP_CATALOG.find(c => c.id === 'festive_cards').pool;
+    const totalWeight = pool.reduce((sum, item) => sum + item.weight, 0);
+    let r = Math.random() * totalWeight;
+    for (const entry of pool) {
+        r -= entry.weight;
+        if (r <= 0) return entry.unitId;
+    }
+    return pool[0].unitId; // Fallback seguro
+}
+
+function rollJackpot() {
+    const catalog = SANTA_WORKSHOP_CATALOG.find(c => c.id === 'mystery_box_wolfy');
+    let r = Math.random();
+    let cumulative = 0;
+    for (const tier of catalog.jackpotPool) {
+        cumulative += tier.chance;
+        if (r <= cumulative) return tier.rewardFn();
+    }
+    return catalog.jackpotPool[0].rewardFn(); // Fallback al premio común
+}
+
+function purchaseSantaWorkshopItem(itemId) {
+    const item = SANTA_WORKSHOP_CATALOG.find(c => c.id === itemId);
+    if (!item) return { success: false, msg: 'Item no encontrado.' };
+
+    // Verificar compra única
+    if (item.oneTimeOnly && saveData.santaWorkshop.purchasedOneTime.includes(itemId)) {
+        return { success: false, msg: 'Ya compraste este item anteriormente.' };
+    }
+
+    // Verificar límite diario
+    if (item.dailyLimit && getDailyPurchaseCount(itemId) >= item.dailyLimit) {
+        return { success: false, msg: `Límite diario alcanzado (${item.dailyLimit}/día).` };
+    }
+
+    // Verificar saldo
+    const balance = saveData[item.currency] || 0;
+    if (balance < item.price) {
+        return { success: false, msg: `No tienes suficientes ${item.currency}. Necesitas ${item.price}.` };
+    }
+
+    // Procesar compra
+    saveData[item.currency] -= item.price;
+    
+    // Aplicar recompensa
+    let rewardSummary = [];
+    if (item.type === 'gacha') {
+        const unitId = rollFestiveCardGacha();
+        const bundle = { unlockUnitId: unitId };
+        rewardSummary = applyRewardBundle(bundle);
+        
+        // Manejo de duplicados en gacha
+        if (saveData.unlockedAllies.includes(unitId)) {
+            const curLv = saveData.unitLevels[unitId] || 1;
+            if (curLv < 10) {
+                saveData.unitLevels[unitId] = curLv + 1;
+                rewardSummary.push(`Duplicado: ${unitId} subió a Lv.${curLv + 1}`);
+            } else {
+                saveData.cascabeles += 25;
+                rewardSummary.push('Duplicado MAX: +25 Cascabeles');
+            }
+        }
+    } else if (item.type === 'jackpot') {
+        const jackpotReward = rollJackpot();
+        rewardSummary = applyRewardBundle(jackpotReward);
+    } else if (item.rewardFn) {
+        const bundle = item.rewardFn();
+        rewardSummary = applyRewardBundle(bundle);
+    }
+
+    // Registrar compra
+    if (item.oneTimeOnly) saveData.santaWorkshop.purchasedOneTime.push(itemId);
+    if (item.dailyLimit) incrementDailyPurchase(itemId);
+
+    persistSave();
+    return { success: true, msg: `¡Compra exitosa!`, rewards: rewardSummary };
+}
+// ✅ RENDERIZADO DEL TALLER DE SANTA PAWS
+function renderSantaWorkshopPanel() {
+    const container = document.getElementById('santa-workshop-content');
+    if (!container) return;
+    container.innerHTML = '';
+
+    // Header con saldo
+    const header = document.createElement('div');
+    header.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding:12px; background:rgba(220,38,38,0.15); border-radius:8px; border:1px solid rgba(220,38,38,0.3);';
+    header.innerHTML = `
+        <strong style="font-size:1.1rem; color:#FCA5A5;">🎅 Taller de Santa Paws</strong>
+        <span style="color:#FDE68A; font-weight:bold;">🛎️ ${saveData.cascabeles || 0} Cascabeles</span>
+    `;
+    container.appendChild(header);
+
+    // Grid de items
+    const grid = document.createElement('div');
+    grid.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px;';
+
+    SANTA_WORKSHOP_CATALOG.forEach(item => {
+        const isOneTimePurchased = item.oneTimeOnly && saveData.santaWorkshop.purchasedOneTime.includes(item.id);
+        const dailyCount = item.dailyLimit ? getDailyPurchaseCount(item.id) : 0;
+        const isDailyMaxed = item.dailyLimit && dailyCount >= item.dailyLimit;
+        const canAfford = (saveData[item.currency] || 0) >= item.price;
+        const isDisabled = isOneTimePurchased || isDailyMaxed || !canAfford;
+
+        const card = document.createElement('div');
+        card.className = 'stage-card';
+        card.style.borderColor = isOneTimePurchased ? '#22C55E' : (isDailyMaxed ? '#EF4444' : 'rgba(148,163,184,0.2)');
+        
+        let statusText = '';
+        if (isOneTimePurchased) statusText = '✅ Comprado';
+        else if (isDailyMaxed) statusText = `⏳ Límite diario (${dailyCount}/${item.dailyLimit})`;
+        else if (!canAfford) statusText = `🔒 ${item.price} 🛎️`;
+        else statusText = `${item.price} 🛎️`;
+
+        card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${item.name}</strong>
+                <span style="font-size:0.85rem; color:${isDisabled ? '#94A3B8' : '#FDE68A'};">${statusText}</span>
+            </div>
+            <p style="font-size:0.82rem;color:#CBD5E1; margin:6px 0;">${item.desc}</p>
+            ${item.dailyLimit ? `<div style="font-size:0.75rem;color:#94A3B8;">Compras hoy: ${dailyCount}/${item.dailyLimit}</div>` : ''}
+        `;
+
+        const btn = document.createElement('button');
+        btn.className = isDisabled ? 'btn btn-secondary' : 'btn btn-success';
+        btn.textContent = isOneTimePurchased ? 'Adquirido' : (isDailyMaxed ? 'Agotado Hoy' : `Comprar (${item.price} 🛎️)`);
+        btn.disabled = isDisabled;
+        btn.onclick = () => {
+            const result = purchaseSantaWorkshopItem(item.id);
+            if (result.success) {
+                showModal('🎄 ¡Compra Exitosa!', `Recibiste:\n${result.rewards.join('\n')}`, () => renderSantaWorkshopPanel());
+            } else {
+                showModal('⚠️ No se pudo comprar', result.msg);
+            }
+        };
+        card.appendChild(btn);
+        grid.appendChild(card);
+    });
+
+    container.appendChild(grid);
+}
 function initEvents() {
     document.getElementById('btn-open-chapters').onclick = () => { updateCurrencyUI(); refreshChapterButtonsUI(); showScreen('screen-chapters'); };
     document.getElementById('btn-toggle-audio').onclick = (e) => { audioEnabled = !audioEnabled; if (audioEnabled) { e.target.textContent = 'Audio: ON'; if (!battle || !battle.active || !battle.stage.trackKey) playStageTrack('menu'); } else { e.target.textContent = 'Audio: OFF'; if (!battle || !battle.active || !battle.stage.trackKey) stopCurrentAudio(); } };
@@ -2460,6 +2697,9 @@ function initEvents() {
     document.getElementById('hub-open-camp').onclick = () => showHubSubpanel('panel-camp');
     document.getElementById('hub-open-shop').onclick = () => showHubSubpanel('panel-shop');
     document.getElementById('hub-open-daily').onclick = () => openDailyRewardModal();
+  document.getElementById('hub-open-santa-workshop')?.addEventListener('click', () => {
+    showHubSubpanel('panel-santa-workshop');
+});
     document.getElementById('btn-use-whistle').onclick = () => useNormalWhistle();
     document.getElementById('btn-free-coins').onclick = () => { saveData.wolfichas += 500; persistSave(); showModal('Suministros recibidos', '¡Obtuviste +500 Wolfichas para reclutar o subir niveles!'); };
     document.getElementById('btn-reset-save').onclick = () => { activeChapter = 0; saveData = defaultSave(); persistSave(); refreshChapterButtonsUI(); renderStagesList(); renderCampUnits(); renderShopPanel(); showModal('Progreso reiniciado', 'Volviste al inicio del Chapter 0.'); };
