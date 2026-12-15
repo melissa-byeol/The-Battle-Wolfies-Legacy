@@ -356,7 +356,45 @@ function loadSave() {
   } catch (_) { return defaultSave(); }
 }
 function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (_) {} updateCurrencyUI(); }
+// ✅ FUNCIÓN DE SPAWN SANDBOX (INVOCACIÓN GRATUITA EN BATALLA)
+function spawnUnitSandbox(unitId, faction = 'ALLY') {
+    if (!battle || !battle.active) {
+        console.warn("⚠️ No hay una batalla activa. ¡Entra a una etapa primero!");
+        return;
+    }
 
+    const def = faction === 'ALLY' 
+        ? (unitDB.allies[unitId] || FALLBACK_UNITS.allies[unitId])
+        : (unitDB.enemies[unitId] || FALLBACK_UNITS.enemies[unitId]);
+
+    if (!def) {
+        console.error(`❌ Unidad "${unitId}" no encontrada.`);
+        return;
+    }
+
+    // Calcular stats al nivel actual (o nivel 1 por defecto si es enemigo)
+    const level = faction === 'ALLY' ? (saveData.unitLevels[unitId] || 1) : 1;
+    const stats = faction === 'ALLY' 
+        ? getAllyStatsAtLevel(unitId, level) 
+        : { ...def.stats }; // Enemigos usan stats base o multiplicados por etapa
+
+    // Posición de spawn segura
+    const startX = faction === 'ALLY' 
+        ? battle.allyBaseX + 40 + (Math.random() * 20) 
+        : battle.enemyBaseX - 40 - (Math.random() * 20);
+
+    // Crear instancia
+    const instance = createUnitInstance(def, stats, faction, startX, level);
+    
+    // Añadir al campo
+    if (faction === 'ALLY') {
+        battle.allies.push(instance);
+        console.log(`✅ [Sandbox] Invocado aliado: ${def.name} (Lv.${level})`);
+    } else {
+        battle.enemies.push(instance);
+        console.log(`✅ [Sandbox] Invocado enemigo: ${def.name}`);
+    }
+}
 function getUnitCategory(unit) {
   if (!unit) return 'Adventure';
   if (unit.category && UNIT_CATEGORIES.includes(unit.category)) return unit.category;
