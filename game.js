@@ -4,6 +4,13 @@ const DEFAULT_STAT_ICONS = {
   resistance: 'resistance-icon.png', speed: 'speed-icon.png', range: 'range-icon.png',
   reload: 'reload-icon.png', dcd: 'deploy-cooldown-icon.png', cost: 'cost-icon.png'
 };
+const SPECIAL_ITEM_LABELS = {
+    canon_laser_santa: 'Cañón "Laser de Santa"', caja_de_santa: 'Caja de Santa',
+    caja_almacenamiento: 'Tesoro "Caja de almacenamiento" (+400 Energía Max)',
+    galleta_energetica: '🍪 Galleta Energética (+150 Energía inicial)',
+    ovillo_lana_magica: '🧶 Ovillo de Lana Mágica (-50% coste upgrade x24h)',
+    rueda_resortes_dorada: '🏆 Rueda de Resortes Dorada (Trofeo Secreto)'
+};
 const UNIT_CATEGORIES = ['Adventure', 'Special', 'Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
 const CAMP_TABS = ['All', 'Adventure', 'Special', 'Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
 const CAMP_SORT_OPTIONS = [
@@ -277,13 +284,6 @@ const SANTA_WORKSHOP_CATALOG = [
         ]
     }
 ];
-
-const SPECIAL_ITEM_LABELS_EXTENDED = {
-    ...SPECIAL_ITEM_LABELS,
-    galleta_energetica: '🍪 Galleta Energética (+150 Energía inicial)',
-    ovillo_lana_magica: '🧶 Ovillo de Lana Mágica (-50% coste upgrade x24h)',
-    rueda_resortes_dorada: '🏆 Rueda de Resortes Dorada (Trofeo Secreto)'
-};
 const OPERATOR_SCREAM_SFX = 'units-sfx/operator_wolfy_scream.mp3';
 const SAVE_KEY = 'battle_wolfies_save_v8';
 const defaultShopUpgrades = () => ({ strongerGeneratorLevel: 0, bagCapacityLevel: 0, budgetBoostLevel: 0, ballistaTower: false, investorGenerator: false, hammerTower: false, nextGenGenerator: false });
@@ -3065,11 +3065,6 @@ const COIL_CHAOS_7_DAYS = [
     { day: 5, normalWhistles: 5, goldenWhistles: 0 }, { day: 6, normalWhistles: 5, goldenWhistles: 0 },
     { day: 7, normalWhistles: 0, goldenWhistles: 10 }
 ];
-
-const SPECIAL_ITEM_LABELS = {
-    canon_laser_santa: 'Cañón "Laser de Santa"', caja_de_santa: 'Caja de Santa',
-    caja_almacenamiento: 'Tesoro "Caja de almacenamiento" (+400 Energía Max)'
-};
 
 let activeMailboxTab = 'wolfy';
 
