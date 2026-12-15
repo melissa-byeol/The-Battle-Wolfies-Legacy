@@ -123,7 +123,15 @@ allies: {
     },
     lobito_reno: { 
         id: 'lobito_reno', name: 'Lobito Reno', subtitle: '"¡Astazos y regalos para la manada!"', faction: 'ALLY', category: 'Epic', rarity: 'Epic', color: '#D97706', beltColor: '#EF4444', giftDropChance: 0.25, giftHealAmount: 15, stats: { hp: 120, atk: 10, armor: 0, resistance: 0, speed: 10, range: 4, reload: 0.5, dcd: 12.0, cost: 750 }, level10: { hp: 500, atk: 40 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Rusher veloz (Speed 10) con astas. Al matar tiene 25% chance de soltar un regalo que cura +15 HP a aliados cercanos.' 
-    }
+    },
+  // ✅ AÑADIR ESTO EN FALLBACK_UNITS.allies, DESPUÉS DE lobito_reno
+lobito_trineo_veloz: { 
+    id: 'lobito_trineo_veloz', name: 'Lobito Trineo Veloz', subtitle: '"¡Nadie me alcanza con este trineo!"', 
+    faction: 'ALLY', category: 'Epic', rarity: 'Epic', color: '#D97706', beltColor: '#EF4444', 
+    stats: { hp: 140, atk: 12, armor: 0, resistance: 0, speed: 12, range: 4, reload: 0.45, dcd: 14.0, cost: 850 }, 
+    level10: { hp: 580, atk: 48 }, icons: { ...DEFAULT_STAT_ICONS }, 
+    description: 'Rusher definitivo (Speed 12) con trineo navideño. Ignora knockback leve y tiene +20% ATK vs enemigos ralentizados por Chill.' 
+}
 },
 enemies: {
     lobito: { id: 'lobito', name: 'Lobito', faction: 'ENEMY', traits: [], color: '#E2E8F0', chapter0Multiplier: 0.5, stats: { hp: 50, atk: 10, armor: 0, resistance: 0, speed: 4, range: 3, reload: 2.0, dcd: 3.0, cost: 50 }, icons: { ...DEFAULT_STAT_ICONS } },
@@ -294,7 +302,7 @@ const defaultUnitLevels = () => ({
   lobito_ragefuel: 1, lobito_herboost: 1, lobito_trickpound: 1, lil_steelfang: 1,
   lobito_callejero: 1, lobita_volleyball: 1, lobito_trainee: 1, gamma_w: 1,
   lobito_medico: 1, mini_tanque_dextroyer: 1, cachorrito_obrero: 1, cachorro_demoledor: 1,
-  cachorrito_asaltante: 1, cachorrito_granadero: 1, cachorrito_elfo: 1, lobito_regalo_sorpresa: 1, lobito_operador: 1
+  cachorrito_asaltante: 1, cachorrito_granadero: 1, cachorrito_elfo: 1, lobito_regalo_sorpresa: 1, lobito_operador: 1, lobito_trineo_veloz: 1
 });
 const defaultSave = () => ({
     wolfichas: 200, normalWhistles: 0, goldenWhistles: 0, wolfilletes: 0, cascabeles: 0,
