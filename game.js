@@ -305,15 +305,21 @@ const defaultSave = () => ({
     masteryProgress: { lobito_callejero: { surviveCompletions: 0, enemyLobitosDefeatedByLobito: 0, totalDamageDealt: 0 } },
     lastDailyClaimDate: null,
     specialItems: [], hasStorageBox: false,
-    mailbox: { wolfyClaimed: false, coilChaosClaimedDays: [], adventClaimedDays: [], mobileCompensationClaimed: false },
+    mailbox: { 
+        wolfyClaimed: false, 
+        coilChaosClaimedDays: [], 
+        adventClaimedDays: [], 
+        mobileCompensationClaimed: false 
+    },
     unlockedSubchapters: ['coil_chaos'],
-  cosmeticSkins: [], // Para guardar skins temporales/permanentes
+    completedSubchapters: [],
+    cosmeticSkins: [], // Para guardar skins temporales/permanentes
     santaWorkshop: {
         purchasedOneTime: [], // IDs de items comprados una sola vez
         dailyPurchases: {},   // { "2026-12-16": { festive_cards: 2, mystery_box_wolfy: 1 } }
-        activeBuffs: [],
-    completedSubchapters: []
-});
+        activeBuffs: []       // Buffs temporales activos
+    }                         // ✅ AQUÍ FALTABA CERRAR EL OBJETO SANTA WORKSHOP
+});                           // ✅ Y AQUÍ SOBRA UN PARÉNTESIS, DEBE SER LLAVE
 let saveData = loadSave();
 let unitDB = { allies: {}, enemies: {} };
 let audioEnabled = false;
