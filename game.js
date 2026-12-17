@@ -1205,102 +1205,192 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
         continue;
     }
 
-    // --- LOBITO ESPADACHÍN DUAL (Enemigo con Combo de 3 Fases) ---
-    if (unit.id === 'lobito_espadachin_dual' && !unit.isStructure) {
-        if (typeof unit.comboPhase === 'undefined') unit.comboPhase = 0;
-        if (typeof unit.comboTimer === 'undefined') unit.comboTimer = 0;
-        if (typeof unit.giroTicks === 'undefined') unit.giroTicks = 0;
-
-        unit.comboTimer -= dt;
-
-        if (unit.comboTimer <= 0) {
-            const atk = unit.atk || 20;
-            if (unit.comboPhase === 0) {
-                unit.comboPhase = 1; unit.comboTimer = 0.25;
-                let target = opposingUnits.find(u => u.hp > 0 && !u.isStructure);
-                if (target) applyDamageToUnit(unit, target, atk, '#EC4899', '');
-            } else if (unit.comboPhase === 1) {
-                unit.comboPhase = 2; unit.comboTimer = 0.25;
-                let target = opposingUnits.find(u => u.hp > 0 && !u.isStructure);
-                if (target) applyDamageToUnit(unit, target, atk, '#EC4899', '');
-            } else if (unit.comboPhase === 2) {
-                unit.comboPhase = 3; unit.giroTicks = 4; unit.comboTimer = 0.15;
-            } else if (unit.comboPhase === 3) {
-                if (unit.giroTicks > 0) {
-                    const dmgPerTick = atk / 4;
-                    const aoeRadiusPx = 24; 
-                    for (const ally of opposingUnits) {
-                        if (ally.hp <= 0 || ally.isStructure) continue;
-                        if (Math.abs(ally.x - unit.x) <= aoeRadiusPx) {
-                            applyDamageToUnit(unit, ally, dmgPerTick, '#F472B6', '');
-                        }
+// --- LOBITO ESPADACHÍN DUAL (Enemigo con Combo de 3 Fases) ---
+if (unit.id === 'lobito_espadachin_dual' && !unit.isStructure) {
+    // Inicialización segura
+    if (typeof unit.comboPhase === 'undefined') unit.comboPhase = 0;
+    if (typeof unit.comboStepInPhase === 'undefined') unit.comboStepInPhase = 0;
+    if (typeof unit.comboTargetId === 'undefined') unit.comboTargetId = null;
+    if (typeof unit.isComboLocked === 'undefined') unit.isComboLocked = false;
+    
+    const atk = unit.atk || 20;
+    
+    // 🔒 Si está en medio de un combo, NO se mueve ni busca nuevo target
+    if (unit.isComboLocked) {
+        unit.attackTimer -= dt;
+        
+        if (unit.attackTimer <= 0) {
+            // Buscar target actual (puede haber muerto)
+            let target = unit.comboTargetId 
+                ? opposingUnits.find(u => u.instanceId === unit.comboTargetId && u.hp > 0)
+                : null;
+            
+            // Si el target murió, buscar uno nuevo cercano
+            if (!target) {
+                let closestDist = Infinity;
+                for (const foe of opposingUnits) {
+                    if (foe.hp <= 0 || foe.isStructure) continue;
+                    const dist = Math.abs(foe.x - unit.x);
+                    if (dist <= unit.range * RANGE_TO_PX && dist < closestDist) {
+                        closestDist = dist;
+                        target = foe;
                     }
-                    unit.giroTicks--; unit.comboTimer = 0.15;
-                    addFloatingText(unit.x, unit.y - 40, '🌪️', '#EC4899', 0.2);
+                }
+                unit.comboTargetId = target?.instanceId || null;
+            }
+            
+            // Ejecutar fase del combo
+            if (unit.comboPhase === 0) {
+                // FASE 0: Corte Derecho
+                if (target) {
+                    applyDamageToUnit(unit, target, atk, '#EC4899', ' ⚔️ Der.');
+                    addFloatingText(unit.x + dir * 14, unit.y - 30, '🗡️', '#EC4899', 0.5);
                 } else {
-                    unit.comboPhase = 0; unit.comboTimer = 1.0;
-                    addFloatingText(unit.x, unit.y - 50, '💤 Recarga', '#9CA3AF', 0.5);
+                    // Golpea al aire si no hay target
+                    addFloatingText(unit.x, unit.y - 30, '💨 Fallo', '#9CA3AF', 0.4);
+                }
+                unit.comboPhase = 1;
+                unit.attackTimer = 0.35; // Pausa entre cortes
+                
+            } else if (unit.comboPhase === 1) {
+                // FASE 1: Corte Izquierdo
+                if (target) {
+                    applyDamageToUnit(unit, target, atk, '#F472B6', ' ⚔️ Izq.');
+                    addFloatingText(unit.x - dir * 14, unit.y - 30, '🗡️', '#F472B6', 0.5);
+                }
+                unit.comboPhase = 2;
+                unit.comboStepInPhase = 0;
+                unit.attackTimer = 0.2; // Giros más rápidos
+                
+            } else if (unit.comboPhase === 2) {
+                // FASE 2: Giro de 4 ticks (AoE)
+                const dmgPerTick = atk / 4;
+                const aoeRadiusPx = 28;
+                let hitCount = 0;
+                
+                for (const foe of opposingUnits) {
+                    if (foe.hp <= 0 || foe.isStructure) continue;
+                    if (Math.abs(foe.x - unit.x) <= aoeRadiusPx) {
+                        applyDamageToUnit(unit, foe, dmgPerTick, '#F472B6', ' 🌪️');
+                        hitCount++;
+                    }
+                }
+                
+                // También daña a la base si está cerca
+                const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+                if (distToBase <= aoeRadiusPx) {
+                    const baseDmg = Math.max(1, Math.round(dmgPerTick * 10) / 10);
+                    opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - baseDmg) * 10) / 10);
+                    addFloatingText(opposingBaseX, battle.laneY - 75, `-${baseDmg} 🌪️`, '#fbbf24');
+                }
+                
+                unit.comboStepInPhase++;
+                addFloatingText(unit.x, unit.y - 40, `🌪️ ${unit.comboStepInPhase}/4`, '#EC4899', 0.3);
+                
+                if (unit.comboStepInPhase >= 4) {
+                    // Combo terminado
+                    unit.comboPhase = 0;
+                    unit.comboStepInPhase = 0;
+                    unit.isComboLocked = false;
+                    unit.comboTargetId = null;
+                    unit.attackTimer = unit.reload; // Respeta el reload real (0.75s)
+                    addFloatingText(unit.x, unit.y - 50, '💤 Recarga', '#9CA3AF', 0.6);
+                } else {
+                    unit.attackTimer = 0.2; // Siguiente tick del giro
                 }
             }
         }
-        if (unit.comboPhase !== 3) unit.x += dir * unit.speed * SPEED_TO_PX * dt;
+        continue; // Saltar lógica general mientras está en combo
+    }
+    
+    // 🔓 FUERA DEL COMBO: Buscar target y decidir si empezar combo o moverse
+    let target = null;
+    let closestDist = Infinity;
+    const rangePx = unit.range * RANGE_TO_PX;
+    
+    for (const foe of opposingUnits) {
+        if (foe.hp <= 0 || foe.isStructure) continue;
+        const dist = Math.abs(foe.x - unit.x);
+        if (dist <= rangePx && dist < closestDist) {
+            closestDist = dist;
+            target = foe;
+        }
+    }
+    
+    // Verificar si puede atacar la base
+    const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+    const canHitBase = !target && distToBase <= rangePx;
+    
+    if (target || canHitBase) {
+        // EN RANGO: Iniciar combo
+        unit.attackTimer -= dt;
+        if (unit.attackTimer <= 0) {
+            unit.isComboLocked = true;
+            unit.comboPhase = 0;
+            unit.comboStepInPhase = 0;
+            unit.comboTargetId = target?.instanceId || null;
+            unit.attackTimer = 0; // Ejecutar primer golpe inmediatamente
+            
+            addFloatingText(unit.x, unit.y - 55, '⚔️ ¡COMBO!', '#EC4899', 0.8);
+        }
+    } else {
+        // FUERA DE RANGO: Moverse hacia el objetivo
+        unit.x += dir * unit.speed * SPEED_TO_PX * dt;
+    }
+    continue;
+}}}
+
+   // --- STEELFANG (Jefe con Invocación por Combo) ---
+if (unit.id === 'steelfang' && !unit.isStructure) {
+    const kit = unit.steelfangKit || {};
+    if (typeof unit.comboCount === 'undefined') unit.comboCount = 0;
+    if (typeof unit.isResting === 'undefined') unit.isResting = false;
+    if (typeof unit.restTimer === 'undefined') unit.restTimer = 0;
+    if (typeof unit.hasEnraged === 'undefined') unit.hasEnraged = false;
+    
+    const isEnraged = (unit.hp / unit.maxHp) <= kit.enrageHpThresholdRatio;
+    if (isEnraged && !unit.hasEnraged) {
+        unit.hasEnraged = true;
+        addFloatingText(unit.x, unit.y - 80, '😡 ¡ENOJADO!', '#EF4444', 2.0);
+        if (kit.enrageSummons) {
+            kit.enrageSummons.forEach(summon => {
+                for (let i = 0; i < summon.count; i++) {
+                    spawnEnemy(summon.unitId, { bypassFieldLimit: true });
+                }
+            });
+        }
+    }
+    
+    if (unit.isResting) {
+        unit.restTimer -= dt;
+        if (unit.restTimer <= 0) {
+            unit.isResting = false;
+            addFloatingText(unit.x, unit.y - 60, '⚔️ ¡A luchar!', '#64748B', 1.0);
+        }
         continue;
     }
-
-    // --- STEELFANG (Jefe con Invocación por Combo) ---
-    if (unit.id === 'steelfang' && !unit.isStructure) {
-        const kit = unit.steelfangKit || {};
-        if (typeof unit.comboCount === 'undefined') unit.comboCount = 0;
-        if (typeof unit.isResting === 'undefined') unit.isResting = false;
-        if (typeof unit.restTimer === 'undefined') unit.restTimer = 0;
-        if (typeof unit.hasEnraged === 'undefined') unit.hasEnraged = false;
-
-        const isEnraged = (unit.hp / unit.maxHp) <= kit.enrageHpThresholdRatio;
-
-        if (isEnraged && !unit.hasEnraged) {
-            unit.hasEnraged = true;
-            addFloatingText(unit.x, unit.y - 80, '😡 ¡ENOJADO!', '#EF4444', 2.0);
-            if (kit.enrageSummons) {
-                kit.enrageSummons.forEach(summon => spawnEnemyUnit(summon.unitId, summon.count, unit.x, unit.y));
-            }
-        }
-
-        if (unit.isResting) {
-            unit.restTimer -= dt;
-            const currentRestTime = isEnraged ? kit.enrageRestSeconds : kit.restSeconds;
-            if (unit.restTimer <= 0) {
-                unit.isResting = false;
-                addFloatingText(unit.x, unit.y - 60, '⚔️ ¡A luchar!', '#64748B', 1.0);
-            }
-            continue;
-        }
-
-        // Lógica de ataque principal de Steelfang (Delegada a tu función existente o lógica básica)
-        // Si tienes executeSteelfangComboStep, úsala aquí. Si no, usa la lógica básica de abajo.
-        if (typeof executeSteelfangComboStep === 'function') {
-             executeSteelfangComboStep(unit, opposingUnits, opposingBase, opposingBaseX, isAlly);
-             // Asumimos que esa función maneja el timer de ataque. 
-             // Para el contador de combos, necesitaríamos que esa función incremente unit.comboCount al terminar.
-        } else {
-             // Lógica básica de movimiento/ataque si no existe la función externa
-             unit.x += dir * unit.speed * SPEED_TO_PX * dt;
-             // Simulación de incremento de combo para que funcione el bloque de abajo
-             // (Ajusta esto según cómo funcione realmente tu ataque de Steelfang)
-             if ((battle.elapsed * 10) % 20 === 0) unit.comboCount += 0.1; 
-        }
-
-        // Chequeo de invocación cada 2 combos
-        if (unit.comboCount >= kit.summonComboThreshold) {
-            unit.comboCount = 0;
-            unit.isResting = true;
-            unit.restTimer = isEnraged ? kit.enrageRestSeconds : kit.restSeconds;
-            addFloatingText(unit.x, unit.y - 70, '🔊 ¡REFUERZOS!', '#FACC15', 1.5);
-            spawnEnemyUnit(kit.guaranteedSummon.unitId, kit.guaranteedSummon.count, unit.x, unit.y);
-            const randomOption = Math.random() < 0.5 ? kit.summonPool[0] : kit.summonPool[1];
-            spawnEnemyUnit(randomOption.unitId, randomOption.count, unit.x, unit.y);
-        }
-        continue;
+    
+    // ✅ CORRECCIÓN: Respetar attackTimer antes de ejecutar combo
+    unit.attackTimer -= dt;
+    if (unit.attackTimer <= 0) {
+        executeSteelfangComboStep(unit, opposingUnits, opposingBase, opposingBaseX, isAlly);
+        unit.attackTimer = unit.reload; // Recarga según su reload (1.0s por defecto)
     }
+    
+    // Chequeo de invocación cada 2 combos completos
+    if (unit.completedCombos >= kit.summonComboThreshold) {
+        unit.completedCombos = 0;
+        unit.isResting = true;
+        unit.restTimer = isEnraged ? kit.enrageRestSeconds : kit.restSeconds;
+        addFloatingText(unit.x, unit.y - 70, '🔊 ¡REFUERZOS!', '#FACC15', 1.5);
+        spawnEnemy(kit.guaranteedSummon.unitId, { bypassFieldLimit: true });
+        const randomOption = Math.random() < 0.5 ? kit.summonPool[0] : kit.summonPool[1];
+        for (let i = 0; i < randomOption.count; i++) {
+            spawnEnemy(randomOption.unitId, { bypassFieldLimit: true });
+        }
+    }
+    continue;
+}
 
     // --- LOBITO HERBOOST ---
     if (unit.id === 'lobito_herboost' && unit.burstHealSkill && !unit.isStructure) {
@@ -1702,7 +1792,6 @@ if (unit.id === 'lobito_snowtrooper' && !unit.isStructure) {
       }
     } else { unit.x += dir * unit.speed * SPEED_TO_PX * dt; }
   }
-}
 function updateBattleHUD() {
   document.getElementById('battle-energy').textContent = Math.floor(battle.energy); document.getElementById('battle-max-energy').textContent = battle.maxEnergy;
   document.getElementById('battle-enemy-counter').textContent = `Enemigos en campo: ${battle.enemies.length} / ${battle.stage.fieldLimits.maxEnemiesInField} • Arena: ${battle.studs} studs`;
