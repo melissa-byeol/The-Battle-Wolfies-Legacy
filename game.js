@@ -1340,14 +1340,16 @@ if (unit.id === 'lobito_espadachin_dual' && !unit.isStructure) {
     continue;
 }}}
 
-   // --- STEELFANG (Jefe con Invocación por Combo) ---
+// --- STEELFANG (Jefe con Invocación por Combo) ---
 if (unit.id === 'steelfang' && !unit.isStructure) {
     const kit = unit.steelfangKit || {};
-    if (typeof unit.comboCount === 'undefined') unit.comboCount = 0;
+    if (typeof unit.comboStep === 'undefined') unit.comboStep = 0;
+    if (typeof unit.completedCombos === 'undefined') unit.completedCombos = 0;
     if (typeof unit.isResting === 'undefined') unit.isResting = false;
     if (typeof unit.restTimer === 'undefined') unit.restTimer = 0;
     if (typeof unit.hasEnraged === 'undefined') unit.hasEnraged = false;
-    
+
+    // 1. Chequeo de Furia (Enrage)
     const isEnraged = (unit.hp / unit.maxHp) <= kit.enrageHpThresholdRatio;
     if (isEnraged && !unit.hasEnraged) {
         unit.hasEnraged = true;
@@ -1355,38 +1357,45 @@ if (unit.id === 'steelfang' && !unit.isStructure) {
         if (kit.enrageSummons) {
             kit.enrageSummons.forEach(summon => {
                 for (let i = 0; i < summon.count; i++) {
-                    spawnEnemy(summon.unitId, { bypassFieldLimit: true });
+                    spawnEnemy(summon.unitId, { bypassFieldLimit: true }); // ✅ CORREGIDO: spawnEnemy
                 }
             });
         }
     }
-    
+
+    // 2. Lógica de Descanso
     if (unit.isResting) {
         unit.restTimer -= dt;
         if (unit.restTimer <= 0) {
             unit.isResting = false;
+            unit.attackTimer = 0; // Para que ataque inmediatamente al despertar
             addFloatingText(unit.x, unit.y - 60, '⚔️ ¡A luchar!', '#64748B', 1.0);
         }
-        continue;
+        continue; // ✅ Este continue AHORA SÍ es seguro y correcto
     }
-    
-    // ✅ CORRECCIÓN: Respetar attackTimer antes de ejecutar combo
-    unit.attackTimer -= dt;
-    if (unit.attackTimer <= 0) {
+
+    // 3. Ejecutar el Combo (Delegado a tu función que ya funciona perfecto)
+    if (typeof executeSteelfangComboStep === 'function') {
         executeSteelfangComboStep(unit, opposingUnits, opposingBase, opposingBaseX, isAlly);
-        unit.attackTimer = unit.reload; // Recarga según su reload (1.0s por defecto)
+    } else {
+        // Fallback de movimiento si por alguna razón la función no existe
+        unit.x += dir * unit.speed * SPEED_TO_PX * dt;
     }
-    
-    // Chequeo de invocación cada 2 combos completos
-    if (unit.completedCombos >= kit.summonComboThreshold) {
+
+    // 4. Chequeo de Invocación (Cada 2 combos completados)
+    if (unit.completedCombos >= (kit.summonComboThreshold || 2)) {
         unit.completedCombos = 0;
         unit.isResting = true;
-        unit.restTimer = isEnraged ? kit.enrageRestSeconds : kit.restSeconds;
+        unit.restTimer = isEnraged ? (kit.enrageRestSeconds || 2.0) : (kit.restSeconds || 5.0);
         addFloatingText(unit.x, unit.y - 70, '🔊 ¡REFUERZOS!', '#FACC15', 1.5);
-        spawnEnemy(kit.guaranteedSummon.unitId, { bypassFieldLimit: true });
+        
+        // Invocar garantizado
+        spawnEnemy(kit.guaranteedSummon.unitId, { bypassFieldLimit: true }); // ✅ CORREGIDO
+        
+        // Invocar aleatorio del pool
         const randomOption = Math.random() < 0.5 ? kit.summonPool[0] : kit.summonPool[1];
         for (let i = 0; i < randomOption.count; i++) {
-            spawnEnemy(randomOption.unitId, { bypassFieldLimit: true });
+            spawnEnemy(randomOption.unitId, { bypassFieldLimit: true }); // ✅ CORREGIDO
         }
     }
     continue;
