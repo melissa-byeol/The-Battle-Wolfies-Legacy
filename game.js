@@ -84,7 +84,7 @@ const UNIT_PATHS = {
     steelfang: 'units/enemies/steelfang.json',
     lobito_maratonero: 'units/enemies/lobito_maratonero.json',
     wintefluffy_empujador: 'units/enemies/wintefluffy_empujador.json',
-    wintefluffy_juguete: 'units/enemies/wintefluffy_juguete.json',
+    wintefluffy_jugueton: 'units/enemies/wintefluffy_jugueton.json',
     trineo_wintefluffies: 'units/enemies/trineo_wintefluffies.json'
   }
 };
@@ -183,9 +183,9 @@ wintefluffy_empujador: {
     icons: { ...DEFAULT_STAT_ICONS },
     description: 'Wintefluffy que empuja el trineo. Inmune a slow, chill y freeze. Ataca como melee rusher.'
 },
-wintefluffy_juguete: {
-    id: 'wintefluffy_juguete',
-    name: 'Wintefluffy Juguete',
+wintefluffy_jugueton: {
+    id: 'wintefluffy_jugueton',
+    name: 'Wintefluffy Juguetón',
     faction: 'ENEMY',
     traits: ['winter'],
     color: '#BAE6FD', // Azul cielo
@@ -234,7 +234,7 @@ trineo_wintefluffies: {
     // Contenedor de unidades
     trineoContents: {
         empujadores: { unitId: 'wintefluffy_empujador', count: 2 },
-        juguetes: { unitId: 'wintefluffy_juguete', count: 4 }
+        juguetones: { unitId: 'wintefluffy_jugueton', count: 4 }
     },
     stats: { 
         hp: 400, // Resistente pero no invencible
@@ -248,7 +248,7 @@ trineo_wintefluffies: {
         cost: 0
     },
     icons: { ...DEFAULT_STAT_ICONS },
-    description: 'Trineo navideño tirado por 2 Wintefluffies. Al destruirlo, libera 2 empujadores (melee) y 4 juguetes (ranged con Chill).'
+    description: 'Trineo navideño tirado por 2 Wintefluffies. Al destruirlo, libera 2 empujadores (melee) y 4 juguetones (ranged con Chill).'
 }
 }
 const CHAPTER_0_STAGES = [
@@ -351,7 +351,7 @@ const CHRISTMAS_RAMPAGE_2026_STAGES = [
         enemyMultiplier: 0.8,
         enemyBase: { hp: 800, maxHp: 800 },
         allyBase: { hp: 1500, maxHp: 1500 },
-        fieldLimits: { maxEnemiesInField: 8, perUnitLimit: {} },
+        fieldLimits: { maxEnemiesInField: 38, perUnitLimit: {} },
         spawns: {
     mode: 'pattern',
     loop: true,
@@ -616,7 +616,7 @@ const defaultUnitLevels = () => ({
   lobito_medico: 1, mini_tanque_dextroyer: 1, cachorrito_obrero: 1, cachorro_demoledor: 1,
   cachorrito_asaltante: 1, cachorrito_granadero: 1, cachorrito_elfo: 1, lobito_regalo_sorpresa: 1, lobito_operador: 1, lobito_trineo_veloz: 1,  
     wintefluffy_empujador: 1,
-    wintefluffy_juguete: 1,
+    wintefluffy_jugueton: 1,
     trineo_wintefluffies: 1
 });
 const defaultSave = () => ({
@@ -1348,7 +1348,7 @@ function applyDamageToUnit(attacker, target, rawDamage, textColor = '#38bdf8', s
     addFloatingText(target.x, target.y - 28, `-${finalDmg}${suffix}`, textColor);
 
 
-    // ✅ NUEVO: Aplicar Chill desde proyectiles especiales (Wintefluffy Juguete)
+    // ✅ NUEVO: Aplicar Chill desde proyectiles especiales (Wintefluffy Jugueton)
     if (attacker?.projectile?.appliesChill && target.hp > 0 && !target.chillImmune) {
         target.chillTimer = Math.max(target.chillTimer || 0, attacker.projectile.chillDuration || 2.0);
         target.chillSpeedMult = attacker.projectile.chillSpeedMultiplier || 0.6;
@@ -1624,21 +1624,21 @@ if (unit.id === 'trineo_wintefluffies' && !unit.isStructure) {
             }
         }
         
-        // Spawnear juguetes (4 unidades ranged con Chill)
-        const juguetesCfg = contents.juguetes;
-        if (juguetesCfg) {
-            for (let i = 0; i < juguetesCfg.count; i++) {
-                const offsetX = (i - (juguetesCfg.count - 1) / 2) * 18;
-                const spawnX = Math.max(battle.allyBaseX + 20, Math.min(battle.enemyBaseX - 20, unit.x + offsetX));
-                const jugDef = unitDB.enemies[juguetesCfg.unitId] || FALLBACK_UNITS.enemies[juguetesCfg.unitId];
-                if (jugDef) {
-                    const jugStats = { ...jugDef.stats };
-                    const jugInstance = createUnitInstance(jugDef, jugStats, 'ENEMY', spawnX, 1);
-                    battle.enemies.push(jugInstance);
-                    addFloatingText(spawnX, battle.laneY - 40, '❄️ ¡Juguete liberado!', '#BAE6FD', 0.8);
-                }
-            }
+// Spawnear juguetones (4 unidades ranged con Chill)
+const juguetonesCfg = contents.juguetones;
+if (juguetonesCfg) {
+    for (let i = 0; i < juguetonesCfg.count; i++) {
+        const offsetX = (i - (juguetonesCfg.count - 1) / 2) * 18;
+        const spawnX = Math.max(battle.allyBaseX + 20, Math.min(battle.enemyBaseX - 20, unit.x + offsetX));
+        const jugDef = unitDB.enemies[juguetonesCfg.unitId] || FALLBACK_UNITS.enemies[juguetonesCfg.unitId];
+        if (jugDef) {
+            const jugStats = { ...jugDef.stats };
+            const jugInstance = createUnitInstance(jugDef, jugStats, 'ENEMY', spawnX, 1);
+            battle.enemies.push(jugInstance);
+            addFloatingText(spawnX, battle.laneY - 40, '❄️ ¡Juguetón liberado!', '#BAE6FD', 0.8); // ✅ Texto corregido
         }
+    }
+}
         
         setBattleLog('¡El Trineo de Wintefluffies fue destruido y liberó a sus pasajeros!');
         addFloatingText(unit.x, unit.y - 60, '💥 TRINEO DESTRUIDO', '#DC2626', 1.5);
@@ -2688,8 +2688,8 @@ if (unit.id === 'wintefluffy_empujador') {
     return;
 }
 
-// ✅ RENDERIZADO PERSONALIZADO: WINTERFLUFFY JUGUETE
-if (unit.id === 'wintefluffy_juguete') {
+// ✅ RENDERIZADO PERSONALIZADO: WINTERFLUFFY JUGUETON
+if (unit.id === 'wintefluffy_jugueton') {
     const s = unit.scale || 0.7;
     const w = 28 * s;
     const h = 28 * s;
