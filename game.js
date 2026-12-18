@@ -250,7 +250,7 @@ trineo_wintefluffies: {
     icons: { ...DEFAULT_STAT_ICONS },
     description: 'Trineo navideño tirado por 2 Wintefluffies. Al destruirlo, libera 2 empujadores (melee) y 4 juguetes (ranged con Chill).'
 }
-};
+}
 const CHAPTER_0_STAGES = [
   { chapter: 0, stage: 1, name: 'Hello World', arenaLengthStuds: 40, description: 'Tu primera escaramuza en Initiation Meadows. Límite de 3 enemigos.', rewardCoins: 1000, replayCoins: 300, enemyMultiplier: 0.5, enemyBase: { hp: 250, maxHp: 250 }, allyBase: { hp: 250, maxHp: 250 }, fieldLimits: { maxEnemiesInField: 3, perUnitLimit: {} }, spawns: { mode: 'loop', interval: 5.0, unitId: 'lobito' } },
   { chapter: 0, stage: 2, name: 'Concrete Paws', arenaLengthStuds: 50, description: '5 Lobitos + 1 Lobito Obrero + su Pared de Concreto ocupan exactamente los 7 cupos.', rewardCoins: 1500, replayCoins: 450, unlockReward: 'lobito_obrero', enemyMultiplier: 0.5, enemyBase: { hp: 350, maxHp: 350 }, allyBase: { hp: 300, maxHp: 300 }, fieldLimits: { maxEnemiesInField: 7, perUnitLimit: { lobito: 5, lobito_obrero: 1 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 12.0, events: [{ at: 4.0, unitId: 'lobito', count: 1 }, { at: 8.0, unitId: 'lobito', count: 1 }, { at: 12.0, unitId: 'lobito_obrero', count: 1 }] } },
