@@ -82,7 +82,10 @@ const UNIT_PATHS = {
     lobito_demoledor: 'units/enemies/lobito_demoledor.json', lobito_ragefuel: 'units/enemies/lobito_ragefuel.json',
     lobito_herboost: 'units/enemies/lobito_herboost.json', lobito_trickpound: 'units/enemies/lobito_trickpound.json',
     steelfang: 'units/enemies/steelfang.json',
-    lobito_maratonero: 'units/enemies/lobito_maratonero.json'
+    lobito_maratonero: 'units/enemies/lobito_maratonero.json',
+    wintefluffy_empujador: 'units/enemies/wintefluffy_empujador.json',
+    wintefluffy_juguete: 'units/enemies/wintefluffy_juguete.json',
+    trineo_wintefluffies: 'units/enemies/trineo_wintefluffies.json'
   }
 };
 const FALLBACK_UNITS = {
@@ -151,7 +154,101 @@ enemies: {
     kitsunito_ninja: { id: 'kitsunito_ninja', name: 'Kitsunito Ninja', faction: 'ENEMY', traits: ['red'], color: '#EF4444', chapter0Multiplier: 0.5, projectile: { type: 'shuriken', speedPx: 520, radius: 5, color: '#F87171', burstCount: 3, burstInterval: 0.1 }, lowHpBurstSkill: { hpThresholdRatio: 0.5, atkMultiplier: 1.5, blastForwardStuds: 5, blastBackwardStuds: 5, blastDamageMultiplier: 3.0 }, stats: { hp: 100, atk: 5, armor: 0, resistance: 0, speed: 6, range: 9, reload: 1.0 }, icons: { ...DEFAULT_STAT_ICONS } },
     lobito_espadachin_dual: { id: 'lobito_espadachin_dual', name: 'Lobito Espadachín Dual', faction: 'ENEMY', enemyExclusive: true, traits: [], color: '#EC4899', chapter0Multiplier: 0.5, immunities: { stun: true, knockback: true, freeze: false }, knockbackImmune: true, stats: { hp: 250, atk: 20, armor: 0, resistance: 0, speed: 3, range: 5, reload: 0.75 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Enemigo exclusivo inmune al aturdimiento y empuje. Realiza un combo letal: Corte Derecho + Corte Izquierdo + Giro de 4 ticks (Daño total: ATK * 3).' },
     steelfang: { id: 'steelfang', name: 'Steelfang', faction: 'ENEMY', isBoss: true, traits: [], color: '#64748B', scale: 1.35, chapter0Multiplier: 1.0, immunities: { stun: true, knockback: true, freeze: false }, knockbackImmune: true, steelfangKit: { restSeconds: 5.0, backflipStuds: 10, airSlashTravelStuds: 30, airSlashDamageMultiplier: 0.45, airSlashKnockbackStuds: 4, enrageHpThresholdRatio: 0.2, enrageReload: 0.5, enrageRestSeconds: 2.0, enrageSummons: [ { unitId: 'lobito_espadachin_dual', count: 2 }, { unitId: 'kitsunito_ninja', count: 2 } ], summonComboThreshold: 2, summonPool: [ { unitId: 'lobito_katana', count: 2 }, { unitId: 'kitsunito_ninja', count: 2 } ], guaranteedSummon: { unitId: 'lobito_espadachin_dual', count: 1 } }, stats: { hp: 1000, atk: 50, armor: 0, resistance: 0, speed: 2, range: 5, reload: 1.0 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Jefe del Chapter 0. Tras completar 2 combos de espada, choca sus katanas para invocar refuerzos antes de descansar.' },
-    lobito_maratonero: { id: 'lobito_maratonero', name: 'Lobito Maratonero', faction: 'ENEMY', traits: [], color: '#F97316', chapter0Multiplier: 1.0, stats: { hp: 60, atk: 12, armor: 0, resistance: 0, speed: 7, range: 3, reload: 0.4, dcd: 8.0, cost: 200 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Ignora a todas las unidades aliadas. Su único objetivo es llegar a tu base y darle zarpazos cada 0.4s sin parar.' }
+    lobito_maratonero: { id: 'lobito_maratonero', name: 'Lobito Maratonero', faction: 'ENEMY', traits: [], color: '#F97316', chapter0Multiplier: 1.0, stats: { hp: 60, atk: 12, armor: 0, resistance: 0, speed: 7, range: 3, reload: 0.4, dcd: 8.0, cost: 200 }, icons: { ...DEFAULT_STAT_ICONS }, description: 'Ignora a todas las unidades aliadas. Su único objetivo es llegar a tu base y darle zarpazos cada 0.4s sin parar.' },
+// ✅ WINTERFLUFFIES - NUEVA RAZA INVERNAL
+wintefluffy_empujador: {
+    id: 'wintefluffy_empujador',
+    name: 'Wintefluffy Empujador',
+    faction: 'ENEMY',
+    traits: ['winter'],
+    color: '#E0F2FE', // Azul hielo muy claro
+    scale: 0.85,
+    chapter0Multiplier: 1.0,
+    // ✅ INMUNIDADES COMPLETAS AL FRÍO
+    immunities: { stun: false, knockback: true, freeze: true },
+    knockbackImmune: true,
+    chillImmune: true, // ✅ NUEVA PROPIEDAD: Inmune al Chill
+    // Stats basados en Lobito Reno (melee rusher)
+    stats: { 
+        hp: 100, 
+        atk: 12, 
+        armor: 0, 
+        resistance: 0.1, 
+        speed: 8, // Rápido como el Reno
+        range: 4, 
+        reload: 0.5, 
+        dcd: 10.0, 
+        cost: 0 // No se spawnea directamente, solo desde el trineo
+    },
+    icons: { ...DEFAULT_STAT_ICONS },
+    description: 'Wintefluffy que empuja el trineo. Inmune a slow, chill y freeze. Ataca como melee rusher.'
+},
+wintefluffy_juguete: {
+    id: 'wintefluffy_juguete',
+    name: 'Wintefluffy Juguete',
+    faction: 'ENEMY',
+    traits: ['winter'],
+    color: '#BAE6FD', // Azul cielo
+    scale: 0.7,
+    chapter0Multiplier: 1.0,
+    immunities: { stun: false, knockback: true, freeze: true },
+    knockbackImmune: true,
+    chillImmune: true,
+    // Híbrido Resortero + Snowtrooper
+    projectile: { 
+        type: 'snowball', 
+        speedPx: 480, 
+        radius: 5, 
+        color: '#E0F2FE',
+        appliesChill: true, // ✅ NUEVO: Aplica Chill al impactar
+        chillDuration: 2.0,
+        chillSpeedMultiplier: 0.6,
+        chillReloadMultiplier: 1.4
+    },
+    stats: { 
+        hp: 60, 
+        atk: 6, 
+        armor: 0, 
+        resistance: 0, 
+        speed: 3, 
+        range: 18, 
+        reload: 1.0, // 0.4s backswing + 0.6s para hacer nueva bola
+        dcd: 8.0, 
+        cost: 0
+    },
+    icons: { ...DEFAULT_STAT_ICONS },
+    description: 'Wintefluffy juguetón que lanza bolas de nieve con Chill. Inmune a slow/chill/freeze.'
+},
+trineo_wintefluffies: {
+    id: 'trineo_wintefluffies',
+    name: 'Trineo de Wintefluffies',
+    faction: 'ENEMY',
+    traits: ['winter', 'structure'],
+    color: '#DC2626', // Rojo navideño
+    scale: 1.4,
+    chapter0Multiplier: 1.0,
+    isTrineo: true, // ✅ MARCADOR ESPECIAL
+    immunities: { stun: true, knockback: true, freeze: true },
+    knockbackImmune: true,
+    chillImmune: true,
+    // Contenedor de unidades
+    trineoContents: {
+        empujadores: { unitId: 'wintefluffy_empujador', count: 2 },
+        juguetes: { unitId: 'wintefluffy_juguete', count: 4 }
+    },
+    stats: { 
+        hp: 400, // Resistente pero no invencible
+        atk: 0, // No ataca directamente
+        armor: 5, 
+        resistance: 0.2, 
+        speed: 5, // Se mueve como el Patinador
+        range: 0, 
+        reload: 999, 
+        dcd: 15.0, 
+        cost: 0
+    },
+    icons: { ...DEFAULT_STAT_ICONS },
+    description: 'Trineo navideño tirado por 2 Wintefluffies. Al destruirlo, libera 2 empujadores (melee) y 4 juguetes (ranged con Chill).'
 }
 };
 const CHAPTER_0_STAGES = [
@@ -235,6 +332,221 @@ const COIL_CHAOS_STAGES = [
         ]
     }
 }
+  // ✅ CHRISTMAS RAMPAGE 2026 - 10 ETAPAS (MOLDES BASE)
+const CHRISTMAS_RAMPAGE_2026_STAGES = [
+    // ============================================
+    // PRADERAS NOCTURNAS NEVADAS (Stages 1-2)
+    // ============================================
+    {
+        chapter: 'christmas_rampage_2026',
+        stage: 1,
+        name: 'Night Of Sleighs',
+        theme: 'initiation_meadows_winter_night',
+        trackKey: 'merry_but_fun',
+        arenaLengthStuds: 0, // ← RELLÉNAME
+        description: 'La nieve empieza... y el caos también!!, prepara tus unidades, que vienen los carreristas',
+        rewardCoins: 5000,
+        replayCoins: 1500,
+        firstClearExtras: { cascabeles: 100, normalWhistles: 3 },
+        enemyMultiplier: 0.8,
+        enemyBase: { hp: 800, maxHp: 800 },
+        allyBase: { hp: 1500, maxHp: 1500 },
+        fieldLimits: { maxEnemiesInField: 8, perUnitLimit: {} },
+        spawns: {
+    mode: 'pattern',
+    loop: true,
+    cycleDuration: 20.0, // Ciclo de 20 segundos
+    events: [
+        // ✅ CACHORRITOS TRAVIESOS (3 unidades, 3s inicio, 0.5s diferencia)
+        { at: 3.0, unitId: 'cachorrito_travieso', count: 1, logMsg: '❄️ ¡Cachorrito Travieso aparece!' },
+        { at: 3.5, unitId: 'cachorrito_travieso', count: 1 },
+        { at: 4.0, unitId: 'cachorrito_travieso', count: 1 },
+        
+        // ✅ LOBITOS DEMOLEDORES (2 unidades, 5s inicio, 1s diferencia)
+        { at: 5.0, unitId: 'lobito_demoledor', count: 1, logMsg: '🔨 ¡Lobito Demoledor llega con su martillo!' },
+        { at: 6.0, unitId: 'lobito_demoledor', count: 1 },
+        
+        // ✅ LOBITOS PATINADORES (3 unidades, 8s inicio, 0.5s diferencia)
+        { at: 8.0, unitId: 'lobito_patinador', count: 1, logMsg: '⛸️ ¡Lobito Patinador entra deslizándose!' },
+        { at: 8.5, unitId: 'lobito_patinador', count: 1 },
+        { at: 9.0, unitId: 'lobito_patinador', count: 1 },
+        
+        // ✅ TRINEOS DE WINTERFLUFFIES (2 unidades, 12s inicio, 0.2s diferencia)
+        { at: 12.0, unitId: 'trineo_wintefluffies', count: 1, logMsg: '🛷 ¡TRINEO DE WINTERFLUFFIES EN ESCENA! ¡Destruye el trineo para liberar a los pasajeros!' },
+        { at: 12.2, unitId: 'trineo_wintefluffies', count: 1 }
+    ]
+} // ← RELLÉNAME
+    },
+    {
+        chapter: 'christmas_rampage_2026',
+        stage: 2,
+        name: 'Jingle Paws',
+        theme: 'initiation_meadows_winter_night',
+        trackKey: 'merry_but_fun',
+        arenaLengthStuds: 0,
+        description: 'Los Lobitos Patinadores deslizan sobre el hielo. ¡Cuidado con los resbalones!',
+        rewardCoins: 6000,
+        replayCoins: 1800,
+        firstClearExtras: { cascabeles: 150 },
+        enemyMultiplier: 0.9,
+        enemyBase: { hp: 1000, maxHp: 1000 },
+        allyBase: { hp: 1600, maxHp: 1600 },
+        fieldLimits: { maxEnemiesInField: 10, perUnitLimit: {} },
+        spawns: { mode: 'pattern', loop: true, cycleDuration: 14.0, events: [] }
+    },
+
+    // ============================================
+    // CABAÑA DE STEELFANG NAVIDEÑA (Stages 3-4)
+    // ============================================
+    {
+        chapter: 'christmas_rampage_2026',
+        stage: 3,
+        name: 'Cabin Fever',
+        theme: 'steelfang_cabin_christmas',
+        trackKey: 'merry_but_fun',
+        arenaLengthStuds: 0,
+        description: 'La cabaña de Steelfang decorada para Navidad. Luces parpadeantes y un árbol gigante.',
+        rewardCoins: 7500,
+        replayCoins: 2200,
+        firstClearExtras: { cascabeles: 200, wolfilletes: 100 },
+        enemyMultiplier: 1.0,
+        enemyBase: { hp: 1200, maxHp: 1200 },
+        allyBase: { hp: 1700, maxHp: 1700 },
+        fieldLimits: { maxEnemiesInField: 12, perUnitLimit: {} },
+        spawns: { mode: 'pattern', loop: true, cycleDuration: 16.0, events: [] }
+    },
+    {
+        chapter: 'christmas_rampage_2026',
+        stage: 4,
+        name: 'Fireplace Frenzy',
+        theme: 'steelfang_cabin_christmas',
+        trackKey: 'merry_but_fun',
+        arenaLengthStuds: 0,
+        description: 'El calor de la chimenea enloquece a los enemigos. ¡Sobrevive al caos navideño!',
+        rewardCoins: 9000,
+        replayCoins: 2700,
+        firstClearExtras: { cascabeles: 250, goldenWhistles: 3 },
+        enemyMultiplier: 1.1,
+        enemyBase: { hp: 1400, maxHp: 1400 },
+        allyBase: { hp: 1800, maxHp: 1800 },
+        fieldLimits: { maxEnemiesInField: 14, perUnitLimit: {} },
+        spawns: { mode: 'pattern', loop: true, cycleDuration: 18.0, events: [] }
+    },
+
+    // ============================================
+    // CALLES NEÓN NAVIDEÑAS (Stages 5-6)
+    // ============================================
+    {
+        chapter: 'christmas_rampage_2026',
+        stage: 5,
+        name: 'Neon Noel',
+        theme: 'urban_streets_neon_christmas',
+        trackKey: 'merry_but_fun',
+        arenaLengthStuds: 0,
+        description: 'Las calles brillan con luces neón navideñas. Rojo, verde y blanco iluminan la nieve.',
+        rewardCoins: 11000,
+        replayCoins: 3300,
+        firstClearExtras: { cascabeles: 300, wolfilletes: 200 },
+        enemyMultiplier: 1.2,
+        enemyBase: { hp: 1600, maxHp: 1600 },
+        allyBase: { hp: 1900, maxHp: 1900 },
+        fieldLimits: { maxEnemiesInField: 15, perUnitLimit: {} },
+        spawns: { mode: 'pattern', loop: true, cycleDuration: 16.0, events: [] }
+    },
+    {
+        chapter: 'christmas_rampage_2026',
+        stage: 6,
+        name: 'Blizzard Boulevard',
+        theme: 'urban_streets_neon_christmas',
+        trackKey: 'merry_but_fun',
+        arenaLengthStuds: 0,
+        description: 'Una ventisca azota las calles. Los enemigos aparecen entre la nieve cegadora.',
+        rewardCoins: 13000,
+        replayCoins: 3900,
+        firstClearExtras: { cascabeles: 350, goldenWhistles: 5 },
+        enemyMultiplier: 1.3,
+        enemyBase: { hp: 1800, maxHp: 1800 },
+        allyBase: { hp: 2000, maxHp: 2000 },
+        fieldLimits: { maxEnemiesInField: 16, perUnitLimit: {} },
+        spawns: { mode: 'pattern', loop: true, cycleDuration: 18.0, events: [] }
+    },
+
+    // ============================================
+    // CAMPO DE PAINTBALL NAVIDEÑO (Stages 7-8)
+    // ============================================
+    {
+        chapter: 'christmas_rampage_2026',
+        stage: 7,
+        name: 'Tag You\'re It!',
+        theme: 'paintball_field_winter',
+        trackKey: 'merry_but_fun',
+        arenaLengthStuds: 0,
+        description: 'Campo de paintball junto a la cascada. Los enemigos morados y naranjas dejan rastros de pintura.',
+        rewardCoins: 15000,
+        replayCoins: 4500,
+        firstClearExtras: { cascabeles: 400, wolfilletes: 300 },
+        enemyMultiplier: 1.2,
+        enemyBase: { hp: 1700, maxHp: 1700 },
+        allyBase: { hp: 2100, maxHp: 2100 },
+        fieldLimits: { maxEnemiesInField: 14, perUnitLimit: {} },
+        spawns: { mode: 'pattern', loop: true, cycleDuration: 15.0, events: [] }
+    },
+    {
+        chapter: 'christmas_rampage_2026',
+        stage: 8,
+        name: 'Waterfall Warfare',
+        theme: 'paintball_field_winter',
+        trackKey: 'merry_but_fun',
+        arenaLengthStuds: 0,
+        description: 'La batalla se intensifica junto a la cascada congelada. ¡Cuidado con los rastros de pintura!',
+        rewardCoins: 17000,
+        replayCoins: 5100,
+        firstClearExtras: { cascabeles: 450, goldenWhistles: 7 },
+        enemyMultiplier: 1.4,
+        enemyBase: { hp: 2000, maxHp: 2000 },
+        allyBase: { hp: 2200, maxHp: 2200 },
+        fieldLimits: { maxEnemiesInField: 16, perUnitLimit: {} },
+        spawns: { mode: 'pattern', loop: true, cycleDuration: 16.0, events: [] }
+    },
+
+    // ============================================
+    // POLO NORTE - FÁBRICA DE SANTA PAWS (Stages 9-10)
+    // ============================================
+    {
+        chapter: 'christmas_rampage_2026',
+        stage: 9,
+        name: 'Workshop Siege',
+        theme: 'north_pole_santa_factory',
+        trackKey: 'merry_but_fun',
+        arenaLengthStuds: 0,
+        description: 'La fábrica de Santa Paws está bajo asedio. Los elfos rebeldes atacan en oleadas.',
+        rewardCoins: 20000,
+        replayCoins: 6000,
+        firstClearExtras: { cascabeles: 500, wolfilletes: 500 },
+        enemyMultiplier: 1.5,
+        enemyBase: { hp: 2200, maxHp: 2200 },
+        allyBase: { hp: 2500, maxHp: 2500 },
+        fieldLimits: { maxEnemiesInField: 18, perUnitLimit: {} },
+        spawns: { mode: 'pattern', loop: true, cycleDuration: 14.0, events: [] }
+    },
+    {
+        chapter: 'christmas_rampage_2026',
+        stage: 10,
+        name: 'Steelfang Claus',
+        theme: 'north_pole_santa_factory',
+        trackKey: 'merry_but_fun',
+        arenaLengthStuds: 0,
+        description: '¡BOSS FINAL! Steelfang Claus, el guardián corrompido del Polo Norte, te espera junto a la fábrica.',
+        rewardCoins: 30000,
+        replayCoins: 9000,
+        firstClearExtras: { cascabeles: 1000, goldenWhistles: 15, wolfilletes: 1000 },
+        enemyMultiplier: 1.6,
+        enemyBase: { hp: 2500, maxHp: 2500 },
+        allyBase: { hp: 2800, maxHp: 2800 },
+        fieldLimits: { maxEnemiesInField: 20, perUnitLimit: {} },
+        spawns: { mode: 'pattern', loop: true, cycleDuration: 25.0, events: [] }
+    }
+];
 ]
 // ✅ TALLER DE SANTA PAWS - CATÁLOGO Y CONFIGURACIÓN
 const SANTA_WORKSHOP_CATALOG = [
@@ -302,7 +614,10 @@ const defaultUnitLevels = () => ({
   lobito_ragefuel: 1, lobito_herboost: 1, lobito_trickpound: 1, lil_steelfang: 1,
   lobito_callejero: 1, lobita_volleyball: 1, lobito_trainee: 1, gamma_w: 1,
   lobito_medico: 1, mini_tanque_dextroyer: 1, cachorrito_obrero: 1, cachorro_demoledor: 1,
-  cachorrito_asaltante: 1, cachorrito_granadero: 1, cachorrito_elfo: 1, lobito_regalo_sorpresa: 1, lobito_operador: 1, lobito_trineo_veloz: 1
+  cachorrito_asaltante: 1, cachorrito_granadero: 1, cachorrito_elfo: 1, lobito_regalo_sorpresa: 1, lobito_operador: 1, lobito_trineo_veloz: 1,  
+    wintefluffy_empujador: 1,
+    wintefluffy_juguete: 1,
+    trineo_wintefluffies: 1
 });
 const defaultSave = () => ({
     wolfichas: 200, normalWhistles: 0, goldenWhistles: 0, wolfilletes: 0, cascabeles: 0,
@@ -669,27 +984,32 @@ function renderStagesList() {
     const ch1Unlocked = isChapter1Unlocked();
     
     // ✅ DETECTAR SI ESTAMOS EN MODO SUBCAPÍTULO
-    const isSubchapterMode = window.activeSubchapterMode === 'coil_chaos';
-    
-    // Obtener las etapas correctas según el modo
-    let stages = [];
-    if (isSubchapterMode) {
-        stages = COIL_CHAOS_STAGES || [];
-    } else {
-        stages = getStagesForChapter(activeChapter);
-    }
+   // ✅ DETECTAR SI ESTAMOS EN MODO SUBCAPÍTULO
+const isSubchapterMode = window.activeSubchapterMode === 'coil_chaos' || window.activeSubchapterMode === 'christmas_rampage_2026';
+
+// Obtener las etapas correctas según el modo
+let stages = [];
+if (window.activeSubchapterMode === 'christmas_rampage_2026') {
+    stages = CHRISTMAS_RAMPAGE_2026_STAGES || [];
+} else if (window.activeSubchapterMode === 'coil_chaos') {
+    stages = COIL_CHAOS_STAGES || [];
+} else {
+    stages = getStagesForChapter(activeChapter);
+}
 
     // Crear encabezado dinámico
     const header = document.createElement('div');
     header.style.cssText = 'display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center; border-bottom:1px solid rgba(148,163,184,0.2); padding-bottom:10px;';
     
-    if (isSubchapterMode) {
-        // Encabezado para Coil Chaos
-        header.innerHTML = `
-            <button id="btn-back-to-main-chapters" class="btn btn-secondary">← Volver a Capítulos</button>
-            <h3 style="margin-left:auto; color:#D7CCC8; font-size:1rem;">⚡ COIL CHAOS</h3>
-        `;
-    } else {
+   if (isSubchapterMode) {
+    const subchapterTitle = window.activeSubchapterMode === 'christmas_rampage_2026' 
+        ? '🎄 CHRISTMAS RAMPAGE 2026' 
+        : '⚡ COIL CHAOS';
+    header.innerHTML = `
+        <button id="btn-back-to-main-chapters" class="btn btn-secondary">← Volver a Capítulos</button>
+        <h3 style="margin-left:auto; color:#D7CCC8; font-size:1rem;">${subchapterTitle}</h3>
+    `;
+} else {
         // Encabezado normal para Chapter 0 y 1
         header.innerHTML = `
             <button id="btn-tab-ch0" class="btn ${activeChapter === 0 ? 'btn-primary' : 'btn-secondary'}">Chapter 0</button>
@@ -849,20 +1169,80 @@ function getArenaZoom(stageConfig) {
 function setBattleLog(msg) { document.getElementById('battle-log').textContent = msg; }
 function getStageEnemyMultiplier(stageConfig, unitDef) { if (typeof stageConfig.enemyMultiplier === 'number') return stageConfig.enemyMultiplier; if (stageConfig.chapter === 0) return unitDef.chapter0Multiplier ?? 0.5; return 1.0; }
 function startBattle(stageConfig) {
-  if (animFrameId) cancelAnimationFrame(animFrameId); if (stageConfig.trackKey) playStageTrack(stageConfig.trackKey);
-  const studs = stageConfig.arenaLengthStuds || 60; const zoom = getArenaZoom(stageConfig); const logicalWidth = canvas.width / zoom; const logicalHeight = canvas.height / zoom;
-  const laneY = Math.round(logicalHeight * 0.69); const laneSpanPx = studs * STUD_TO_PX; const sideMargin = Math.max(65, (logicalWidth - laneSpanPx) / 2); const allyBaseX = sideMargin; const enemyBaseX = logicalWidth - sideMargin;
-  const upg = saveData.shopUpgrades || {}; const maxWalletLevel = upg.investorGenerator ? 10 : upg.nextGenGenerator ? 7 : 5;
+  if (animFrameId) cancelAnimationFrame(animFrameId); 
+  if (stageConfig.trackKey) playStageTrack(stageConfig.trackKey);
+  
+  const studs = stageConfig.arenaLengthStuds || 60; 
+  const zoom = getArenaZoom(stageConfig); 
+  const logicalWidth = canvas.width / zoom; 
+  const logicalHeight = canvas.height / zoom;
+  const laneY = Math.round(logicalHeight * 0.69); 
+  const laneSpanPx = studs * STUD_TO_PX; 
+  const sideMargin = Math.max(65, (logicalWidth - laneSpanPx) / 2); 
+  const allyBaseX = sideMargin; 
+  const enemyBaseX = logicalWidth - sideMargin;
+  
+  const upg = saveData.shopUpgrades || {}; 
+  const maxWalletLevel = upg.investorGenerator ? 10 : upg.nextGenGenerator ? 7 : 5;
   const startingEnergy = 60 + (upg.budgetBoostLevel || 0) * 50;
   const storageBoxBonus = saveData.hasStorageBox ? 400 : 0;
   const baseMaxEnergy = 300 + (upg.bagCapacityLevel || 0) * 100 + storageBoxBonus;
   const baseEnergyRate = (14 + (upg.strongerGeneratorLevel || 0) * 3 - (upg.investorGenerator ? 4 : 0)) * (upg.nextGenGenerator ? 1.5 : 1.0);
-  const walletCostStep = 40 + (upg.strongerGeneratorLevel || 0) * 25; const deployCooldownMult = upg.nextGenGenerator ? 1.5 : 1.0;
-  const hammerBaseHp = 450; const hammerMaxHp = hammerBaseHp * 1.5; const cooldowns = {}; saveData.loadout.forEach((id) => { cooldowns[id] = 0; });
-  const usedGachaInLoadout = saveData.loadout.some((id) => { const def = unitDB.allies[id] || FALLBACK_UNITS.allies[id]; return isGachaCategory(getUnitCategory(def)); });
-  battle = { active: true, stage: stageConfig, studs, zoom, logicalWidth, logicalHeight, laneY, allyBaseX, enemyBaseX, elapsed: 0, cycleTimer: 0, triggeredInCycle: new Set(), permanentlyTriggered: new Set(), loopTimer: 0, lobitoStreakTimer: 0, lastFrameTime: performance.now(), energy: startingEnergy, maxEnergy: baseMaxEnergy, energyRate: baseEnergyRate, walletLevel: 1, maxWalletLevel, walletUpgradeCost: 50, walletCostStep, deployCooldownMult, ballistaTimer: 30.0, hammerTimer: 12.0, hasBallistaTower: Boolean(upg.ballistaTower), hammerTower: upg.hammerTower ? { hp: hammerMaxHp, maxHp: hammerMaxHp, active: true } : null, allyBase: { ...stageConfig.allyBase }, enemyBase: { ...stageConfig.enemyBase }, allies: [], enemies: [], projectiles: [], elfGifts: [], burstQueue: [], airSlashes: [], dashTrails: [], blastZones: [], clashBursts: [], cooldowns, floatingTexts: [], challengeTracker: { usedGachaUnit: usedGachaInLoadout, katanaSpawns: 0, katanaBaseHits: 0, katanaBossHits: 0, steelfangEncountered: false } };
-  const chapterNum = stageConfig.chapter ?? activeChapter ?? 0; document.getElementById('battle-stage-title').textContent = `Chapter ${chapterNum} • Stage ${stageConfig.stage}: ${stageConfig.name}`;
-  buildDeployBar(); showScreen('screen-battle'); setBattleLog(`¡Comienza ${stageConfig.name}! Largo de arena: ${studs} studs.`); animFrameId = requestAnimationFrame(battleLoop);
+  const walletCostStep = 40 + (upg.strongerGeneratorLevel || 0) * 25; 
+  const deployCooldownMult = upg.nextGenGenerator ? 1.5 : 1.0;
+  const hammerBaseHp = 450; 
+  const hammerMaxHp = hammerBaseHp * 1.5; 
+  const cooldowns = {}; 
+  saveData.loadout.forEach((id) => { cooldowns[id] = 0; });
+  
+  const usedGachaInLoadout = saveData.loadout.some((id) => { 
+    const def = unitDB.allies[id] || FALLBACK_UNITS.allies[id]; 
+    return isGachaCategory(getUnitCategory(def)); 
+  });
+  
+  battle = { 
+    active: true, stage: stageConfig, studs, zoom, logicalWidth, logicalHeight, 
+    laneY, allyBaseX, enemyBaseX, elapsed: 0, cycleTimer: 0, 
+    triggeredInCycle: new Set(), permanentlyTriggered: new Set(), 
+    loopTimer: 0, lobitoStreakTimer: 0, lastFrameTime: performance.now(), 
+    energy: startingEnergy, maxEnergy: baseMaxEnergy, energyRate: baseEnergyRate, 
+    walletLevel: 1, maxWalletLevel, walletUpgradeCost: 50, walletCostStep, 
+    deployCooldownMult, ballistaTimer: 30.0, hammerTimer: 12.0, 
+    hasBallistaTower: Boolean(upg.ballistaTower), 
+    hammerTower: upg.hammerTower ? { hp: hammerMaxHp, maxHp: hammerMaxHp, active: true } : null, 
+    allyBase: { ...stageConfig.allyBase }, enemyBase: { ...stageConfig.enemyBase }, 
+    allies: [], enemies: [], projectiles: [], elfGifts: [], burstQueue: [], 
+    airSlashes: [], dashTrails: [], blastZones: [], clashBursts: [], 
+    cooldowns, floatingTexts: [], 
+    challengeTracker: { usedGachaUnit: usedGachaInLoadout, katanaSpawns: 0, katanaBaseHits: 0, katanaBossHits: 0, steelfangEncountered: false } 
+  };
+  
+  // ✅ INICIALIZAR COPOS DE NIEVE PARA TEMAS NAVIDEÑOS
+  const snowThemes = [
+    'initiation_meadows_winter_night', 
+    'urban_streets_neon_christmas', 
+    'paintball_field_winter', 
+    'north_pole_santa_factory'
+  ];
+  if (snowThemes.includes(stageConfig.theme)) {
+    battle.snowflakes = [];
+    for (let i = 0; i < 60; i++) {
+      battle.snowflakes.push({
+        x: Math.random() * logicalWidth,
+        y: Math.random() * logicalHeight,
+        speed: 20 + Math.random() * 30,
+        size: 1 + Math.random() * 2.5,
+        wobble: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  
+  const chapterNum = stageConfig.chapter ?? activeChapter ?? 0; 
+  document.getElementById('battle-stage-title').textContent = `Chapter ${chapterNum} • Stage ${stageConfig.stage}: ${stageConfig.name}`;
+  buildDeployBar(); 
+  showScreen('screen-battle'); 
+  setBattleLog(`¡Comienza ${stageConfig.name}! Largo de arena: ${studs} studs.`); 
+  animFrameId = requestAnimationFrame(battleLoop);
 }
 function buildDeployBar() {
   const bar = document.getElementById('deploy-bar'); bar.innerHTML = '';
@@ -967,6 +1347,15 @@ function applyDamageToUnit(attacker, target, rawDamage, textColor = '#38bdf8', s
     target.hp = Math.round((target.hp - finalDmg) * 10) / 10;
     addFloatingText(target.x, target.y - 28, `-${finalDmg}${suffix}`, textColor);
 
+
+    // ✅ NUEVO: Aplicar Chill desde proyectiles especiales (Wintefluffy Juguete)
+    if (attacker?.projectile?.appliesChill && target.hp > 0 && !target.chillImmune) {
+        target.chillTimer = Math.max(target.chillTimer || 0, attacker.projectile.chillDuration || 2.0);
+        target.chillSpeedMult = attacker.projectile.chillSpeedMultiplier || 0.6;
+        target.chillReloadMult = attacker.projectile.chillReloadMultiplier || 1.4;
+        addFloatingText(target.x, target.y - 44, '❄️ CHILL', '#A5D6FF', 0.6);
+    }
+  
     // Efectos al impactar (Lifesteal, Offedefense, etc.)
     if (attacker?.id === 'cachorrito_elfo') applyElfLifesteal(attacker, finalDmg);
     
@@ -1181,9 +1570,83 @@ if (p.isJet) {
 }
 function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, isAlly, dt) {
     const dir = isAlly ? 1 : -1;
-    for (const unit of units) {
-        if (unit.hp <= 0) continue;
+   for (const unit of units) {
+    if (unit.hp <= 0) continue;
+    
+    // ✅ NUEVO: Aplicar efectos del Chill
+    if (unit.chillTimer > 0 && !unit.chillImmune) {
+        unit.chillTimer -= dt;
+        // Modificar velocidad y recarga temporalmente
+        const originalSpeed = unit.speed;
+        const originalReload = unit.reload;
+        unit.speed = (unit.baseSpeed || unit.speed) * (unit.chillSpeedMult || 0.6);
+        unit.reload = (unit.baseReload || unit.reload) * (unit.chillReloadMult || 1.4);
+        
+        // Restaurar valores originales cuando expire el Chill
+        if (unit.chillTimer <= 0) {
+            unit.speed = unit.baseSpeed || originalSpeed;
+            unit.reload = unit.baseReload || originalReload;
+            unit.chillTimer = 0;
+        }
+    } else if (!unit.baseSpeed) {
+        // Guardar valores base la primera vez
+        unit.baseSpeed = unit.speed;
+        unit.baseReload = unit.reload;
+    }
 
+      // --- TRINEO DE WINTERFLUFFIES (Estructura Móvil) ---
+if (unit.id === 'trineo_wintefluffies' && !unit.isStructure) {
+    const contents = unit.trineoContents || {};
+    
+    // Movimiento hacia la base aliada
+    const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+    if (distToBase > 20) { // Se detiene cerca de la base
+        unit.x += dir * unit.speed * SPEED_TO_PX * dt;
+    }
+    
+    // Verificar si el trineo fue destruido
+    if (unit.hp <= 0 && !unit.hasReleased) {
+        unit.hasReleased = true;
+        
+        // Spawnear empujadores (2 unidades melee)
+        const empujadoresCfg = contents.empujadores;
+        if (empujadoresCfg) {
+            for (let i = 0; i < empujadoresCfg.count; i++) {
+                const offsetX = (i - (empujadoresCfg.count - 1) / 2) * 24;
+                const spawnX = Math.max(battle.allyBaseX + 20, Math.min(battle.enemyBaseX - 20, unit.x + offsetX));
+                const empDef = unitDB.enemies[empujadoresCfg.unitId] || FALLBACK_UNITS.enemies[empujadoresCfg.unitId];
+                if (empDef) {
+                    const empStats = { ...empDef.stats };
+                    const empInstance = createUnitInstance(empDef, empStats, 'ENEMY', spawnX, 1);
+                    battle.enemies.push(empInstance);
+                    addFloatingText(spawnX, battle.laneY - 50, '🏃 ¡Empujador liberado!', '#E0F2FE', 0.8);
+                }
+            }
+        }
+        
+        // Spawnear juguetes (4 unidades ranged con Chill)
+        const juguetesCfg = contents.juguetes;
+        if (juguetesCfg) {
+            for (let i = 0; i < juguetesCfg.count; i++) {
+                const offsetX = (i - (juguetesCfg.count - 1) / 2) * 18;
+                const spawnX = Math.max(battle.allyBaseX + 20, Math.min(battle.enemyBaseX - 20, unit.x + offsetX));
+                const jugDef = unitDB.enemies[juguetesCfg.unitId] || FALLBACK_UNITS.enemies[juguetesCfg.unitId];
+                if (jugDef) {
+                    const jugStats = { ...jugDef.stats };
+                    const jugInstance = createUnitInstance(jugDef, jugStats, 'ENEMY', spawnX, 1);
+                    battle.enemies.push(jugInstance);
+                    addFloatingText(spawnX, battle.laneY - 40, '❄️ ¡Juguete liberado!', '#BAE6FD', 0.8);
+                }
+            }
+        }
+        
+        setBattleLog('¡El Trineo de Wintefluffies fue destruido y liberó a sus pasajeros!');
+        addFloatingText(unit.x, unit.y - 60, '💥 TRINEO DESTRUIDO', '#DC2626', 1.5);
+    }
+    
+    continue; // Saltar lógica general
+}
+      
         // --- LOBITO MARATONERO (Ignora enemigos, solo ataca base) ---
         if (unit.id === 'lobito_maratonero' && !unit.isStructure) {
             const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
@@ -1831,6 +2294,217 @@ if (battle.stage?.theme === 'urban_canyon_noon') {
     ctx.fillStyle = hazeGrad;
     ctx.fillRect(0, 0, w, ly * 0.6);
 }
+  // ✅ PRADERAS NOCTURNAS NEVADAS
+else if (battle.stage?.theme === 'initiation_meadows_winter_night') {
+    // Cielo nocturno con aurora boreal
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, ly);
+    skyGrad.addColorStop(0, '#0f172a');
+    skyGrad.addColorStop(0.4, '#1e3a8a');
+    skyGrad.addColorStop(0.7, '#3b82f6');
+    skyGrad.addColorStop(1, '#60a5fa');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, w, ly);
+    
+    // Estrellas
+    ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < 30; i++) {
+        const starX = (i * 137) % w;
+        const starY = (i * 89) % (ly * 0.6);
+        const starSize = 1 + (i % 3) * 0.5;
+        ctx.beginPath();
+        ctx.arc(starX, starY, starSize, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    
+    // Suelo nevado
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(0, ly, w, h - ly);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(0, ly + 15, w, h - (ly + 15));
+}
+
+// ✅ CABAÑA NAVIDEÑA
+else if (battle.stage?.theme === 'steelfang_cabin_christmas') {
+    // Interior de cabaña
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(0, 0, w, ly);
+    
+    // Vigas de madera
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(0, 0, w, 20);
+    ctx.fillRect(w * 0.25, 0, 15, ly);
+    ctx.fillRect(w * 0.75, 0, 15, ly);
+    
+    // Árbol de navidad al fondo
+    const treeX = w * 0.5;
+    const treeY = ly - 80;
+    ctx.fillStyle = '#166534';
+    ctx.beginPath();
+    ctx.moveTo(treeX, treeY - 60);
+    ctx.lineTo(treeX - 30, treeY);
+    ctx.lineTo(treeX + 30, treeY);
+    ctx.closePath();
+    ctx.fill();
+    
+    // Luces del árbol
+    const lightColors = ['#ef4444', '#22c55e', '#fbbf24', '#3b82f6'];
+    for (let i = 0; i < 8; i++) {
+        const lx = treeX - 20 + (i % 4) * 12;
+        const ly2 = treeY - 50 + Math.floor(i / 4) * 20;
+        ctx.fillStyle = lightColors[i % lightColors.length];
+        ctx.beginPath();
+        ctx.arc(lx, ly2, 3, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    
+    // Suelo de madera
+    ctx.fillStyle = '#92400e';
+    ctx.fillRect(0, ly, w, h - ly);
+}
+
+// ✅ CALLES NEÓN NAVIDEÑAS
+else if (battle.stage?.theme === 'urban_streets_neon_christmas') {
+    // Cielo nocturno
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, ly);
+    skyGrad.addColorStop(0, '#0f172a');
+    skyGrad.addColorStop(1, '#1e293b');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, w, ly);
+    
+    // Edificios con luces neón
+    const buildingColors = ['#1e293b', '#334155', '#475569'];
+    const neonColors = ['#ef4444', '#22c55e', '#ffffff', '#3b82f6', '#a855f7', '#ec4899'];
+    
+    for (let i = 0; i < 8; i++) {
+        const bx = i * (w / 8);
+        const bw = w / 8 - 10;
+        const bh = 100 + (i % 3) * 40;
+        const by = ly - bh;
+        
+        ctx.fillStyle = buildingColors[i % buildingColors.length];
+        ctx.fillRect(bx, by, bw, bh);
+        
+        // Ventanas con luces neón
+        for (let j = 0; j < 5; j++) {
+            const wx = bx + 10 + (j % 2) * (bw / 2 - 15);
+            const wy = by + 20 + Math.floor(j / 2) * 25;
+            ctx.fillStyle = neonColors[(i + j) % neonColors.length];
+            ctx.fillRect(wx, wy, 12, 15);
+        }
+    }
+    
+    // Calle mojada con reflejos
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(0, ly, w, h - ly);
+    
+    // Reflejos neón
+    for (let i = 0; i < 20; i++) {
+        const rx = (i * 73) % w;
+        const ry = ly + 20 + (i % 5) * 15;
+        ctx.fillStyle = neonColors[i % neonColors.length] + '40';
+        ctx.fillRect(rx, ry, 30, 3);
+    }
+}
+
+// ✅ CAMPO DE PAINTBALL CON CASCADA
+else if (battle.stage?.theme === 'paintball_field_winter') {
+    // Cielo con cascada al fondo
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, ly);
+    skyGrad.addColorStop(0, '#0ea5e9');
+    skyGrad.addColorStop(1, '#bae6fd');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, w, ly);
+    
+    // Cascada
+    ctx.fillStyle = '#60a5fa';
+    ctx.fillRect(w * 0.4, 0, w * 0.2, ly);
+    
+    // Espuma de la cascada
+    ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < 10; i++) {
+        const fx = w * 0.4 + (i * 20) % (w * 0.2);
+        const fy = ly - 20 + Math.sin((battle.elapsed || 0) * 3 + i) * 5;
+        ctx.beginPath();
+        ctx.arc(fx, fy, 8, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    
+    // Obstáculos de paintball
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(w * 0.2, ly - 40, 30, 40);
+    ctx.fillRect(w * 0.6, ly - 50, 40, 50);
+    ctx.fillRect(w * 0.8, ly - 35, 25, 35);
+    
+    // Rastros de pintura en el suelo
+    const paintColors = ['#a855f7', '#f97316', '#22c55e', '#ef4444'];
+    for (let i = 0; i < 15; i++) {
+        const px = (i * 97) % w;
+        const py = ly + 10 + (i % 4) * 20;
+        ctx.fillStyle = paintColors[i % paintColors.length] + '60';
+        ctx.beginPath();
+        ctx.arc(px, py, 12, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    
+    // Suelo
+    ctx.fillStyle = '#15803d';
+    ctx.fillRect(0, ly, w, h - ly);
+}
+
+// ✅ POLO NORTE - FÁBRICA DE SANTA PAWS
+else if (battle.stage?.theme === 'north_pole_santa_factory') {
+    // Cielo polar con aurora boreal
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, ly);
+    skyGrad.addColorStop(0, '#0f172a');
+    skyGrad.addColorStop(0.3, '#1e3a8a');
+    skyGrad.addColorStop(0.6, '#22c55e');
+    skyGrad.addColorStop(1, '#60a5fa');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, w, ly);
+    
+    // Aurora boreal ondulante
+    ctx.strokeStyle = '#22c55e80';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(0, ly * 0.3);
+    for (let i = 0; i <= w; i += 20) {
+        const y = ly * 0.3 + Math.sin(((i || 0.01) + (battle.elapsed || 0) * 50) * 0.02) * 30;
+        ctx.lineTo(i, y);
+    }
+    ctx.stroke();
+    
+    // Fábrica de Santa al fondo
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(w * 0.3, ly - 120, w * 0.4, 120);
+    
+    // Chimenea de la fábrica
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(w * 0.45, ly - 150, 30, 30);
+    
+    // Humo de la chimenea
+    ctx.fillStyle = '#94a3b8';
+    for (let i = 0; i < 5; i++) {
+        const sx = w * 0.45 + 15 + Math.sin((battle.elapsed || 0) * 2 + i) * 10;
+        const sy = ly - 160 - i * 15;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 8 + i * 2, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    
+    // Ventanas de la fábrica
+    ctx.fillStyle = '#fbbf24';
+    for (let i = 0; i < 6; i++) {
+        const wx = w * 0.3 + 20 + (i % 3) * 50;
+        const wy = ly - 100 + Math.floor(i / 3) * 40;
+        ctx.fillRect(wx, wy, 20, 25);
+    }
+    
+    // Suelo nevado
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(0, ly, w, h - ly);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(0, ly + 20, w, h - (ly + 20));
+}
   if (battle.stage?.theme === 'initiation_woodhouse') { ctx.fillStyle = '#3b1808'; ctx.fillRect(0, 0, w, 22); ctx.fillRect(w * 0.25, 22, 14, ly - 22); ctx.fillRect(w * 0.75, 22, 14, ly - 22); }
   else if (battle.stage?.theme === 'on_the_streets') {
     const houseColors = ['#fde68a', '#fed7aa', '#ddd6fe', '#bbf7d0']; const roofColors = ['#b45309', '#991b1b', '#475569', '#1e40af']; const houseW = 76; const houseH = 54; const gap = 36; let idx = 0;
@@ -1849,6 +2523,15 @@ if (battle.stage?.theme === 'urban_canyon_noon') {
   drawElfGifts();
   battle.projectiles.forEach((p) => { const py = p.renderY ?? p.y; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, py, p.radius, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.stroke(); });
   battle.floatingTexts.forEach((ft) => { ctx.save(); ctx.globalAlpha = Math.max(0, ft.life); ctx.fillStyle = ft.color; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore(); });
+  // ✅ DIBUJAR COPOS DE NIEVE
+if (battle.snowflakes) {
+    ctx.fillStyle = '#ffffff';
+    battle.snowflakes.forEach(flake => {
+        ctx.beginPath();
+        ctx.arc(flake.x, flake.y, flake.size, 0, Math.PI * 2);
+        ctx.fill();
+    });
+}
   ctx.restore();
 }
 function drawBase(x, y, baseObj, color, label) { ctx.fillStyle = '#334155'; ctx.fillRect(x - 28, y - 95, 56, 95); ctx.fillStyle = color; ctx.fillRect(x - 32, y - 105, 64, 14); const pct = Math.max(0, baseObj.hp / baseObj.maxHp); ctx.fillStyle = '#0f172a'; ctx.fillRect(x - 42, y - 128, 84, 10); ctx.fillStyle = color; ctx.fillRect(x - 42, y - 128, 84 * pct, 10); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${label}: ${Math.ceil(baseObj.hp)}/${baseObj.maxHp}`, x, y - 134); }
@@ -1899,6 +2582,173 @@ function drawUnit(unit, isAlly) {
   const hasRedTrait = !isAlly && unit.traits?.includes('red'); 
   const hasAngelTrait = !isAlly && unit.traits?.includes('angel');
 
+  // ✅ RENDERIZADO PERSONALIZADO: TRINEO DE WINTERFLUFFIES
+if (unit.id === 'trineo_wintefluffies') {
+    const s = unit.scale || 1.4;
+    const trineoW = 50 * s;
+    const trineoH = 20 * s;
+    
+    // Cuerpo del trineo (rojo)
+    ctx.fillStyle = '#DC2626';
+    ctx.beginPath();
+    ctx.roundRect(-trineoW / 2, -trineoH, trineoW, trineoH, 4 * s);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    
+    // Patines del trineo (dorado)
+    ctx.fillStyle = '#FBBF24';
+    ctx.fillRect(-trineoW / 2 + 4, 0, trineoW - 8, 3 * s);
+    
+    // Wintefluffies empujando (2 círculos azules al frente)
+    ctx.fillStyle = '#E0F2FE';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 2; i++) {
+        const empX = dir * (trineoW / 2 + 12 + i * 14);
+        ctx.beginPath();
+        ctx.arc(empX, -trineoH / 2, 6 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+    }
+    
+    // Wintefluffies juguetones dentro (4 círculos azules claros)
+    ctx.fillStyle = '#BAE6FD';
+    for (let i = 0; i < 4; i++) {
+        const jugX = -trineoW / 3 + (i % 2) * (trineoW / 2);
+        const jugY = -trineoH + 6 + Math.floor(i / 2) * 8;
+        ctx.beginPath();
+        ctx.arc(jugX, jugY, 4 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+    }
+    
+    // Barra de vida
+    const barW = Math.max(36, 48 * s);
+    const pct = Math.max(0, unit.hp / unit.maxHp);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-barW / 2, -trineoH - 12, barW, 6);
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(-barW / 2, -trineoH - 12, barW * pct, 6);
+    
+    ctx.restore();
+    return;
+}
+
+// ✅ RENDERIZADO PERSONALIZADO: WINTERFLUFFY EMPUJADOR
+if (unit.id === 'wintefluffy_empujador') {
+    const s = unit.scale || 0.85;
+    const w = 28 * s;
+    const h = 28 * s;
+    const halfW = w / 2;
+    
+    // Cuerpo azul hielo
+    ctx.fillStyle = unit.color || '#E0F2FE';
+    ctx.beginPath();
+    ctx.roundRect(-halfW, -h, w, h, 7 * s);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    
+    // Orejas
+    ctx.fillStyle = unit.color;
+    ctx.beginPath();
+    ctx.moveTo(-10 * s, -h);
+    ctx.lineTo(-5 * s, -h - 8 * s);
+    ctx.lineTo(-1 * s, -h);
+    ctx.moveTo(1 * s, -h);
+    ctx.lineTo(5 * s, -h - 8 * s);
+    ctx.lineTo(10 * s, -h);
+    ctx.fill();
+    ctx.stroke();
+    
+    // Ojos
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(dir * 6 * s, -17 * s, 2.5 * s, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Indicador de inmunidad (escudo azul)
+    ctx.fillStyle = '#A5D6FF';
+    ctx.font = 'bold 10px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🛡️', 0, -h - 14);
+    
+    // Barra de vida
+    const barW = Math.max(22, 32 * s);
+    const pct = Math.max(0, unit.hp / unit.maxHp);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-barW / 2, -h - 22, barW, 5);
+    ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444';
+    ctx.fillRect(-barW / 2, -h - 22, barW * pct, 5);
+    
+    ctx.restore();
+    return;
+}
+
+// ✅ RENDERIZADO PERSONALIZADO: WINTERFLUFFY JUGUETE
+if (unit.id === 'wintefluffy_juguete') {
+    const s = unit.scale || 0.7;
+    const w = 28 * s;
+    const h = 28 * s;
+    const halfW = w / 2;
+    
+    // Cuerpo azul cielo
+    ctx.fillStyle = unit.color || '#BAE6FD';
+    ctx.beginPath();
+    ctx.roundRect(-halfW, -h, w, h, 7 * s);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    
+    // Orejas
+    ctx.fillStyle = unit.color;
+    ctx.beginPath();
+    ctx.moveTo(-8 * s, -h);
+    ctx.lineTo(-4 * s, -h - 7 * s);
+    ctx.lineTo(-1 * s, -h);
+    ctx.moveTo(1 * s, -h);
+    ctx.lineTo(4 * s, -h - 7 * s);
+    ctx.lineTo(8 * s, -h);
+    ctx.fill();
+    ctx.stroke();
+    
+    // Ojos
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(dir * 5 * s, -15 * s, 2 * s, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Bola de nieve en la mano
+    ctx.fillStyle = '#E0F2FE';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(dir * 12, -10, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    
+    // Indicador de inmunidad
+    ctx.fillStyle = '#A5D6FF';
+    ctx.font = 'bold 9px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🛡️❄️', 0, -h - 12);
+    
+    // Barra de vida
+    const barW = Math.max(20, 28 * s);
+    const pct = Math.max(0, unit.hp / unit.maxHp);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-barW / 2, -h - 20, barW, 4);
+    ctx.fillStyle = isAlly ? '#22c55e' : '#ef4444';
+    ctx.fillRect(-barW / 2, -h - 20, barW * pct, 4);
+    
+    ctx.restore();
+    return;
+}
+  
   // ✅ RENDERIZADO PERSONALIZADO: LOBITO MARATONERO
 if (unit.id === 'lobito_maratonero') {
     const s = unit.scale || 1.0;
@@ -2508,6 +3358,26 @@ if (victory && isCoilChaosStage && !saveData.completedSubchapters?.includes('coi
         }, 500);
     }
 }
+    // ✅ RECOMPENSA ESPECIAL: CHRISTMAS RAMPAGE 2026
+const isChristmasRampageStage = CHRISTMAS_RAMPAGE_2026_STAGES.some(s => s.stage === battle.stage?.stage && s.chapter === 'christmas_rampage_2026');
+if (victory && isChristmasRampageStage && battle.stage?.stage === 10 && !saveData.completedSubchapters?.includes('christmas_rampage_2026')) {
+    if (!saveData.completedSubchapters) saveData.completedSubchapters = [];
+    saveData.completedSubchapters.push('christmas_rampage_2026');
+    setTimeout(() => {
+        showModal('🎄 ¡CHRISTMAS RAMPAGE COMPLETADO!', 
+            '¡Has derrotado a Steelfang Claus y salvado la Navidad!\n\n' +
+            'Recompensa especial:\n' +
+            '🏆 Trofeo "Rueda de Resortes Dorada"\n' +
+            '🦌 Unidad secreta: Lobito Trineo Veloz\n' +
+            '🛎️ +1000 Cascabeles');
+        saveData.cascabeles += 1000;
+        if (!saveData.unlockedAllies.includes('lobito_trineo_veloz')) {
+            saveData.unlockedAllies.push('lobito_trineo_veloz');
+            saveData.unitLevels['lobito_trineo_veloz'] = 1;
+        }
+        persistSave();
+    }, 500);
+}
     
     // Desbloqueo de Capítulo 1
     if (stageKey === '0-10') { 
@@ -2653,7 +3523,18 @@ function battleLoop(now) {
   battle.clashBursts.forEach((cb) => { cb.life -= dt; }); battle.clashBursts = battle.clashBursts.filter((cb) => cb.life > 0);
   battle.blastZones.forEach((bz) => { bz.life -= dt; }); battle.blastZones = battle.blastZones.filter((bz) => bz.life > 0);
   battle.floatingTexts.forEach((ft) => { ft.y -= 24 * dt; ft.life -= dt; }); battle.floatingTexts = battle.floatingTexts.filter((ft) => ft.life > 0);
-  
+
+  // ✅ ACTUALIZAR COPOS DE NIEVE
+if (battle.snowflakes) {
+    battle.snowflakes.forEach(flake => {
+        flake.y += flake.speed * dt;
+        flake.x += Math.sin(battle.elapsed * 2 + flake.wobble) * 0.5;
+        if (flake.y > battle.logicalHeight) {
+            flake.y = -5;
+            flake.x = Math.random() * battle.logicalWidth;
+        }
+    });
+}
   updateBattleHUD(); renderBattle();
   if (battle.enemyBase.hp <= 0) { finishBattle(true); return; } if (battle.allyBase.hp <= 0) { finishBattle(false); return; }
   animFrameId = requestAnimationFrame(battleLoop);
@@ -2907,6 +3788,13 @@ function initEvents() {
     if (btnEnterCoil) {
         btnEnterCoil.onclick = () => startCoilChaosStage();
     }
+  const btnEnterChristmas = document.getElementById('btn-enter-christmas-rampage');
+if (btnEnterChristmas) {
+    btnEnterChristmas.onclick = () => {
+        if (!saveData.unlockedSubchapters?.includes('christmas_rampage_2026')) return;
+        startChristmasRampage2026();
+    };
+  }
 }
 
 // ✅ NUEVO: Funciones auxiliares (ponlas justo DESPUÉS de initEvents)
@@ -2945,6 +3833,13 @@ function startCoilChaosStage() {
     
     // Renderizamos la lista personalizada
     renderStagesList(); 
+}
+
+function startChristmasRampage2026() {
+    window.activeSubchapterMode = 'christmas_rampage_2026';
+    showScreen('screen-hub');
+    showHubSubpanel('panel-map');
+    renderStagesList();
 }
 
 // Función global para cerrar modal de rueda bronce
