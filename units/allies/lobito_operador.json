@@ -1,0 +1,23 @@
+{
+  "id": "lobito_operador",
+  "name": "Lobito Operador",
+  "subtitle": "\"Cubierta aérea solicitada\"",
+  "faction": "ALLY",
+  "category": "Legendary",
+  "rarity": "Legendary",
+  "color": "#374151",
+  "antiTraits": ["dark"],
+  "antiTraitBonus": { "dmgMultiplier": 1.5, "defenseMultiplier": 1.25 },
+  "operatorKit": {
+    "callDelaySeconds": 2.0,
+    "jetSpeedPx": 80,
+    "missileDamage": 50,
+    "missileInterval": 1.0,
+    "glockCritChance": 0.20,
+    "glockBaseDmg": 12,
+    "glockReload": 0.2
+  },
+  "stats": { "hp": 55, "atk": 0, "armor": 0, "resistance": 0.20, "speed": 3, "range": 15, "reload": 999, "dcd": 20.0, "cost": 500 },
+  "level10": { "hp": 280, "atk": 0 },
+  "description": "Legendario Anti-Oscuros. Inicialmente inofensivo, pero tras 2s invoca un Jet que recorre el carril lanzando misiles. Luego equipa Glock 17 permanentemente."
+}

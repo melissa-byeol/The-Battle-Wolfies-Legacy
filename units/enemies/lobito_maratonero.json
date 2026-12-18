@@ -1,0 +1,10 @@
+{
+  "id": "lobito_maratonero",
+  "name": "Lobito Maratonero",
+  "faction": "ENEMY",
+  "traits": [],
+  "color": "#F97316",
+  "chapter0Multiplier": 1.0,
+  "stats": { "hp": 60, "atk": 12, "armor": 0, "resistance": 0, "speed": 7, "range": 3, "reload": 0.4, "dcd": 8.0, "cost": 200 },
+  "description": "Ignora a todas las unidades aliadas. Su único objetivo es llegar a tu base y darle zarpazos cada 0.4s sin parar."
+}

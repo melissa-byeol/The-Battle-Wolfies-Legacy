@@ -1,0 +1,15 @@
+{
+  "id": "lobito_snowtrooper",
+  "name": "Lobito Snowtrooper",
+  "subtitle": "\"El frío nunca se detiene... hasta que recarga\"",
+  "faction": "ALLY",
+  "category": "Rare",
+  "rarity": "Rare",
+  "color": "#A5D6FF",
+  "magazine": { "capacity": 60, "reloadSeconds": 3.0 },
+  "chillOnHit": { "enabled": true, "durationSeconds": 2.0, "speedMultiplier": 0.6, "reloadMultiplier": 1.4 },
+  "projectile": { "type": "snowball", "speedPx": 480, "radius": 5, "color": "#E0F2FE" },
+  "stats": { "hp": 60, "atk": 4, "armor": 0, "resistance": 0.2, "speed": 3, "range": 20, "reload": 0.2, "dcd": 10.0, "cost": 400 },
+  "level10": { "hp": 240, "atk": 16 },
+  "description": "Artillero invernal con mag de 60 bolas. Aplica Chill (slow a Speed/Reload) al impactar. Tras vaciar su mag, recarga 3s."
+}
