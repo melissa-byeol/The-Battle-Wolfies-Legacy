@@ -334,6 +334,7 @@ const COIL_CHAOS_STAGES = [
         ]
     }
 }
+];
   // ✅ CHRISTMAS RAMPAGE 2026 - 10 ETAPAS (MOLDES BASE)
 const CHRISTMAS_RAMPAGE_2026_STAGES = [
     // ============================================
