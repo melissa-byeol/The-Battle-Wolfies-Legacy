@@ -350,7 +350,7 @@ const CHRISTMAS_RAMPAGE_2026_STAGES = [
         rewardCoins: 5000,
         replayCoins: 1500,
         firstClearExtras: { cascabeles: 100, normalWhistles: 3 },
-        enemyMultiplier: 0.8,
+        enemyMultiplier: 1.0,
         enemyBase: { hp: 800, maxHp: 800 },
         allyBase: { hp: 1500, maxHp: 1500 },
         fieldLimits: { maxEnemiesInField: 38, perUnitLimit: {} },
