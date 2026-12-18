@@ -3802,8 +3802,8 @@ if (btnEnterChristmas) {
 // ✅ NUEVO: Funciones auxiliares (ponlas justo DESPUÉS de initEvents)
 function updateSubchapterUI() {
     const subchapters = [
-        { id: 'coil_chaos', btnId: 'btn-enter-coil-chaos', label: 'COIL CHAOS' },
-        { id: 'christmas_rampage_2026', btnId: 'btn-enter-christmas-rampage', label: 'CHRISTMAS RAMPAGE 2026' }
+        { id: 'coil_chaos', btnId: 'btn-enter-coil-chaos' },
+        { id: 'christmas_rampage_2026', btnId: 'btn-enter-christmas-rampage' }
     ];
     
     subchapters.forEach(sub => {
