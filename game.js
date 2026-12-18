@@ -343,7 +343,7 @@ const CHRISTMAS_RAMPAGE_2026_STAGES = [
         name: 'Night Of Sleighs',
         theme: 'initiation_meadows_winter_night',
         trackKey: 'merry_but_fun',
-        arenaLengthStuds: 0, // ← RELLÉNAME
+        arenaLengthStuds: 150, // ← RELLÉNAME
         description: 'La nieve empieza... y el caos también!!, prepara tus unidades, que vienen los carreristas',
         rewardCoins: 5000,
         replayCoins: 1500,
