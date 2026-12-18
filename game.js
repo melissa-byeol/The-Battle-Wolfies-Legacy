@@ -251,6 +251,7 @@ trineo_wintefluffies: {
     description: 'Trineo navideño tirado por 2 Wintefluffies. Al destruirlo, libera 2 empujadores (melee) y 4 juguetones (ranged con Chill).'
 }
 }
+};
   
 const CHAPTER_0_STAGES = [
   { chapter: 0, stage: 1, name: 'Hello World', arenaLengthStuds: 40, description: 'Tu primera escaramuza en Initiation Meadows. Límite de 3 enemigos.', rewardCoins: 1000, replayCoins: 300, enemyMultiplier: 0.5, enemyBase: { hp: 250, maxHp: 250 }, allyBase: { hp: 250, maxHp: 250 }, fieldLimits: { maxEnemiesInField: 3, perUnitLimit: {} }, spawns: { mode: 'loop', interval: 5.0, unitId: 'lobito' } },
@@ -548,7 +549,6 @@ const CHRISTMAS_RAMPAGE_2026_STAGES = [
         spawns: { mode: 'pattern', loop: true, cycleDuration: 25.0, events: [] }
     }
 ];
-]
 // ✅ TALLER DE SANTA PAWS - CATÁLOGO Y CONFIGURACIÓN
 const SANTA_WORKSHOP_CATALOG = [
     { 
@@ -635,7 +635,7 @@ const defaultSave = () => ({
         adventClaimedDays: [], 
         mobileCompensationClaimed: false 
     },
-    unlockedSubchapters: ['coil_chaos'],
+    unlockedSubchapters: ['coil_chaos', 'christmas_rampage_2026'],
     completedSubchapters: [],
     cosmeticSkins: [], // Para guardar skins temporales/permanentes
     santaWorkshop: {
@@ -1085,12 +1085,12 @@ if (window.activeSubchapterMode === 'christmas_rampage_2026') {
 
         const multPct = Math.round((st.enemyMultiplier ?? (isSubchapterMode ? 1.0 : (activeChapter === 0 ? 0.5 : 1.0))) * 100);
         const multBadge = multPct > 50 ? ` • 🔥 ${multPct}% Stats` : '';
-
+        const stagePrefix = window.activeSubchapterMode === 'christmas_rampage_2026' ? 'CR' : 'CC';
         const card = document.createElement('div');
         card.className = 'stage-card';
         card.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>${isSubchapterMode ? `CC-${st.stage}: ${st.name}` : `Stage ${st.stage}: ${st.name}`}</strong>
+                <strong>${isSubchapterMode ? `${stagePrefix}-${st.stage}: ${st.name}` : `Stage ${st.stage}: ${st.name}`}</strong>
                 <span>${isCleared ? '✅ Superada' : isUnlocked ? '⚔️ Disponible' : '🔒 Bloqueada'}</span>
             </div>
             <p style="font-size:0.86rem;color:#94a3b8;">${st.description}</p>
@@ -3800,28 +3800,34 @@ if (btnEnterChristmas) {
 
 // ✅ NUEVO: Funciones auxiliares (ponlas justo DESPUÉS de initEvents)
 function updateSubchapterUI() {
-    const btn = document.getElementById('btn-enter-coil-chaos');
-    if (!btn) return;
+    const subchapters = [
+        { id: 'coil_chaos', btnId: 'btn-enter-coil-chaos', label: 'COIL CHAOS' },
+        { id: 'christmas_rampage_2026', btnId: 'btn-enter-christmas-rampage', label: 'CHRISTMAS RAMPAGE 2026' }
+    ];
     
-    const statusSpan = btn.querySelector('.sub-status');
-    const isUnlocked = saveData.unlockedSubchapters?.includes('coil_chaos') || true; 
-    const isCompleted = saveData.completedSubchapters?.includes('coil_chaos');
-
-    if (!isUnlocked) {
-        btn.classList.add('locked');
-        btn.classList.remove('completed');
-        btn.disabled = true;
-        statusSpan.textContent = 'Bloqueado';
-    } else if (!isCompleted) {
-        btn.classList.remove('locked', 'completed');
-        btn.disabled = false;
-        statusSpan.textContent = 'Explorar Sub-sector';
-    } else {
-        btn.classList.remove('locked');
-        btn.classList.add('completed');
-        btn.disabled = false;
-        statusSpan.textContent = 'Revivir Recuerdo';
-    }
+    subchapters.forEach(sub => {
+        const btn = document.getElementById(sub.btnId);
+        if (!btn) return;
+        const statusSpan = btn.querySelector('.sub-status');
+        const isUnlocked = saveData.unlockedSubchapters?.includes(sub.id);
+        const isCompleted = saveData.completedSubchapters?.includes(sub.id);
+        
+        if (!isUnlocked) {
+            btn.classList.add('locked');
+            btn.classList.remove('completed');
+            btn.disabled = true;
+            if (statusSpan) statusSpan.textContent = 'Bloqueado';
+        } else if (!isCompleted) {
+            btn.classList.remove('locked', 'completed');
+            btn.disabled = false;
+            if (statusSpan) statusSpan.textContent = 'Explorar Sub-sector';
+        } else {
+            btn.classList.remove('locked');
+            btn.classList.add('completed');
+            btn.disabled = false;
+            if (statusSpan) statusSpan.textContent = 'Revivir Recuerdo';
+        }
+    });
 }
 
 function startCoilChaosStage() {
