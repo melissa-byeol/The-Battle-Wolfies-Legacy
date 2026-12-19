@@ -1599,7 +1599,7 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
         unit.baseReload = unit.reload;
     }
 
-// --- TRINEO DE WINTERFLUFFIES (Con Death Animation) ---
+// --- TRINEO DE WINTERFLUFFIES (Último Aliento) ---
 if (unit.id === 'trineo_wintefluffies' && !unit.isStructure) {
     const contents = unit.trineoContents || {};
     
@@ -1607,7 +1607,7 @@ if (unit.id === 'trineo_wintefluffies' && !unit.isStructure) {
     if (typeof unit.deathAnimTimer === 'undefined') unit.deathAnimTimer = 0;
     if (typeof unit.hasReleased === 'undefined') unit.hasReleased = false;
     
-    // ✅ FASE DE ANIMACIÓN DE MUERTE
+    // ✅ FASE DE ANIMACIÓN DE MUERTE (Invulnerable mientras dura)
     if (unit.isDying) {
         unit.deathAnimTimer -= dt;
         
@@ -1616,8 +1616,24 @@ if (unit.id === 'trineo_wintefluffies' && !unit.isStructure) {
             addFloatingText(unit.x, unit.y - 50, '🛷 ¡LIBERANDO!', '#FBBF24', 0.3);
         }
         
-        // Cuando termina la animación, liberar pasajeros y morir
-        if (unit.deathAnimTimer <= 0 && !unit.hasReleased) {
+        // Cuando termina la animación, desaparecer definitivamente
+        if (unit.deathAnimTimer <= 0) {
+            unit.hp = 0;
+            setBattleLog('¡El Trineo de Wintefluffies desapareció tras liberar a sus pasajeros!');
+            addFloatingText(unit.x, unit.y - 60, '✨ TRINEO DESAPARECIDO', '#DC2626', 1.5);
+        }
+        
+        continue; // No hacer nada más mientras muere
+    }
+    
+    // ✅ DETECTAR SI LLEGÓ A 1 HP - INICIAR SECUENCIA DE ÚLTIMO ALIENTO
+    if (unit.hp <= 1 && !unit.isDying) {
+        unit.isDying = true;
+        unit.deathAnimTimer = 2.0; // 2 segundos de animación
+        unit.hp = 1; // Forzar a 1 HP
+        
+        // ✅ SOLTAR PASAJEROS ANTES DE DESAPARECER
+        if (!unit.hasReleased) {
             unit.hasReleased = true;
             
             // Spawnear empujadores (2 unidades melee)
@@ -1652,21 +1668,10 @@ if (unit.id === 'trineo_wintefluffies' && !unit.isStructure) {
                 }
             }
             
-            unit.hp = 0;
-            setBattleLog('¡El Trineo de Wintefluffies fue destruido y liberó a sus pasajeros!');
-            addFloatingText(unit.x, unit.y - 60, '💥 TRINEO DESTRUIDO', '#DC2626', 1.5);
+            addFloatingText(unit.x, unit.y - 70, '🛷 ¡PASAJEROS LIBERADOS!', '#FBBF24', 1.5);
+            setBattleLog('¡El Trineo de Wintefluffies liberó a sus pasajeros antes de desaparecer!');
         }
         
-        continue; // No hacer nada más mientras muere
-    }
-    
-    // ✅ DETECTAR SI LLEGÓ A 1 HP - INICIAR ANIMACIÓN DE MUERTE
-    if (unit.hp <= 1 && !unit.isDying) {
-        unit.isDying = true;
-        unit.deathAnimTimer = 1.5; // 1.5 segundos de animación
-        unit.hp = 1; // Forzar a 1 HP
-        addFloatingText(unit.x, unit.y - 60, '🛷 ¡TRINEO DAÑADO!', '#DC2626', 1.5);
-        setBattleLog('¡El Trineo de Wintefluffies está liberando a sus pasajeros!');
         continue;
     }
     
@@ -2053,7 +2058,7 @@ if (unit.id === 'trineo_wintefluffies' && !unit.isStructure) {
           continue;
         }
 
-       // --- MINI-TANQUE DEXTROYER (Caballo de Troya con Death Animation) ---
+      // --- MINI-TANQUE DEXTROYER (Último Aliento) ---
 if (unit.id === 'mini_tanque_dextroyer' && !unit.isStructure) {
     const kit = unit.dextroyerKit || {};
     if (typeof unit.volleyTimer === 'undefined') unit.volleyTimer = 0;
@@ -2062,6 +2067,7 @@ if (unit.id === 'mini_tanque_dextroyer' && !unit.isStructure) {
     if (typeof unit.destroyed === 'undefined') unit.destroyed = false;
     if (typeof unit.isDying === 'undefined') unit.isDying = false;
     if (typeof unit.deathAnimTimer === 'undefined') unit.deathAnimTimer = 0;
+    if (typeof unit.hasReleasedCrew === 'undefined') unit.hasReleasedCrew = false;
 
     if (unit.destroyed) continue;
 
@@ -2078,21 +2084,6 @@ if (unit.id === 'mini_tanque_dextroyer' && !unit.isStructure) {
         if (unit.deathAnimTimer <= 0) {
             unit.destroyed = true;
             unit.hp = 0;
-            
-            // Desbandada: invocar tripulación voladora
-            const onDestroy = kit.onDestroySpawns || [];
-            for (const sp of onDestroy) {
-                const crewDef = unit.crewTemplates?.[sp.unitId] || FALLBACK_UNITS.allies?.[sp.unitId];
-                if (crewDef) {
-                    for (let i = 0; i < sp.count; i++) {
-                        const crewStats = getAllyStatsAtLevel(sp.unitId, unit.unitLevel);
-                        const flyingUnit = createUnitInstance(crewDef, crewStats, 'ALLY', 
-                            unit.x + (Math.random() - 0.5) * 60, unit.y - 20, unit.unitLevel);
-                        flyingUnit.isAirborne = true;
-                        battle.allies.push(flyingUnit);
-                    }
-                }
-            }
             
             // Explosión final AoE
             const expDmg = (kit.finalExplosionBaseDmg || 100) + (unit.unitLevel - 1) * 35;
@@ -2112,13 +2103,32 @@ if (unit.id === 'mini_tanque_dextroyer' && !unit.isStructure) {
         continue; // No hacer nada más mientras muere
     }
 
-    // ✅ DETECTAR SI LLEGÓ A 1 HP - INICIAR ANIMACIÓN DE MUERTE
+    // ✅ DETECTAR SI LLEGÓ A 1 HP - INICIAR SECUENCIA DE ÚLTIMO ALIENTO
     if (unit.hp <= 1 && !unit.isDying) {
         unit.isDying = true;
-        unit.deathAnimTimer = 2.0; // 2 segundos de animación
+        unit.deathAnimTimer = 2.5; // 2.5 segundos de animación
         unit.hp = 1; // Forzar a 1 HP para que no muera accidentalmente
-        addFloatingText(unit.x, unit.y - 60, '⚠️ ¡SISTEMAS CRÍTICOS!', '#EF4444', 1.5);
-        setBattleLog('¡El Mini-Tanque Dextroyer está en estado crítico!');
+        
+        // ✅ SOLTAR TRIPULACIÓN ANTES DE EXPLOTAR
+        if (!unit.hasReleasedCrew) {
+            unit.hasReleasedCrew = true;
+            const onDestroy = kit.onDestroySpawns || [];
+            for (const sp of onDestroy) {
+                const crewDef = unit.crewTemplates?.[sp.unitId] || FALLBACK_UNITS.allies?.[sp.unitId];
+                if (crewDef) {
+                    for (let i = 0; i < sp.count; i++) {
+                        const crewStats = getAllyStatsAtLevel(sp.unitId, unit.unitLevel);
+                        const flyingUnit = createUnitInstance(crewDef, crewStats, 'ALLY', 
+                            unit.x + (Math.random() - 0.5) * 60, unit.y - 20, unit.unitLevel);
+                        flyingUnit.isAirborne = true;
+                        battle.allies.push(flyingUnit);
+                    }
+                }
+            }
+            addFloatingText(unit.x, unit.y - 70, '🚁 ¡TRIPULACIÓN DESPLEGADA!', '#FBBF24', 1.5);
+            setBattleLog('¡El Mini-Tanque Dextroyer desplegó su tripulación antes de autodestruirse!');
+        }
+        
         continue;
     }
 
