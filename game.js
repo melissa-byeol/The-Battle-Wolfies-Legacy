@@ -1339,8 +1339,11 @@ function handleOnKillEvents(attacker, target) {
     }
 }
 function applyDamageToUnit(attacker, target, rawDamage, textColor = '#38bdf8', suffix = '') {
-    if (!target || target.hp <= 0) return 0; 
+    // ✅ NUEVO: Ignorar daño si la unidad está en animación de muerte
+    if (target?.isDying) return 0;
     
+    if (!target || target.hp <= 0) return 0;
+  
     const wasAlive = target.hp > 0; 
     recordMasteryDamage(attacker, rawDamage);
 
@@ -1596,54 +1599,81 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
         unit.baseReload = unit.reload;
     }
 
-      // --- TRINEO DE WINTERFLUFFIES (Estructura Móvil) ---
+// --- TRINEO DE WINTERFLUFFIES (Con Death Animation) ---
 if (unit.id === 'trineo_wintefluffies' && !unit.isStructure) {
     const contents = unit.trineoContents || {};
     
-    // Movimiento hacia la base aliada
-    const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
-    if (distToBase > 20) { // Se detiene cerca de la base
-        unit.x += dir * unit.speed * SPEED_TO_PX * dt;
-    }
+    if (typeof unit.isDying === 'undefined') unit.isDying = false;
+    if (typeof unit.deathAnimTimer === 'undefined') unit.deathAnimTimer = 0;
+    if (typeof unit.hasReleased === 'undefined') unit.hasReleased = false;
     
-    // Verificar si el trineo fue destruido
-    if (unit.hp <= 0 && !unit.hasReleased) {
-        unit.hasReleased = true;
+    // ✅ FASE DE ANIMACIÓN DE MUERTE
+    if (unit.isDying) {
+        unit.deathAnimTimer -= dt;
         
-        // Spawnear empujadores (2 unidades melee)
-        const empujadoresCfg = contents.empujadores;
-        if (empujadoresCfg) {
-            for (let i = 0; i < empujadoresCfg.count; i++) {
-                const offsetX = (i - (empujadoresCfg.count - 1) / 2) * 24;
-                const spawnX = Math.max(battle.allyBaseX + 20, Math.min(battle.enemyBaseX - 20, unit.x + offsetX));
-                const empDef = unitDB.enemies[empujadoresCfg.unitId] || FALLBACK_UNITS.enemies[empujadoresCfg.unitId];
-                if (empDef) {
-                    const empStats = { ...empDef.stats };
-                    const empInstance = createUnitInstance(empDef, empStats, 'ENEMY', spawnX, 1);
-                    battle.enemies.push(empInstance);
-                    addFloatingText(spawnX, battle.laneY - 50, '🏃 ¡Empujador liberado!', '#E0F2FE', 0.8);
+        // Efecto visual: parpadeo dorado
+        if (Math.floor(unit.deathAnimTimer * 8) % 2 === 0) {
+            addFloatingText(unit.x, unit.y - 50, '🛷 ¡LIBERANDO!', '#FBBF24', 0.3);
+        }
+        
+        // Cuando termina la animación, liberar pasajeros y morir
+        if (unit.deathAnimTimer <= 0 && !unit.hasReleased) {
+            unit.hasReleased = true;
+            
+            // Spawnear empujadores (2 unidades melee)
+            const empujadoresCfg = contents.empujadores;
+            if (empujadoresCfg) {
+                for (let i = 0; i < empujadoresCfg.count; i++) {
+                    const offsetX = (i - (empujadoresCfg.count - 1) / 2) * 24;
+                    const spawnX = Math.max(battle.allyBaseX + 20, Math.min(battle.enemyBaseX - 20, unit.x + offsetX));
+                    const empDef = unitDB.enemies[empujadoresCfg.unitId] || FALLBACK_UNITS.enemies[empujadoresCfg.unitId];
+                    if (empDef) {
+                        const empStats = { ...empDef.stats };
+                        const empInstance = createUnitInstance(empDef, empStats, 'ENEMY', spawnX, 1);
+                        battle.enemies.push(empInstance);
+                        addFloatingText(spawnX, battle.laneY - 50, '🏃 ¡Empujador liberado!', '#E0F2FE', 0.8);
+                    }
                 }
             }
+            
+            // Spawnear juguetones (4 unidades ranged con Chill)
+            const juguetonesCfg = contents.juguetones;
+            if (juguetonesCfg) {
+                for (let i = 0; i < juguetonesCfg.count; i++) {
+                    const offsetX = (i - (juguetonesCfg.count - 1) / 2) * 18;
+                    const spawnX = Math.max(battle.allyBaseX + 20, Math.min(battle.enemyBaseX - 20, unit.x + offsetX));
+                    const jugDef = unitDB.enemies[juguetonesCfg.unitId] || FALLBACK_UNITS.enemies[juguetonesCfg.unitId];
+                    if (jugDef) {
+                        const jugStats = { ...jugDef.stats };
+                        const jugInstance = createUnitInstance(jugDef, jugStats, 'ENEMY', spawnX, 1);
+                        battle.enemies.push(jugInstance);
+                        addFloatingText(spawnX, battle.laneY - 40, '❄️ ¡Juguetón liberado!', '#BAE6FD', 0.8);
+                    }
+                }
+            }
+            
+            unit.hp = 0;
+            setBattleLog('¡El Trineo de Wintefluffies fue destruido y liberó a sus pasajeros!');
+            addFloatingText(unit.x, unit.y - 60, '💥 TRINEO DESTRUIDO', '#DC2626', 1.5);
         }
         
-// Spawnear juguetones (4 unidades ranged con Chill)
-const juguetonesCfg = contents.juguetones;
-if (juguetonesCfg) {
-    for (let i = 0; i < juguetonesCfg.count; i++) {
-        const offsetX = (i - (juguetonesCfg.count - 1) / 2) * 18;
-        const spawnX = Math.max(battle.allyBaseX + 20, Math.min(battle.enemyBaseX - 20, unit.x + offsetX));
-        const jugDef = unitDB.enemies[juguetonesCfg.unitId] || FALLBACK_UNITS.enemies[juguetonesCfg.unitId];
-        if (jugDef) {
-            const jugStats = { ...jugDef.stats };
-            const jugInstance = createUnitInstance(jugDef, jugStats, 'ENEMY', spawnX, 1);
-            battle.enemies.push(jugInstance);
-            addFloatingText(spawnX, battle.laneY - 40, '❄️ ¡Juguetón liberado!', '#BAE6FD', 0.8); // ✅ Texto corregido
-        }
+        continue; // No hacer nada más mientras muere
     }
-}
-        
-        setBattleLog('¡El Trineo de Wintefluffies fue destruido y liberó a sus pasajeros!');
-        addFloatingText(unit.x, unit.y - 60, '💥 TRINEO DESTRUIDO', '#DC2626', 1.5);
+    
+    // ✅ DETECTAR SI LLEGÓ A 1 HP - INICIAR ANIMACIÓN DE MUERTE
+    if (unit.hp <= 1 && !unit.isDying) {
+        unit.isDying = true;
+        unit.deathAnimTimer = 1.5; // 1.5 segundos de animación
+        unit.hp = 1; // Forzar a 1 HP
+        addFloatingText(unit.x, unit.y - 60, '🛷 ¡TRINEO DAÑADO!', '#DC2626', 1.5);
+        setBattleLog('¡El Trineo de Wintefluffies está liberando a sus pasajeros!');
+        continue;
+    }
+    
+    // Movimiento normal hacia la base aliada
+    const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+    if (distToBase > 20) {
+        unit.x += dir * unit.speed * SPEED_TO_PX * dt;
     }
     
     continue; // Saltar lógica general
@@ -2023,84 +2053,147 @@ if (juguetonesCfg) {
           continue;
         }
 
-        // --- MINI-TANQUE DEXTROYER ---
-        if (unit.id === 'mini_tanque_dextroyer' && !unit.isStructure) {
-            const kit = unit.dextroyerKit || {};
-            if (typeof unit.volleyTimer === 'undefined') unit.volleyTimer = 0;
-            if (typeof unit.volleyCount === 'undefined') unit.volleyCount = 0;
-            if (typeof unit.lowHpTimer === 'undefined') unit.lowHpTimer = 0;
-            if (typeof unit.destroyed === 'undefined') unit.destroyed = false;
-            if (unit.destroyed) continue;
+       // --- MINI-TANQUE DEXTROYER (Caballo de Troya con Death Animation) ---
+if (unit.id === 'mini_tanque_dextroyer' && !unit.isStructure) {
+    const kit = unit.dextroyerKit || {};
+    if (typeof unit.volleyTimer === 'undefined') unit.volleyTimer = 0;
+    if (typeof unit.volleyCount === 'undefined') unit.volleyCount = 0;
+    if (typeof unit.lowHpTimer === 'undefined') unit.lowHpTimer = 0;
+    if (typeof unit.destroyed === 'undefined') unit.destroyed = false;
+    if (typeof unit.isDying === 'undefined') unit.isDying = false;
+    if (typeof unit.deathAnimTimer === 'undefined') unit.deathAnimTimer = 0;
 
-            const detectionRangePx = (kit.detectionRangeStuds || 30) * RANGE_TO_PX;
-            let enemyInSight = false;
-            for (const foe of opposingUnits) { if (foe.hp > 0 && Math.abs(foe.x - unit.x) <= detectionRangePx) { enemyInSight = true; break; } }
-            if (!enemyInSight) {
-                const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
-                if (distToBase <= detectionRangePx + 40) enemyInSight = true;
-            }
-            if (enemyInSight) {
-                unit.volleyTimer += dt;
-                if (unit.volleyTimer >= (kit.volleyInterval || 8.0)) {
-                    unit.volleyTimer = 0; unit.volleyCount += 1;
-                    const zones = kit.volleyZones || [];
-                    for (const zone of zones) {
-                        const midStud = ((zone.minStuds || 0) + (zone.maxStuds || 10)) * 0.5;
-                        const targetX = unit.x + (isAlly ? 1 : -1) * midStud * STUD_TO_PX;
-                        battle.projectiles.push({
-                            x: unit.x, y: unit.y - 24, startX: unit.x, targetX,
-                            dir: isAlly ? 1 : -1, speedPx: 300, radius: 8, color: '#78350F',
-                            damage: unit.atk * 0.8, isHeal: false, hitsBase: false,
-                            isAoE: true, aoeRadiusPx: ((zone.maxStuds - zone.minStuds) * 0.5 + 2) * STUD_TO_PX,
-                            attackerInstanceId: unit.instanceId, isAlly
-                        });
-                    }
-                    if (unit.volleyCount % (kit.everyVolleys || 2) === 0) {
-                        const spawns = kit.volleySpawns || [];
-                        for (const sp of spawns) {
-                            const crewDef = unit.crewTemplates?.[sp.unitId] || FALLBACK_UNITS.allies?.[sp.unitId];
-                            if (crewDef) {
-                                for (let i = 0; i < sp.count; i++) {
-                                    const offsetX = (i - (sp.count - 1) / 2) * 24;
-                                    const crewStats = getAllyStatsAtLevel(sp.unitId, unit.unitLevel);
-                                    battle.allies.push(createUnitInstance(crewDef, crewStats, 'ALLY', unit.x + offsetX, unit.unitLevel));
-                                }
-                            }
-                        }
-                    }
-                }
-            } else { unit.x += dir * unit.speed * SPEED_TO_PX * dt; }
+    if (unit.destroyed) continue;
 
-            if (unit.hp <= unit.maxHp * (kit.lowHpRatio || 0.25)) {
-                unit.lowHpTimer += dt;
-                if (unit.lowHpTimer >= (kit.lowHpInterval || 1.6)) {
-                    unit.lowHpTimer = 0;
-                    if (Math.random() < (kit.lowHpGrenadeChance || 0.55)) {
-                        const grenadeX = unit.x + (isAlly ? 1 : -1) * (6 + Math.random() * 14) * STUD_TO_PX;
-                        battle.projectiles.push({
-                            x: unit.x, y: unit.y - 24, startX: unit.x, targetX: grenadeX,
-                            dir: isAlly ? 1 : -1, speedPx: 200, radius: 6, color: '#EA580C',
-                            damage: unit.atk * 0.4, isHeal: false, hitsBase: false,
-                            isAoE: true, aoeRadiusPx: 3 * STUD_TO_PX, fuseDelay: 0.5,
-                            attackerInstanceId: unit.instanceId, isAlly
-                        });
-                    }
-                    const pool = kit.lowHpSpawnPool || [];
-                    const totalW = pool.reduce((acc, p) => acc + p.weight, 0) || 1;
-                    let r = Math.random() * totalW;
-                    let chosenId = pool[0]?.unitId || 'cachorrito_obrero';
-                    for (const p of pool) { r -= p.weight; if (r <= 0) { chosenId = p.unitId; break; } }
-                    const crewDef = unit.crewTemplates?.[chosenId] || FALLBACK_UNITS.allies?.[chosenId];
-                    if (crewDef) {
-                        const crewStats = getAllyStatsAtLevel(chosenId, unit.unitLevel);
-                        const flyingUnit = createUnitInstance(crewDef, crewStats, 'ALLY', unit.x, unit.y - 24, unit.unitLevel);
+    // ✅ FASE DE ANIMACIÓN DE MUERTE (Invulnerable mientras dura)
+    if (unit.isDying) {
+        unit.deathAnimTimer -= dt;
+        
+        // Efecto visual: parpadeo rojo
+        if (Math.floor(unit.deathAnimTimer * 10) % 2 === 0) {
+            addFloatingText(unit.x, unit.y - 50, '💥 ¡CRÍTICO!', '#EF4444', 0.3);
+        }
+        
+        // Cuando termina la animación, explotar definitivamente
+        if (unit.deathAnimTimer <= 0) {
+            unit.destroyed = true;
+            unit.hp = 0;
+            
+            // Desbandada: invocar tripulación voladora
+            const onDestroy = kit.onDestroySpawns || [];
+            for (const sp of onDestroy) {
+                const crewDef = unit.crewTemplates?.[sp.unitId] || FALLBACK_UNITS.allies?.[sp.unitId];
+                if (crewDef) {
+                    for (let i = 0; i < sp.count; i++) {
+                        const crewStats = getAllyStatsAtLevel(sp.unitId, unit.unitLevel);
+                        const flyingUnit = createUnitInstance(crewDef, crewStats, 'ALLY', 
+                            unit.x + (Math.random() - 0.5) * 60, unit.y - 20, unit.unitLevel);
                         flyingUnit.isAirborne = true;
                         battle.allies.push(flyingUnit);
                     }
                 }
             }
-            continue;
+            
+            // Explosión final AoE
+            const expDmg = (kit.finalExplosionBaseDmg || 100) + (unit.unitLevel - 1) * 35;
+            const expRadius = (kit.finalExplosionRadiusStuds || 6) * STUD_TO_PX;
+            battle.blastZones.push({ x1: unit.x - expRadius, x2: unit.x + expRadius, y: unit.y - 12, color: '#EF4444', life: 0.6 });
+            
+            for (const foe of battle.enemies) {
+                if (foe.hp > 0 && Math.abs(foe.x - unit.x) <= expRadius) {
+                    applyDamageToUnit(unit, foe, expDmg, '#FBBF24', ' EXPLOSIÓN FINAL');
+                }
+            }
+            
+            addFloatingText(unit.x, unit.y - 60, '💥 ¡BOOM!', '#EF4444', 2.0);
+            setBattleLog('¡El Mini-Tanque Dextroyer explotó en su último aliento!');
         }
+        
+        continue; // No hacer nada más mientras muere
+    }
+
+    // ✅ DETECTAR SI LLEGÓ A 1 HP - INICIAR ANIMACIÓN DE MUERTE
+    if (unit.hp <= 1 && !unit.isDying) {
+        unit.isDying = true;
+        unit.deathAnimTimer = 2.0; // 2 segundos de animación
+        unit.hp = 1; // Forzar a 1 HP para que no muera accidentalmente
+        addFloatingText(unit.x, unit.y - 60, '⚠️ ¡SISTEMAS CRÍTICOS!', '#EF4444', 1.5);
+        setBattleLog('¡El Mini-Tanque Dextroyer está en estado crítico!');
+        continue;
+    }
+
+    // --- LÓGICA NORMAL DE ATAQUE (solo si NO está muriendo) ---
+    const detectionRangePx = (kit.detectionRangeStuds || 30) * RANGE_TO_PX;
+    let enemyInSight = false;
+    for (const foe of opposingUnits) { if (foe.hp > 0 && Math.abs(foe.x - unit.x) <= detectionRangePx) { enemyInSight = true; break; } }
+    if (!enemyInSight) {
+        const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+        if (distToBase <= detectionRangePx + 40) enemyInSight = true;
+    }
+    
+    if (enemyInSight) {
+        unit.volleyTimer += dt;
+        if (unit.volleyTimer >= (kit.volleyInterval || 8.0)) {
+            unit.volleyTimer = 0; unit.volleyCount += 1;
+            const zones = kit.volleyZones || [];
+            for (const zone of zones) {
+                const midStud = ((zone.minStuds || 0) + (zone.maxStuds || 10)) * 0.5;
+                const targetX = unit.x + (isAlly ? 1 : -1) * midStud * STUD_TO_PX;
+                battle.projectiles.push({
+                    x: unit.x, y: unit.y - 24, startX: unit.x, targetX,
+                    dir: isAlly ? 1 : -1, speedPx: 300, radius: 8, color: '#78350F',
+                    damage: unit.atk * 0.8, isHeal: false, hitsBase: false,
+                    isAoE: true, aoeRadiusPx: ((zone.maxStuds - zone.minStuds) * 0.5 + 2) * STUD_TO_PX,
+                    attackerInstanceId: unit.instanceId, isAlly
+                });
+            }
+            if (unit.volleyCount % (kit.everyVolleys || 2) === 0) {
+                const spawns = kit.volleySpawns || [];
+                for (const sp of spawns) {
+                    const crewDef = unit.crewTemplates?.[sp.unitId] || FALLBACK_UNITS.allies?.[sp.unitId];
+                    if (crewDef) {
+                        for (let i = 0; i < sp.count; i++) {
+                            const offsetX = (i - (sp.count - 1) / 2) * 24;
+                            const crewStats = getAllyStatsAtLevel(sp.unitId, unit.unitLevel);
+                            battle.allies.push(createUnitInstance(crewDef, crewStats, 'ALLY', unit.x + offsetX, unit.unitLevel));
+                        }
+                    }
+                }
+            }
+        }
+    } else { unit.x += dir * unit.speed * SPEED_TO_PX * dt; }
+    
+    if (unit.hp <= unit.maxHp * (kit.lowHpRatio || 0.25)) {
+        unit.lowHpTimer += dt;
+        if (unit.lowHpTimer >= (kit.lowHpInterval || 1.6)) {
+            unit.lowHpTimer = 0;
+            if (Math.random() < (kit.lowHpGrenadeChance || 0.55)) {
+                const grenadeX = unit.x + (isAlly ? 1 : -1) * (6 + Math.random() * 14) * STUD_TO_PX;
+                battle.projectiles.push({
+                    x: unit.x, y: unit.y - 24, startX: unit.x, targetX: grenadeX,
+                    dir: isAlly ? 1 : -1, speedPx: 200, radius: 6, color: '#EA580C',
+                    damage: unit.atk * 0.4, isHeal: false, hitsBase: false,
+                    isAoE: true, aoeRadiusPx: 3 * STUD_TO_PX, fuseDelay: 0.5,
+                    attackerInstanceId: unit.instanceId, isAlly
+                });
+            }
+            const pool = kit.lowHpSpawnPool || [];
+            const totalW = pool.reduce((acc, p) => acc + p.weight, 0) || 1;
+            let r = Math.random() * totalW;
+            let chosenId = pool[0]?.unitId || 'cachorrito_obrero';
+            for (const p of pool) { r -= p.weight; if (r <= 0) { chosenId = p.unitId; break; } }
+            const crewDef = unit.crewTemplates?.[chosenId] || FALLBACK_UNITS.allies?.[chosenId];
+            if (crewDef) {
+                const crewStats = getAllyStatsAtLevel(chosenId, unit.unitLevel);
+                const flyingUnit = createUnitInstance(crewDef, crewStats, 'ALLY', unit.x, unit.y - 24, unit.unitLevel);
+                flyingUnit.isAirborne = true;
+                battle.allies.push(flyingUnit);
+            }
+        }
+    }
+    
+    continue;
+}
 
         // --- LOBITO OPERADOR ---
         if (unit.id === 'lobito_operador' && !unit.isStructure) {
@@ -3480,42 +3573,6 @@ function battleLoop(now) {
   updateFactionUnits(battle.allies, battle.enemies, battle.enemyBase, battle.enemyBaseX, true, dt); 
   updateFactionUnits(battle.enemies, battle.allies, battle.allyBase, battle.allyBaseX, false, dt);
   updateProjectiles(dt); updateAirSlashes(dt); updateElfGifts(dt);
-  
-  // ✅ PROCESAR EXPLOSIÓN DEL TANK ANTES DE FILTRAR LOS MUERTOS
-  for (const u of battle.allies) {
-    if (u.id === 'mini_tanque_dextroyer' && u.hp <= 0 && !u.destroyed) {
-        u.destroyed = true;
-        const kit = u.dextroyerKit || {};
-        
-        // Desbandada: invocar tripulación voladora
-        const onDestroy = kit.onDestroySpawns || [];
-        for (const sp of onDestroy) {
-            const crewDef = u.crewTemplates?.[sp.unitId] || FALLBACK_UNITS.allies?.[sp.unitId];
-            if (crewDef) {
-                for (let i = 0; i < sp.count; i++) {
-                    const crewStats = getAllyStatsAtLevel(sp.unitId, u.unitLevel);
-                    const flyingUnit = createUnitInstance(crewDef, crewStats, 'ALLY', 
-                        u.x + (Math.random() - 0.5) * 60, u.y - 20, u.unitLevel);
-                    flyingUnit.isAirborne = true;
-                    battle.allies.push(flyingUnit);
-                }
-            }
-        }
-        
-        // Explosión final AoE
-        const expDmg = (kit.finalExplosionBaseDmg || 100) + (u.unitLevel - 1) * 35;
-        const expRadius = (kit.finalExplosionRadiusStuds || 6) * STUD_TO_PX;
-        battle.blastZones.push({ x1: u.x - expRadius, x2: u.x + expRadius, y: u.y - 12, color: '#EF4444', life: 0.6 });
-        
-        // Aplicar daño a enemigos cercanos
-        for (const foe of battle.enemies) {
-            if (foe.hp > 0 && Math.abs(foe.x - u.x) <= expRadius) {
-                applyDamageToUnit(u, foe, expDmg, '#FBBF24', ' EXPLOSIÓN FINAL');
-            }
-        }
-        addFloatingText(u.x, u.y - 44, '💥 BOOM!', '#EF4444', 1.5);
-    }
-  }
 
   // AHORA SÍ FILTRAMOS LOS MUERTOS (el tanque ya fue marcado como destroyed y explotó)
   battle.allies = battle.allies.filter((u) => u.hp > 0 || u.destroyed); 
