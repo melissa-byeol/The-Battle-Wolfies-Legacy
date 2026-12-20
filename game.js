@@ -3585,7 +3585,7 @@ function battleLoop(now) {
   updateProjectiles(dt); updateAirSlashes(dt); updateElfGifts(dt);
 
   // AHORA SÍ FILTRAMOS LOS MUERTOS (el tanque ya fue marcado como destroyed y explotó)
-  battle.allies = battle.allies.filter((u) => u.hp > 0 || u.destroyed); 
+  battle.allies = battle.allies.filter((u) => u.hp > 0);
   battle.enemies = battle.enemies.filter((u) => u.hp > 0);
   
   battle.dashTrails.forEach((tr) => { tr.life -= dt; }); battle.dashTrails = battle.dashTrails.filter((tr) => tr.life > 0);
