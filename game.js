@@ -250,12 +250,12 @@ trineo_wintefluffies: {
     icons: { ...DEFAULT_STAT_ICONS },
     description: 'Trineo navideño tirado por 2 Wintefluffies. Al destruirlo, libera 2 empujadores (melee) y 4 juguetones (ranged con Chill).'
 },
-  cachorro_jugador_hockey: {
+cachorro_jugador_hockey: {
     id: 'cachorro_jugador_hockey',
     name: 'Cachorro Jugador de Hockey',
     faction: 'ENEMY',
     traits: ['winter'],
-    color: '#F97316', // Naranja de equipo de hockey
+    color: '#F97316',
     scale: 0.9,
     chapter0Multiplier: 1.0,
     immunities: { stun: false, knockback: true, freeze: true },
@@ -288,7 +288,7 @@ trineo_wintefluffies: {
         cost: 0 
     },
     icons: { ...DEFAULT_STAT_ICONS },
-    description: 'Este lobito es un jugador bastante optimista, pero también un tanto vulnerable... aunque esa vulnerabilidad logró manifestarla en forma de venganza, venganza sorprendentemente más fuerte que la de sus dos ídolos: Norman y Viking, personajes de otro universo.'
+    description: 'Este lobito es un jugador bastante optimista, aunque también un tanto vulnerable... aunque esa vulnerabilidad logró manifestarla en forma de venganza, venganza sorprendentemente más fuerte que la de sus dos ídolos: Norman y Viking, personajes de otro universo.'
 }
 }
 };
@@ -647,6 +647,7 @@ const SANTA_WORKSHOP_CATALOG = [
     }
 ];
 const OPERATOR_SCREAM_SFX = 'units-sfx/operator_wolfy_scream.mp3';
+const HOCKEY_ENRAGE_SFX = 'units-sfx/cachorrito_jugador_de_hockey_enrage.mp3'; // ✅ NUEVO: Audio de enrage fraternal
 const SAVE_KEY = 'battle_wolfies_save_v8';
 const defaultShopUpgrades = () => ({ strongerGeneratorLevel: 0, bagCapacityLevel: 0, budgetBoostLevel: 0, ballistaTower: false, investorGenerator: false, hammerTower: false, nextGenGenerator: false });
 const defaultUnitLevels = () => ({
@@ -1569,6 +1570,37 @@ if (p.isJet) {
     const reachedTarget = p.dir === 1 ? p.x >= p.targetX : p.x <= p.targetX;
     if (!reachedTarget) continue;
 
+    // ✅ EFECTO VISUAL: DISCO DE VENGANZA (estela dorada épica)
+if (p.isRevengeDisc) {
+    ctx.save();
+    ctx.globalAlpha = 0.8;
+    const revengeGrad = ctx.createRadialGradient(p.x, p.renderY, 3, p.x, p.renderY, 18);
+    revengeGrad.addColorStop(0, '#FEF3C7');
+    revengeGrad.addColorStop(0.4, '#FBBF24');
+    revengeGrad.addColorStop(0.7, '#F59E0B');
+    revengeGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    ctx.fillStyle = revengeGrad;
+    ctx.beginPath();
+    ctx.arc(p.x - p.dir * 10, p.renderY, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+// ✅ EFECTO VISUAL: DISCO ENRAGE (estela de fuego roja)
+if (p.isHockeyPuck && p.isEnraged && !p.isRevengeDisc) {
+    ctx.save();
+    ctx.globalAlpha = 0.6;
+    const fireGrad = ctx.createRadialGradient(p.x, p.renderY, 2, p.x, p.renderY, 12);
+    fireGrad.addColorStop(0, '#FBBF24');
+    fireGrad.addColorStop(0.5, '#EF4444');
+    fireGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+    ctx.fillStyle = fireGrad;
+    ctx.beginPath();
+    ctx.arc(p.x - p.dir * 8, p.renderY, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+    
     if (p.isHeal) {
       p.done = true;
       const targetList = p.isAlly ? battle.allies : battle.enemies;
@@ -1719,6 +1751,165 @@ if (unit.id === 'trineo_wintefluffies' && !unit.isStructure) {
             }
             continue;
         }
+
+// --- CACHORRO JUGADOR DE HOCKEY (Venganza Acumulativa + Enrage) ---
+if (unit.id === 'cachorro_jugador_hockey' && !unit.isStructure) {
+    const kit = unit.hockeyKit || {};
+    
+    // Inicializar estados
+    if (typeof unit.isEnraged === 'undefined') unit.isEnraged = false;
+    if (typeof unit.revengeDiscsFired === 'undefined') unit.revengeDiscsFired = 0;
+    if (typeof unit.lastKnownDeadSiblings === 'undefined') unit.lastKnownDeadSiblings = 0;
+    if (typeof unit.originalReload === 'undefined') unit.originalReload = unit.reload;
+    if (typeof unit.originalSpeed === 'undefined') unit.originalSpeed = unit.speed;
+    if (typeof unit.revengeQueue === 'undefined') unit.revengeQueue = 0;
+    
+    // ✅ DETECTAR NUEVOS HERMANOS MUERTOS (acumulativo)
+    const deadSiblings = battle.enemies.filter(e => 
+        e.id === 'cachorro_jugador_hockey' && 
+        e.hp <= 0 && 
+        e.instanceId !== unit.instanceId
+    ).length;
+    
+    const newDeaths = deadSiblings - unit.lastKnownDeadSiblings;
+    
+    if (newDeaths > 0) {
+        unit.lastKnownDeadSiblings = deadSiblings;
+        unit.revengeQueue += newDeaths;
+        
+        // Activar enrage si no lo estaba
+        if (!unit.isEnraged) {
+            unit.isEnraged = true;
+            unit.reload = unit.originalReload * (kit.enrageReloadMultiplier || 0.6);
+            unit.speed = unit.originalSpeed + (kit.enrageSpeedBonus || 3);
+            
+            // ✅ REPRODUCIR AUDIO DE ENRAGE
+            if (audioEnabled && typeof HOCKEY_ENRAGE_SFX !== 'undefined') {
+                const enrageSfx = new Audio(HOCKEY_ENRAGE_SFX);
+                enrageSfx.volume = 0.6;
+                enrageSfx.play().catch(() => {});
+            }
+            
+            addFloatingText(unit.x, unit.y - 75, '🔥 ¡ENRAGE!', '#EF4444', 1.5);
+            setBattleLog(`¡${unit.name} entra en enrage permanente!`);
+        }
+        
+        addFloatingText(unit.x, unit.y - 60, `🏒 ¡${newDeaths} hermano(s) caído(s)!`, '#FBBF24', 1.2);
+    }
+    
+    // ✅ LANZAR DISCOS DE VENGANZA EN COLA (1 por frame hasta vaciar la cola)
+    if (unit.revengeQueue > 0) {
+        let target = null;
+        let closestDist = Infinity;
+        for (const foe of opposingUnits) {
+            if (foe.hp <= 0 || foe.isStructure) continue;
+            const dist = Math.abs(foe.x - unit.x);
+            if (dist < closestDist) {
+                closestDist = dist;
+                target = foe;
+            }
+        }
+        
+        const targetX = target ? target.x : opposingBaseX;
+        const revengeDmg = unit.atk * (kit.revengeDiscDamageMultiplier || 2.0);
+        
+        battle.projectiles.push({
+            x: unit.x + dir * 14,
+            y: unit.y - 16,
+            startX: unit.x + dir * 14,
+            targetX: targetX,
+            dir: dir,
+            speedPx: kit.revengeDiscSpeed || 800,
+            radius: 8,
+            color: kit.revengeDiscColor || '#FBBF24',
+            damage: revengeDmg,
+            isAlly: !isAlly,
+            attackerInstanceId: unit.instanceId,
+            targetInstanceId: target ? target.instanceId : null,
+            hitsBase: !target,
+            isRevengeDisc: true,
+            knockbackOnHit: { enabled: true, distancePx: 24 }
+        });
+        
+        unit.revengeQueue--;
+        unit.revengeDiscsFired++;
+        
+        if (unit.revengeQueue === 0) {
+            setBattleLog(`¡${unit.name} disparó ${unit.revengeDiscsFired} disco(s) de venganza en total!`);
+        }
+        
+        continue; // Saltar ataque normal este frame
+    }
+    
+    // ✅ MOVIMIENTO (patinaje constante)
+    const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+    if (distToBase > 30) {
+        unit.x += dir * unit.speed * SPEED_TO_PX * dt;
+    }
+    
+    // ✅ ATAQUE NORMAL (solo si no está lanzando venganza)
+    unit.attackTimer = (unit.attackTimer || unit.reload) - dt;
+    
+    if (unit.attackTimer <= 0) {
+        // Rango NORMAL (15 studs), NO infinito
+        const rangePx = (kit.normalRange || 15) * RANGE_TO_PX;
+        
+        let target = null;
+        let closestDist = Infinity;
+        for (const foe of opposingUnits) {
+            if (foe.hp <= 0 || foe.isStructure) continue;
+            const dist = Math.abs(foe.x - unit.x);
+            if (dist <= rangePx && dist < closestDist) {
+                closestDist = dist;
+                target = foe;
+            }
+        }
+        
+        if (!target) {
+            const distToBasePx = Math.abs(opposingBaseX - unit.x);
+            if (distToBasePx <= rangePx) {
+                target = { x: opposingBaseX, y: battle.laneY, instanceId: 'base' };
+            }
+        }
+        
+        if (target) {
+            const projSpeed = kit.normalProjectileSpeed || 400;
+            const projDamage = unit.isEnraged 
+                ? unit.atk * (kit.enrageDamageMultiplier || 1.5) 
+                : unit.atk;
+            const projColor = unit.isEnraged 
+                ? (kit.enrageProjectileColor || '#EF4444') 
+                : (kit.normalProjectileColor || '#1E293B');
+            
+            battle.projectiles.push({
+                x: unit.x + dir * 14,
+                y: unit.y - 16,
+                startX: unit.x + dir * 14,
+                targetX: target.x,
+                dir: dir,
+                speedPx: projSpeed,
+                radius: unit.isEnraged ? 7 : 6,
+                color: projColor,
+                damage: projDamage,
+                isAlly: !isAlly,
+                attackerInstanceId: unit.instanceId,
+                targetInstanceId: target.instanceId === 'base' ? null : target.instanceId,
+                hitsBase: target.instanceId === 'base',
+                isHockeyPuck: true,
+                isEnraged: unit.isEnraged,
+                knockbackOnHit: unit.isEnraged ? { enabled: true, distancePx: 18 } : null
+            });
+            
+            unit.attackTimer = unit.reload;
+            
+            if (unit.isEnraged) {
+                addFloatingText(unit.x, unit.y - 40, '🏒 ¡DISCO EN FUEGO!', '#EF4444', 0.5);
+            }
+        }
+    }
+    
+    continue;
+}
 
         // --- LOBITO ESPADACHÍN DUAL (Enemigo con Combo de 3 Fases) ---
         if (unit.id === 'lobito_espadachin_dual' && !unit.isStructure) {
