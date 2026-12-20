@@ -249,6 +249,46 @@ trineo_wintefluffies: {
     },
     icons: { ...DEFAULT_STAT_ICONS },
     description: 'Trineo navideño tirado por 2 Wintefluffies. Al destruirlo, libera 2 empujadores (melee) y 4 juguetones (ranged con Chill).'
+},
+  cachorro_jugador_hockey: {
+    id: 'cachorro_jugador_hockey',
+    name: 'Cachorro Jugador de Hockey',
+    faction: 'ENEMY',
+    traits: ['winter'],
+    color: '#F97316', // Naranja de equipo de hockey
+    scale: 0.9,
+    chapter0Multiplier: 1.0,
+    immunities: { stun: false, knockback: true, freeze: true },
+    knockbackImmune: true,
+    chillImmune: true,
+    hockeyKit: {
+        // ✅ DISCO DE VENGANZA (one-shot al morir hermano)
+        revengeDiscSpeed: 800,
+        revengeDiscDamageMultiplier: 2.0,
+        revengeDiscColor: '#FBBF24',
+        // ✅ ENRAGE PERMANENTE
+        enrageDamageMultiplier: 1.5,
+        enrageReloadMultiplier: 0.6,
+        enrageSpeedBonus: 3,
+        enrageProjectileColor: '#EF4444',
+        // Stats normales
+        normalProjectileSpeed: 400,
+        normalRange: 15,
+        normalProjectileColor: '#1E293B'
+    },
+    stats: { 
+        hp: 120, 
+        atk: 18, 
+        armor: 5, 
+        resistance: 0.1, 
+        speed: 5, 
+        range: 15, 
+        reload: 2.5, 
+        dcd: 12.0, 
+        cost: 0 
+    },
+    icons: { ...DEFAULT_STAT_ICONS },
+    description: 'Este lobito es un jugador bastante optimista, pero también un tanto vulnerable... aunque esa vulnerabilidad logró manifestarla en forma de venganza, venganza sorprendentemente más fuerte que la de sus dos ídolos: Norman y Viking, personajes de otro universo.'
 }
 }
 };
