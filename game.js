@@ -1283,7 +1283,7 @@ function createUnitInstance(def, stats, faction, startX, unitLevel = 1) {
     traits: def.traits || [], antiTraits: def.antiTraits || [], antiTraitBonus: def.antiTraitBonus || { dmgMultiplier: 1.5, defenseMultiplier: 1.25 }, traitlessIncomingDamageMultiplier: def.traitlessIncomingDamageMultiplier ?? 1.0,
     antiZombieMode: def.antiZombieMode || null, cannotBecomeZombie: Boolean(def.cannotBecomeZombie), color: def.color, beltColor: def.beltColor || null, spotsColor: def.spotsColor || null, scale: def.scale || 1.0, walkStyle: def.walkStyle || 'normal',
     projectile: def.projectile || null, stunOnHit: def.stunOnHit || null, aoeStuds: def.aoeStuds || null, daggerDashSkill, attackCountSinceDash: initialDashCharge, lowHpBurstSkill: def.lowHpBurstSkill || null, hasTriggeredLowHpBurst: false,
-    steelfangKit: def.steelfangKit || null, lilSteelfangKit: def.lilSteelfangKit || null, dextroyerKit: def.dextroyerKit || null, skaterRecoilSkill: def.skaterRecoilSkill || null, dynamicReload: def.dynamicReload || null, trickJumpSkill: def.trickJumpSkill || null, burstHealSkill: def.burstHealSkill || null, manualHealSkill: def.manualHealSkill || null,
+    steelfangKit: def.steelfangKit || null, lilSteelfangKit: def.lilSteelfangKit || null, dextroyerKit: def.dextroyerKit || null, trineoContents: def.trineoContents || null,  skaterRecoilSkill: def.skaterRecoilSkill || null, dynamicReload: def.dynamicReload || null, trickJumpSkill: def.trickJumpSkill || null, burstHealSkill: def.burstHealSkill || null, manualHealSkill: def.manualHealSkill || null,
     structureDamageMultiplier: def.structureDamageMultiplier || 1, baseDamageMultiplier: def.baseDamageMultiplier || 1, comboStep: 0, completedCombos: 0, restTimer: 0, hasEnraged: false,
     immunities: { stun: Boolean(def.immunities?.stun), knockback: Boolean(def.immunities?.knockback || def.knockbackImmune), freeze: Boolean(def.immunities?.freeze) }, knockbackImmune: Boolean(def.knockbackImmune || def.immunities?.knockback),
     knockbackOnHit: def.knockbackOnHit || null, batFrenzyVsKnockbackImmune: def.batFrenzyVsKnockbackImmune || null, frenzyTargetId: null, stunTimer: 0, weakenTimer: 0, biograftAnimTimer: 0,
@@ -1600,88 +1600,64 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
     }
 
 // --- TRINEO DE WINTERFLUFFIES (Último Aliento) ---
+// --- TRINEO DE WINTERFLUFFIES (Liberación Inmediata) ---
 if (unit.id === 'trineo_wintefluffies' && !unit.isStructure) {
     const contents = unit.trineoContents || {};
     
-    if (typeof unit.isDying === 'undefined') unit.isDying = false;
-    if (typeof unit.deathAnimTimer === 'undefined') unit.deathAnimTimer = 0;
-    if (typeof unit.hasReleased === 'undefined') unit.hasReleased = false;
+    // Si ya liberó, simplemente continuar (para que el filtro lo elimine en el siguiente frame)
+    if (unit.hasReleased) continue;
     
-    // ✅ FASE DE ANIMACIÓN DE MUERTE (Invulnerable mientras dura)
-    if (unit.isDying) {
-        unit.deathAnimTimer -= dt;
+    // ✅ SI LLEGÓ A 1 HP O MENOS: LIBERAR INMEDIATAMENTE
+    if (unit.hp <= 1) {
+        unit.hasReleased = true;
+        unit.hp = 0; // Marcar como muerto
         
-        // Efecto visual: parpadeo dorado
-        if (Math.floor(unit.deathAnimTimer * 8) % 2 === 0) {
-            addFloatingText(unit.x, unit.y - 50, '🛷 ¡LIBERANDO!', '#FBBF24', 0.3);
-        }
-        
-        // Cuando termina la animación, desaparecer definitivamente
-        if (unit.deathAnimTimer <= 0) {
-            unit.hp = 0;
-            setBattleLog('¡El Trineo de Wintefluffies desapareció tras liberar a sus pasajeros!');
-            addFloatingText(unit.x, unit.y - 60, '✨ TRINEO DESAPARECIDO', '#DC2626', 1.5);
-        }
-        
-        continue; // No hacer nada más mientras muere
-    }
-    
-    // ✅ DETECTAR SI LLEGÓ A 1 HP - INICIAR SECUENCIA DE ÚLTIMO ALIENTO
-    if (unit.hp <= 1 && !unit.isDying) {
-        unit.isDying = true;
-        unit.deathAnimTimer = 2.0; // 2 segundos de animación
-        unit.hp = 1; // Forzar a 1 HP
-        
-        // ✅ SOLTAR PASAJEROS ANTES DE DESAPARECER
-        if (!unit.hasReleased) {
-            unit.hasReleased = true;
-            
-            // Spawnear empujadores (2 unidades melee)
-            const empujadoresCfg = contents.empujadores;
-            if (empujadoresCfg) {
-                for (let i = 0; i < empujadoresCfg.count; i++) {
-                    const offsetX = (i - (empujadoresCfg.count - 1) / 2) * 24;
-                    const spawnX = Math.max(battle.allyBaseX + 20, Math.min(battle.enemyBaseX - 20, unit.x + offsetX));
-                    const empDef = unitDB.enemies[empujadoresCfg.unitId] || FALLBACK_UNITS.enemies[empujadoresCfg.unitId];
-                    if (empDef) {
-                        const empStats = { ...empDef.stats };
-                        const empInstance = createUnitInstance(empDef, empStats, 'ENEMY', spawnX, 1);
-                        battle.enemies.push(empInstance);
-                        addFloatingText(spawnX, battle.laneY - 50, '🏃 ¡Empujador liberado!', '#E0F2FE', 0.8);
-                    }
+        // Spawnear empujadores (2 unidades melee)
+        const empujadoresCfg = contents.empujadores;
+        if (empujadoresCfg) {
+            for (let i = 0; i < empujadoresCfg.count; i++) {
+                const offsetX = (i - (empujadoresCfg.count - 1) / 2) * 24;
+                const spawnX = Math.max(battle.allyBaseX + 20, Math.min(battle.enemyBaseX - 20, unit.x + offsetX));
+                const empDef = unitDB.enemies[empujadoresCfg.unitId] || FALLBACK_UNITS.enemies[empujadoresCfg.unitId];
+                if (empDef) {
+                    const empStats = { ...empDef.stats };
+                    const empInstance = createUnitInstance(empDef, empStats, 'ENEMY', spawnX, 1);
+                    battle.enemies.push(empInstance);
+                    addFloatingText(spawnX, battle.laneY - 50, '🏃 ¡Empujador liberado!', '#E0F2FE', 0.8);
                 }
             }
-            
-            // Spawnear juguetones (4 unidades ranged con Chill)
-            const juguetonesCfg = contents.juguetones;
-            if (juguetonesCfg) {
-                for (let i = 0; i < juguetonesCfg.count; i++) {
-                    const offsetX = (i - (juguetonesCfg.count - 1) / 2) * 18;
-                    const spawnX = Math.max(battle.allyBaseX + 20, Math.min(battle.enemyBaseX - 20, unit.x + offsetX));
-                    const jugDef = unitDB.enemies[juguetonesCfg.unitId] || FALLBACK_UNITS.enemies[juguetonesCfg.unitId];
-                    if (jugDef) {
-                        const jugStats = { ...jugDef.stats };
-                        const jugInstance = createUnitInstance(jugDef, jugStats, 'ENEMY', spawnX, 1);
-                        battle.enemies.push(jugInstance);
-                        addFloatingText(spawnX, battle.laneY - 40, '❄️ ¡Juguetón liberado!', '#BAE6FD', 0.8);
-                    }
+        }
+        
+        // Spawnear juguetones (4 unidades ranged con Chill)
+        const juguetonesCfg = contents.juguetones;
+        if (juguetonesCfg) {
+            for (let i = 0; i < juguetonesCfg.count; i++) {
+                const offsetX = (i - (juguetonesCfg.count - 1) / 2) * 18;
+                const spawnX = Math.max(battle.allyBaseX + 20, Math.min(battle.enemyBaseX - 20, unit.x + offsetX));
+                const jugDef = unitDB.enemies[juguetonesCfg.unitId] || FALLBACK_UNITS.enemies[juguetonesCfg.unitId];
+                if (jugDef) {
+                    const jugStats = { ...jugDef.stats };
+                    const jugInstance = createUnitInstance(jugDef, jugStats, 'ENEMY', spawnX, 1);
+                    battle.enemies.push(jugInstance);
+                    addFloatingText(spawnX, battle.laneY - 40, '❄️ ¡Juguetón liberado!', '#BAE6FD', 0.8);
                 }
             }
-            
-            addFloatingText(unit.x, unit.y - 70, '🛷 ¡PASAJEROS LIBERADOS!', '#FBBF24', 1.5);
-            setBattleLog('¡El Trineo de Wintefluffies liberó a sus pasajeros antes de desaparecer!');
         }
+        
+        // ✅ MENSAJES MEJORADOS PARA LA LIBERACIÓN
+        setBattleLog('¡El Trineo de Wintefluffies se rompió y sus pequeñines salieron disparados!');
+        addFloatingText(unit.x, unit.y - 60, '🐾 ¡PEQUEÑINES LIBERADOS!', '#FBBF24', 1.5);
         
         continue;
     }
     
-    // Movimiento normal hacia la base aliada
+    // Movimiento normal hacia la base aliada (solo si HP > 1)
     const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
     if (distToBase > 20) {
         unit.x += dir * unit.speed * SPEED_TO_PX * dt;
     }
     
-    continue; // Saltar lógica general
+    continue;
 }
       
         // --- LOBITO MARATONERO (Ignora enemigos, solo ataca base) ---
@@ -3586,7 +3562,7 @@ function battleLoop(now) {
 
   // AHORA SÍ FILTRAMOS LOS MUERTOS (el tanque ya fue marcado como destroyed y explotó)
   battle.allies = battle.allies.filter((u) => u.hp > 0);
-  battle.enemies = battle.enemies.filter((u) => u.hp > 0);
+ battle.enemies = battle.enemies.filter((u) => u.hp > 0 || u.hasReleased);
   
   battle.dashTrails.forEach((tr) => { tr.life -= dt; }); battle.dashTrails = battle.dashTrails.filter((tr) => tr.life > 0);
   battle.clashBursts.forEach((cb) => { cb.life -= dt; }); battle.clashBursts = battle.clashBursts.filter((cb) => cb.life > 0);
