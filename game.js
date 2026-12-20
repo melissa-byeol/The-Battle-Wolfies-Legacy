@@ -85,7 +85,8 @@ const UNIT_PATHS = {
     lobito_maratonero: 'units/enemies/lobito_maratonero.json',
     wintefluffy_empujador: 'units/enemies/wintefluffy_empujador.json',
     wintefluffy_jugueton: 'units/enemies/wintefluffy_jugueton.json',
-    trineo_wintefluffies: 'units/enemies/trineo_wintefluffies.json'
+    trineo_wintefluffies: 'units/enemies/trineo_wintefluffies.json',
+    cachorro_jugador_hockey: 'units/enemies/cachorro_jugador_hockey.json'
   }
 };
 const FALLBACK_UNITS = {
@@ -320,7 +321,7 @@ const COIL_CHAOS_STAGES = [
     stage: 1,
     name: 'Into The Canyon',
     theme: 'urban_canyon_noon', // Ciudad de edificios altos, mediodía nublado
-    trackKey: 'coil_chaos_stage',
+    trackKey: 'on_the_streets',
     
     arenaLengthStuds: 120,
     description: 'El cañón urbano bajo un cielo nublado. La primera prueba del Caos de Bobinas: una marea de enemigos que no deja de rodar hacia tu base.',
@@ -339,7 +340,7 @@ const COIL_CHAOS_STAGES = [
     fieldLimits: {
         maxEnemiesInField: 12,
         perUnitLimit: {
-            lobito_basico: 4,
+            lobito: 4,
             lobito_obrero: 3,
             cachorrito_travieso: 4,
             lobito_espadachin: 2,
@@ -353,10 +354,10 @@ const COIL_CHAOS_STAGES = [
         cycleDuration: 18.0,
         events: [
             // Oleada inicial de reconocimiento
-            { at: 2.0, unitId: 'lobito_basico', count: 1 },
-            { at: 3.5, unitId: 'lobito_basico', count: 1 },
-            { at: 5.0, unitId: 'lobito_basico', count: 1 },
-            { at: 6.5, unitId: 'lobito_basico', count: 1 },
+            { at: 2.0, unitId: 'lobito', count: 1 },
+            { at: 3.5, unitId: 'lobito', count: 1 },
+            { at: 5.0, unitId: 'lobito', count: 1 },
+            { at: 6.5, unitId: 'lobito', count: 1 },
             
             // Refuerzos de infraestructura
             { at: 8.0, unitId: 'lobito_obrero', count: 1, logMsg: '🔨 ¡Obreros enemigos avanzando!' },
@@ -371,6 +372,56 @@ const COIL_CHAOS_STAGES = [
             { at: 14.5, unitId: 'lobito_espadachin', count: 1, logMsg: '⚔️ ¡Espadachín enemigo!' },
             { at: 15.5, unitId: 'lobito_espadachin', count: 1 },
             { at: 17.0, unitId: 'lobito_patinador', count: 1, logMsg: '🛹 ¡Patinador entra en escena!' }
+        ]
+    }
+},
+    {
+    chapter: 'coil_chaos',
+    stage: 2,
+    name: 'Anger Grunts',
+    theme: 'urban_canyon_noon', // Ciudad de edificios altos, mediodía nublado
+    trackKey: 'on_the_streets',
+    
+    arenaLengthStuds: 120,
+    description: 'Este callejón no parece tener ganas de siquiera saludarte. Prepara tus unidades para esta carrera en descenso... ¡Y Mantén La Calma!',
+    
+    rewardCoins: 6000,
+    replayCoins: 2000,
+    firstClearExtras: { 
+        normalWhistles: 3 
+    },
+    
+    enemyMultiplier: 1.0, // Stats al 100% como pediste
+    enemyBase: { hp: 1000, maxHp: 1000 },
+    allyBase: { hp: 1800, maxHp: 1800 }, 
+    
+    fieldLimits: {
+        maxEnemiesInField: 20,
+        perUnitLimit: {
+          lobito_ragefuel: 3,
+          lobito_constructor: 2
+        }
+    },
+    
+    spawns: {
+        mode: 'pattern',
+        loop: true,
+        cycleDuration: 26.0,
+        events: [
+          { at: 3.0, unitId: 'lobito_patinador', count: 1},
+          { at: 4.0, unitId: 'lobito_patinador', count: 1},
+          { at: 5.0, unitId: 'lobito_patinador', count: 1},
+          { at: 7.0, unitId: 'lobito_ragefuel', count: 1, logMsg: 'Lobito Rafgefuel regresa... y no se ve muy contento'},
+          { at: 10.0, unitId: 'lobito_patinador', count: 1},
+          { at: 12.0, unitId: 'lobito_obrero', count: 1},
+          { at: 13.0, unitId: 'lobito_obrero', count: 1},
+          { at: 15.0, unitId: 'lobito_constructor', count: 1, logMsg: '¡¡LLEGA UNA VERSIÓN DE ELITE!! estos son mas duros y construyen paredes permanentes y que se mejoran lentamente'},
+          { at: 16.5, unitId: 'lobito_ragefuel', count: 1},
+          { at: 17.5, unitId: 'lobito_espadachin', count: 1},
+          { at: 18.75, unitId: 'lobito_espadachin', count: 1},
+          { at: 20.0, unitId: 'lobito_espadachin', count: 1},
+          { at: 23.0, unitId: 'lobito_patinador', count: 1},
+          { at: 25.0, unitId: 'lobito_patinador', count: 1}
         ]
     }
 }
