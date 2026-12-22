@@ -450,6 +450,43 @@ const COIL_CHAOS_STAGES = [
           { at: 25.0, unitId: 'lobito_patinador', count: 1}
         ]
     }
+},
+  {
+    chapter: 'coil_chaos',
+    stage: 99, // Número de prueba
+    name: 'Constructor Test Arena',
+    theme: 'urban_canyon_noon',
+    trackKey: 'coil_chaos_stage',
+    arenaLengthStuds: 140, // Arena larga para ver las mecánicas
+    description: 'Etapa de prueba: Constructor con paredes permanentes + sinergia con Obreros',
+    rewardCoins: 5000,
+    replayCoins: 1500,
+    enemyMultiplier: 1.0,
+    enemyBase: { hp: 1200, maxHp: 1200 },
+    allyBase: { hp: 2000, maxHp: 2000 },
+    fieldLimits: {
+        maxEnemiesInField: 25,
+        perUnitLimit: {
+            lobito_constructor: 3, // 3 Constructores para probar
+            lobito_obrero: 6      // 6 Obreros para ver la sinergia
+        }
+    },
+    spawns: {
+        mode: 'pattern',
+        loop: true,
+        cycleDuration: 20.0,
+        events: [
+            // ✅ CONSTRUCTORES (aparecen temprano para construir paredes)
+            { at: 2.0, unitId: 'lobito_constructor', count: 1, logMsg: '🔨 ¡Lobito Constructor entra en escena! Construirá una Pared Reforzable permanente.' },
+            { at: 8.0, unitId: 'lobito_constructor', count: 1, logMsg: '🔨 ¡Segundo Constructor! Más paredes permanentes.' },
+            { at: 14.0, unitId: 'lobito_constructor', count: 1, logMsg: '🔨 ¡Tercer Constructor! La fortaleza se fortalece.' },
+            
+            // ✅ OBREROS (aparecen después para reparar/reforzar paredes)
+            { at: 5.0, unitId: 'lobito_obrero', count: 2, logMsg: '👷 ¡Obreros enemigos! Reparan/refuerzan las paredes al pasar.' },
+            { at: 10.0, unitId: 'lobito_obrero', count: 2 },
+            { at: 15.0, unitId: 'lobito_obrero', count: 2 }
+        ]
+    }
 }
 ];
   // ✅ CHRISTMAS RAMPAGE 2026 - 10 ETAPAS (MOLDES BASE)
