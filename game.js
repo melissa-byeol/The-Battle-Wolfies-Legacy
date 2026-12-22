@@ -1559,11 +1559,158 @@ function handleSpawns(dt) {
   if (sp.mode === 'pattern') { battle.cycleTimer += dt; sp.events.forEach((ev, idx) => { const alreadyDone = battle.triggeredInCycle.has(idx) || battle.permanentlyTriggered.has(idx); if (!alreadyDone && battle.cycleTimer >= ev.at) { battle.triggeredInCycle.add(idx); if (ev.spawnOnce) battle.permanentlyTriggered.add(idx); const count = ev.count || 1; for (let i = 0; i < count; i++) spawnEnemy(ev.unitId, { dialogue: i === 0 ? ev.dialogue : null, shout: i === 0 ? ev.shout : null, logMsg: i === 0 ? ev.logMsg : null }); } }); if (sp.loop && battle.cycleTimer >= sp.cycleDuration) { battle.cycleTimer -= sp.cycleDuration; battle.triggeredInCycle.clear(); } }
 }
 function tryConstructWall(builder) {
-  if (!builder.wallSkill) return; const isEnemy = builder.faction === 'ENEMY'; const sameSideList = isEnemy ? battle.enemies : battle.allies; const hasActiveWall = sameSideList.some((u) => u.isStructure && u.ownerInstanceId === builder.instanceId && u.hp > 0); if (hasActiveWall) return;
-  if (isEnemy && battle.enemies.length >= battle.stage.fieldLimits.maxEnemiesInField) return;
-  const wallHp = Math.round(builder.maxHp * builder.wallSkill.hpMultiplier * 10) / 10; const dir = isEnemy ? -1 : 1;
-  sameSideList.push({ instanceId: `wall_${Math.random().toString(36).slice(2, 9)}`, ownerInstanceId: builder.instanceId, id: builder.wallSkill.wallId, name: builder.wallSkill.wallName, faction: builder.faction, unitLevel: 1, isBoss: false, isLilBoss: false, traits: [], antiTraits: [], color: '#94A3B8', scale: 1.0, walkStyle: 'normal', projectile: null, stunOnHit: null, aoeStuds: null, daggerDashSkill: null, attackCountSinceDash: 0, lowHpBurstSkill: null, hasTriggeredLowHpBurst: false, steelfangKit: null, lilSteelfangKit: null, skaterRecoilSkill: null, dynamicReload: null, trickJumpSkill: null, burstHealSkill: null, manualHealSkill: null, structureDamageMultiplier: 1, baseDamageMultiplier: 1, comboStep: 0, completedCombos: 0, restTimer: 0, hasEnraged: false, immunities: { stun: true, knockback: true, freeze: true }, knockbackImmune: true, knockbackOnHit: null, batFrenzyVsKnockbackImmune: null, frenzyTargetId: null, stunTimer: 0, isStructure: true, x: builder.x + dir * 22, y: battle.laneY, hp: wallHp, maxHp: wallHp, atk: 0, armor: 0, resistance: 0, speed: 0, range: 0, reload: 999, attackTimer: 999, wallSkill: null, attackCountSinceWall: 0, ttl: builder.wallSkill.durationSeconds });
-  addFloatingText(builder.x + dir * 22, battle.laneY - 46, `🧱 Pared (${wallHp} HP)`, '#F59E0B'); setBattleLog(`${builder.name} (${builder.faction === 'ALLY' ? 'Aliado' : 'Enemigo'}) levantó una Pared de Concreto por 11s!`);
+    if (!builder.wallSkill) return;
+    const isEnemy = builder.faction === 'ENEMY';
+    const sameSideList = isEnemy ? battle.enemies : battle.allies;
+    const hasActiveWall = sameSideList.some((u) => u.isStructure && u.ownerInstanceId === builder.instanceId && u.hp > 0);
+    if (hasActiveWall) return;
+    if (isEnemy && battle.enemies.length >= battle.stage.fieldLimits.maxEnemiesInField) return;
+    
+    const dir = isEnemy ? -1 : 1;
+    
+    // ✅ LOBITO CONSTRUCTOR: PARED REFORZABLE PERMANENTE
+    if (builder.id === 'lobito_constructor') {
+        const wallHp = 200; // HP inicial fijo
+        
+        sameSideList.push({
+            instanceId: `wall_perm_${Math.random().toString(36).slice(2, 9)}`,
+            ownerInstanceId: builder.instanceId,
+            id: 'pared_reforzable',
+            name: 'Pared Reforzable',
+            faction: builder.faction,
+            unitLevel: 1,
+            isBoss: false,
+            isLilBoss: false,
+            traits: [],
+            antiTraits: [],
+            color: '#D97706', // Amarillo oscuro industrial
+            scale: 1.0,
+            walkStyle: 'normal',
+            projectile: null,
+            stunOnHit: null,
+            aoeStuds: null,
+            daggerDashSkill: null,
+            attackCountSinceDash: 0,
+            lowHpBurstSkill: null,
+            hasTriggeredLowHpBurst: false,
+            steelfangKit: null,
+            lilSteelfangKit: null,
+            skaterRecoilSkill: null,
+            dynamicReload: null,
+            trickJumpSkill: null,
+            burstHealSkill: null,
+            manualHealSkill: null,
+            structureDamageMultiplier: 1,
+            baseDamageMultiplier: 1,
+            comboStep: 0,
+            completedCombos: 0,
+            restTimer: 0,
+            hasEnraged: false,
+            // ✅ OMNI-INMUNIDAD A EFECTOS DE ESTADO
+            immunities: { 
+                stun: true, 
+                knockback: true, 
+                freeze: true,
+                burn: true,
+                chill: true,
+                weaken: true,
+                curse: true,
+                regen: true,
+                buff: true
+            },
+            knockbackImmune: true,
+            chillImmune: true,
+            knockbackOnHit: null,
+            batFrenzyVsKnockbackImmune: null,
+            frenzyTargetId: null,
+            stunTimer: 0,
+            weakenTimer: 0,
+            isStructure: true,
+            isPermanentWall: true, // ✅ MARCADOR ESPECIAL
+            x: builder.x + dir * 22,
+            y: battle.laneY,
+            hp: wallHp,
+            maxHp: wallHp,
+            atk: 0,
+            armor: 0,
+            resistance: 0,
+            speed: 0,
+            range: 0,
+            reload: 999,
+            attackTimer: 999,
+            wallSkill: null,
+            attackCountSinceWall: 0,
+            ttl: null, // ✅ NULL = PERMANENTE
+            // ✅ CAPS DE REFORZAMIENTO
+            maxReinforcedHp: 800,
+            maxReinforcedArmor: 15
+        });
+        
+        addFloatingText(builder.x + dir * 22, battle.laneY - 46, `🧱 ¡PARED REFORZABLE! (${wallHp} HP)`, '#F59E0B', 1.2);
+        setBattleLog(`${builder.name} levantó una Pared Reforzable permanente!`);
+        return;
+    }
+    
+    // ✅ LOBITO OBRERO NORMAL: PARED TEMPORAL (código original)
+    const wallHp = Math.round(builder.maxHp * builder.wallSkill.hpMultiplier * 10) / 10;
+    sameSideList.push({
+        instanceId: `wall_${Math.random().toString(36).slice(2, 9)}`,
+        ownerInstanceId: builder.instanceId,
+        id: builder.wallSkill.wallId,
+        name: builder.wallSkill.wallName,
+        faction: builder.faction,
+        unitLevel: 1,
+        isBoss: false,
+        isLilBoss: false,
+        traits: [],
+        antiTraits: [],
+        color: '#94A3B8',
+        scale: 1.0,
+        walkStyle: 'normal',
+        projectile: null,
+        stunOnHit: null,
+        aoeStuds: null,
+        daggerDashSkill: null,
+        attackCountSinceDash: 0,
+        lowHpBurstSkill: null,
+        hasTriggeredLowHpBurst: false,
+        steelfangKit: null,
+        lilSteelfangKit: null,
+        skaterRecoilSkill: null,
+        dynamicReload: null,
+        trickJumpSkill: null,
+        burstHealSkill: null,
+        manualHealSkill: null,
+        structureDamageMultiplier: 1,
+        baseDamageMultiplier: 1,
+        comboStep: 0,
+        completedCombos: 0,
+        restTimer: 0,
+        hasEnraged: false,
+        immunities: { stun: true, knockback: true, freeze: true },
+        knockbackImmune: true,
+        knockbackOnHit: null,
+        batFrenzyVsKnockbackImmune: null,
+        frenzyTargetId: null,
+        stunTimer: 0,
+        isStructure: true,
+        x: builder.x + dir * 22,
+        y: battle.laneY,
+        hp: wallHp,
+        maxHp: wallHp,
+        atk: 0,
+        armor: 0,
+        resistance: 0,
+        speed: 0,
+        range: 0,
+        reload: 999,
+        attackTimer: 999,
+        wallSkill: null,
+        attackCountSinceWall: 0,
+        ttl: builder.wallSkill.durationSeconds
+    });
+    addFloatingText(builder.x + dir * 22, battle.laneY - 46, `🧱 Pared (${wallHp} HP)`, '#F59E0B');
+    setBattleLog(`${builder.name} (${builder.faction === 'ALLY' ? 'Aliado' : 'Enemigo'}) levantó una Pared de Concreto por 11s!`);
 }
 function launchProjectile(shooter, target, opposingBaseX, isAlly) { const dir = isAlly ? 1 : -1; const targetX = target ? target.x : opposingBaseX; const projCfg = shooter.projectile; battle.projectiles.push({ x: shooter.x + dir * 14, y: shooter.y - 16, startX: shooter.x + dir * 14, targetX, dir, speedPx: projCfg.speedPx || 480, radius: projCfg.radius || 4, color: projCfg.color || shooter.color, damage: shooter.atk, knockbackOnHit: shooter.knockbackOnHit || null, isAlly, attackerInstanceId: shooter.instanceId, targetInstanceId: target ? target.instanceId : null, hitsBase: !target }); }
 function queueProjectileBurst(shooter, target, opposingBaseX, isAlly) { const projCfg = shooter.projectile || {}; const count = Math.max(1, projCfg.burstCount || 1); const interval = Math.max(0, projCfg.burstInterval || 0); for (let i = 0; i < count; i++) battle.burstQueue.push({ delay: i * interval, shooterId: shooter.instanceId, isAlly, targetId: target ? target.instanceId : null, fallbackX: target ? target.x : opposingBaseX, hitsBase: !target, damage: shooter.atk, speedPx: projCfg.speedPx || 520, radius: projCfg.radius || 5, color: projCfg.color || shooter.color, knockbackOnHit: shooter.knockbackOnHit || null }); }
@@ -2489,6 +2636,76 @@ if (unit.id === 'mini_tanque_dextroyer' && !unit.isStructure) {
     continue;
 }
 
+     // --- LOBITO CONSTRUCTOR (Paredes Permanentes cada 14s) ---
+if (unit.id === 'lobito_constructor' && !unit.isStructure) {
+    // Inicializar contador de ataques si no existe
+    if (typeof unit.attackCountSinceWall === 'undefined') {
+        unit.attackCountSinceWall = 0;
+    }
+    
+    // La construcción se maneja en el bloque general de ataque (ver paso 3)
+    // Aquí solo continuamos con la lógica normal de movimiento/ataque
+}
+
+// --- LOBITO OBRERO (Interacción con Paredes Reforzables) ---
+if (unit.id === 'lobito_obrero' && !unit.isStructure) {
+    // Buscar paredes reforzables cercanas del mismo bando
+    const sameSideList = unit.faction === 'ENEMY' ? battle.enemies : battle.allies;
+    const nearbyWalls = sameSideList.filter(w => 
+        w.isStructure && 
+        w.isPermanentWall && 
+        w.hp > 0 &&
+        Math.abs(w.x - unit.x) <= 30 // Rango de interacción: 30px
+    );
+    
+    if (nearbyWalls.length > 0) {
+        const wall = nearbyWalls[0]; // Interactuar con la primera pared encontrada
+        
+        // Verificar si ya interactuó con esta pared
+        if (typeof unit.hasReinforcedThisWall === 'undefined') {
+            unit.hasReinforcedThisWall = new Set();
+        }
+        
+        if (!unit.hasReinforcedThisWall.has(wall.instanceId)) {
+            unit.hasReinforcedThisWall.add(wall.instanceId);
+            
+            const isDamaged = wall.hp < wall.maxHp;
+            
+            if (isDamaged) {
+                // ✅ REPARAR: +20% HP
+                const repairAmount = Math.round(wall.maxHp * 0.2);
+                wall.hp = Math.min(wall.maxHp, wall.hp + repairAmount);
+                addFloatingText(wall.x, wall.y - 50, `🔧 +${repairAmount} HP`, '#22C55E', 0.9);
+                setBattleLog(`${unit.name} reparó la Pared Reforzable (+${repairAmount} HP)`);
+            } else {
+                // ✅ REFORIZAR: +100 HP y +5 Armor (si no alcanzó el cap)
+                let reinforced = false;
+                
+                if (wall.maxHp < wall.maxReinforcedHp) {
+                    const hpGain = Math.min(100, wall.maxReinforcedHp - wall.maxHp);
+                    wall.maxHp += hpGain;
+                    wall.hp += hpGain;
+                    addFloatingText(wall.x, wall.y - 50, `🔨 +${hpGain} HP MAX`, '#F59E0B', 0.9);
+                    reinforced = true;
+                }
+                
+                if (wall.armor < wall.maxReinforcedArmor) {
+                    const armorGain = Math.min(5, wall.maxReinforcedArmor - wall.armor);
+                    wall.armor += armorGain;
+                    addFloatingText(wall.x, wall.y - 60, `🛡️ +${armorGain} Armor`, '#38BDF8', 0.9);
+                    reinforced = true;
+                }
+                
+                if (reinforced) {
+                    setBattleLog(`${unit.name} reforzó la Pared Reforzable!`);
+                }
+            }
+            
+            // El Obrero continúa su ruta (no se detiene)
+        }
+    }
+}
+     
         // --- LOBITO OPERADOR ---
         if (unit.id === 'lobito_operador' && !unit.isStructure) {
             const kit = unit.operatorKit || {};
@@ -2632,7 +2849,115 @@ if (unit.id === 'mini_tanque_dextroyer' && !unit.isStructure) {
               }
             }
             unit.attackTimer = nextReload;
-            if (unit.wallSkill) { unit.attackCountSinceWall += 1; if (unit.attackCountSinceWall >= unit.wallSkill.everyAttacks) { unit.attackCountSinceWall = 0; tryConstructWall(unit); } }
+           // ✅ CONSTRUCCIÓN DE PARED (normal o permanente)
+if (unit.wallSkill) { 
+    unit.attackCountSinceWall += 1; 
+    if (unit.attackCountSinceWall >= unit.wallSkill.everyAttacks) { 
+        unit.attackCountSinceWall = 0; 
+        tryConstructWall(unit); 
+    } 
+}
+
+// ✅ LOBITO CONSTRUCTOR: Construir pared cada 7 ataques (14s)
+if (unit.id === 'lobito_constructor' && !unit.isStructure) {
+    if (typeof unit.attackCountSinceWall === 'undefined') {
+        unit.attackCountSinceWall = 0;
+    }
+    unit.attackCountSinceWall += 1;
+    if (unit.attackCountSinceWall >= 7) { // Cada 7 ataques = 14s
+        unit.attackCountSinceWall = 0;
+        
+        // Verificar si ya tiene una pared activa
+        const sameSideList = unit.faction === 'ENEMY' ? battle.enemies : battle.allies;
+        const hasActiveWall = sameSideList.some(w => 
+            w.isStructure && 
+            w.isPermanentWall && 
+            w.ownerInstanceId === unit.instanceId && 
+            w.hp > 0
+        );
+        
+        if (!hasActiveWall) {
+            // Crear pared reforzable manualmente (sin usar wallSkill)
+            const dir = unit.faction === 'ENEMY' ? -1 : 1;
+            const wallHp = 200;
+            
+            sameSideList.push({
+                instanceId: `wall_perm_${Math.random().toString(36).slice(2, 9)}`,
+                ownerInstanceId: unit.instanceId,
+                id: 'pared_reforzable',
+                name: 'Pared Reforzable',
+                faction: unit.faction,
+                unitLevel: 1,
+                isBoss: false,
+                isLilBoss: false,
+                traits: [],
+                antiTraits: [],
+                color: '#D97706',
+                scale: 1.0,
+                walkStyle: 'normal',
+                projectile: null,
+                stunOnHit: null,
+                aoeStuds: null,
+                daggerDashSkill: null,
+                attackCountSinceDash: 0,
+                lowHpBurstSkill: null,
+                hasTriggeredLowHpBurst: false,
+                steelfangKit: null,
+                lilSteelfangKit: null,
+                skaterRecoilSkill: null,
+                dynamicReload: null,
+                trickJumpSkill: null,
+                burstHealSkill: null,
+                manualHealSkill: null,
+                structureDamageMultiplier: 1,
+                baseDamageMultiplier: 1,
+                comboStep: 0,
+                completedCombos: 0,
+                restTimer: 0,
+                hasEnraged: false,
+                immunities: { 
+                    stun: true, 
+                    knockback: true, 
+                    freeze: true,
+                    burn: true,
+                    chill: true,
+                    weaken: true,
+                    curse: true,
+                    regen: true,
+                    buff: true
+                },
+                knockbackImmune: true,
+                chillImmune: true,
+                knockbackOnHit: null,
+                batFrenzyVsKnockbackImmune: null,
+                frenzyTargetId: null,
+                stunTimer: 0,
+                weakenTimer: 0,
+                isStructure: true,
+                isPermanentWall: true,
+                x: unit.x + dir * 22,
+                y: battle.laneY,
+                hp: wallHp,
+                maxHp: wallHp,
+                atk: 0,
+                armor: 0,
+                resistance: 0,
+                speed: 0,
+                range: 0,
+                reload: 999,
+                attackTimer: 999,
+                wallSkill: null,
+                attackCountSinceWall: 0,
+                ttl: null,
+                maxReinforcedHp: 800,
+                maxReinforcedArmor: 15
+            });
+            
+            addFloatingText(unit.x + dir * 22, battle.laneY - 46, `🧱 ¡PARED REFORZABLE! (${wallHp} HP)`, '#F59E0B', 1.2);
+            setBattleLog(`${unit.name} levantó una Pared Reforzable permanente!`);
+        }
+    }
+}
           }
         } else { unit.x += dir * unit.speed * SPEED_TO_PX * dt; }
     }
@@ -2926,23 +3251,59 @@ if (battle.snowflakes) {
 function drawBase(x, y, baseObj, color, label) { ctx.fillStyle = '#334155'; ctx.fillRect(x - 28, y - 95, 56, 95); ctx.fillStyle = color; ctx.fillRect(x - 32, y - 105, 64, 14); const pct = Math.max(0, baseObj.hp / baseObj.maxHp); ctx.fillStyle = '#0f172a'; ctx.fillRect(x - 42, y - 128, 84, 10); ctx.fillStyle = color; ctx.fillRect(x - 42, y - 128, 84 * pct, 10); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${label}: ${Math.ceil(baseObj.hp)}/${baseObj.maxHp}`, x, y - 134); }
 function drawUnit(unit, isAlly) {
   // Renderizado de estructuras (Paredes)
-  if (unit.isStructure) { 
-    ctx.fillStyle = '#64748b'; 
-    ctx.fillRect(unit.x - 10, unit.y - 44, 20, 44); 
-    ctx.strokeStyle = '#cbd5e1'; 
-    ctx.lineWidth = 2; 
-    ctx.strokeRect(unit.x - 10, unit.y - 44, 20, 44); 
-    const pct = Math.max(0, unit.hp / unit.maxHp); 
-    ctx.fillStyle = '#0f172a'; 
-    ctx.fillRect(unit.x - 18, unit.y - 56, 36, 5); 
-    ctx.fillStyle = '#f59e0b'; 
-    ctx.fillRect(unit.x - 18, unit.y - 56, 36 * pct, 5); 
-    ctx.fillStyle = '#fef3c7'; 
-    ctx.font = 'bold 10px Segoe UI, sans-serif'; 
-    ctx.textAlign = 'center'; 
-    ctx.fillText(`${Math.ceil(unit.ttl)}s`, unit.x, unit.y - 60); 
-    return; 
-  }
+  // Renderizado de estructuras (Paredes)
+if (unit.isStructure) {
+    const isReinforced = unit.isPermanentWall;
+    
+    // Color diferente para paredes reforzables
+    ctx.fillStyle = isReinforced ? '#D97706' : '#64748b';
+    ctx.fillRect(unit.x - 10, unit.y - 44, 20, 44);
+    
+    // Borde más grueso para reforzables
+    ctx.strokeStyle = isReinforced ? '#FDE047' : '#cbd5e1';
+    ctx.lineWidth = isReinforced ? 3 : 2;
+    ctx.strokeRect(unit.x - 10, unit.y - 44, 20, 44);
+    
+    // Patrón de refuerzo para paredes reforzables
+    if (isReinforced) {
+        ctx.strokeStyle = '#92400E';
+        ctx.lineWidth = 1.5;
+        // Líneas diagonales de refuerzo
+        ctx.beginPath();
+        ctx.moveTo(unit.x - 10, unit.y - 44);
+        ctx.lineTo(unit.x + 10, unit.y - 20);
+        ctx.moveTo(unit.x + 10, unit.y - 44);
+        ctx.lineTo(unit.x - 10, unit.y - 20);
+        ctx.stroke();
+        
+        // Indicador de armor si tiene
+        if (unit.armor > 0) {
+            ctx.fillStyle = '#38BDF8';
+            ctx.font = 'bold 9px Segoe UI, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`🛡️${unit.armor}`, unit.x, unit.y - 48);
+        }
+    }
+    
+    // Barra de vida
+    const pct = Math.max(0, unit.hp / unit.maxHp);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(unit.x - 18, unit.y - 56, 36, 5);
+    ctx.fillStyle = isReinforced ? '#F59E0B' : '#f59e0b';
+    ctx.fillRect(unit.x - 18, unit.y - 56, 36 * pct, 5);
+    
+    // Texto (temporizador para temporales, "PERM" para permanentes)
+    ctx.fillStyle = '#fef3c7';
+    ctx.font = 'bold 10px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    if (isReinforced) {
+        ctx.fillText('🔨 PERM', unit.x, unit.y - 60);
+    } else {
+        ctx.fillText(`${Math.ceil(unit.ttl)}s`, unit.x, unit.y - 60);
+    }
+    
+    return;
+}
 
   const s = unit.scale || 1.0; 
   const w = 28 * s; 
