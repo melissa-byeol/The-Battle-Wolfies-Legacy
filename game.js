@@ -86,7 +86,8 @@ const UNIT_PATHS = {
     wintefluffy_empujador: 'units/enemies/wintefluffy_empujador.json',
     wintefluffy_jugueton: 'units/enemies/wintefluffy_jugueton.json',
     trineo_wintefluffies: 'units/enemies/trineo_wintefluffies.json',
-    cachorro_jugador_hockey: 'units/enemies/cachorro_jugador_hockey.json'
+    cachorro_jugador_hockey: 'units/enemies/cachorro_jugador_hockey.json',
+    lobito_constructor: 'units/enemies/lobito_constructor.json'
   }
 };
 const FALLBACK_UNITS = {
@@ -290,6 +291,31 @@ cachorro_jugador_hockey: {
     },
     icons: { ...DEFAULT_STAT_ICONS },
     description: 'Este lobito es un jugador bastante optimista, aunque también un tanto vulnerable... aunque esa vulnerabilidad logró manifestarla en forma de venganza, venganza sorprendentemente más fuerte que la de sus dos ídolos: Norman y Viking, personajes de otro universo.'
+},
+  lobito_constructor: {
+    id: 'lobito_constructor',
+    name: 'Lobito Constructor',
+    faction: 'ENEMY',
+    traits: [],
+    color: '#F59E0B',
+    scale: 1.15,
+    chapter0Multiplier: 1.0,
+    isMiniBoss: true,
+    immunities: { stun: true, knockback: true, freeze: false },
+    knockbackImmune: true,
+    stats: {
+        hp: 200,
+        atk: 10,
+        armor: 5,
+        resistance: 0,
+        speed: 2,
+        range: 4,
+        reload: 2.0,
+        dcd: 8.0,
+        cost: 0
+    },
+    icons: { ...DEFAULT_STAT_ICONS },
+    description: 'Mini-jefe constructor: levanta Paredes Reforzables permanentes cada 14s (7 ataques). Las paredes son omni-inmunes a efectos de estado y solo pueden ser reparadas/reforzadas por Lobitos Obreros aliados.'
 }
 }
 };
