@@ -2637,11 +2637,10 @@ if (unit.id === 'mini_tanque_dextroyer' && !unit.isStructure) {
 }
 
      // --- LOBITO CONSTRUCTOR (Paredes Permanentes cada 14s) ---
+// --- LOBITO CONSTRUCTOR (Paredes Permanentes cada 7 ataques / 14s) ---
 if (unit.id === 'lobito_constructor' && !unit.isStructure) {
-    // Inicializar contador de ataques si no existe
-    if (typeof unit.attackCountSinceWall === 'undefined') {
-        unit.attackCountSinceWall = 0;
-    }
+    // ✅ INICIAR CARGADO: 6 ataques para que al primer ataque llegue a 7
+    if (typeof unit.attackCountSinceWall === 'undefined') unit.attackCountSinceWall = 6;
     
     // La construcción se maneja en el bloque general de ataque (ver paso 3)
     // Aquí solo continuamos con la lógica normal de movimiento/ataque
@@ -2861,7 +2860,7 @@ if (unit.wallSkill) {
 // ✅ LOBITO CONSTRUCTOR: Construir pared cada 7 ataques (14s)
 if (unit.id === 'lobito_constructor' && !unit.isStructure) {
     if (typeof unit.attackCountSinceWall === 'undefined') {
-        unit.attackCountSinceWall = 0;
+        unit.attackCountSinceWall = 6;
     }
     unit.attackCountSinceWall += 1;
     if (unit.attackCountSinceWall >= 7) { // Cada 7 ataques = 14s
