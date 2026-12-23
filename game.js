@@ -340,7 +340,44 @@ const CHAPTER_1_STAGES = [
   { chapter: 1, stage: 3, name: 'Keep Rolling', theme: 'on_the_streets', trackKey: 'on_the_streets', arenaLengthStuds: 120, description: '¡No pares de rodar! Lobito Patinador debuta al 100% de stats en 120 studs (se empuja 4 studs atrás y empuja al rival 8 studs al chocar), respaldado por Dodgeball y Resortero.', rewardCoins: 4000, replayCoins: 1250, enemyMultiplier: 1.0, enemyBase: { hp: 1250, maxHp: 1250 }, allyBase: { hp: 750, maxHp: 750 }, fieldLimits: { maxEnemiesInField: 14, perUnitLimit: { lobito_dodgeball: 4, lobito_resortero: 3 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 16.0, events: [{ at: 0.0, unitId: 'lobito_patinador', count: 1, logMsg: '¡Lobito Patinador entra rodando desde el segundo 0!' }, { at: 3.0, unitId: 'lobito_dodgeball', count: 1 }, { at: 4.5, unitId: 'lobito_dodgeball', count: 1 }, { at: 6.0, unitId: 'lobito_dodgeball', count: 1 }, { at: 8.0, unitId: 'lobito_patinador', count: 1, logMsg: '¡Si aguantaste al primero, aquí van otros más!' }, { at: 8.5, unitId: 'lobito_patinador', count: 1 }, { at: 9.0, unitId: 'lobito_patinador', count: 1 }, { at: 11.0, unitId: 'lobito_resortero', count: 1 }, { at: 12.0, unitId: 'lobito_dodgeball', count: 1 }, { at: 13.0, unitId: 'lobito_resortero', count: 1 }] } },
   { chapter: 1, stage: 4, name: 'Crash, Slam & Slice', acronym: 'CSS', theme: 'on_the_streets', trackKey: 'on_the_streets', arenaLengthStuds: 130, description: '¡Choque, martillazo y corte! Protege bien a tus backliners para frenar a los rápidos y aguanta el martillo AoE de Lobito Demoledor (x3 DMG vs estructuras y base). Al ganar podrás reclutarlo por 3000 ¢.', rewardCoins: 4500, replayCoins: 1400, shopUnlockAvailable: 'lobito_demoledor', enemyMultiplier: 1.0, enemyBase: { hp: 1450, maxHp: 1450 }, allyBase: { hp: 800, maxHp: 800 }, fieldLimits: { maxEnemiesInField: 14, perUnitLimit: { lobito_demoledor: 2, lobito_ragefuel: 2, lobito_dodgeball: 2, kitsunito_ninja: 2 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 49.0, events: [{ at: 3.0, unitId: 'lobito_patinador', count: 1, logMsg: '¡Ráfaga inicial! Lobito Patinador arranca y llegan más detrás.' }, { at: 3.5, unitId: 'lobito_patinador', count: 1 }, { at: 4.1, unitId: 'lobito_ragefuel', count: 1 }, { at: 9.0, unitId: 'lobito_dodgeball', count: 1, logMsg: '¡2 Lobitos Dodgeball y 1 Kitsunito Ninja entran en ráfaga!' }, { at: 9.6, unitId: 'lobito_dodgeball', count: 1 }, { at: 10.2, unitId: 'kitsunito_ninja', count: 1 }, { at: 16.0, unitId: 'lobito_espadachin', count: 1, logMsg: '¡Espadachines, Lobito Demoledor y Ragefuel avanzan en ráfaga!' }, { at: 16.5, unitId: 'lobito_espadachin', count: 1 }, { at: 17.2, unitId: 'lobito_demoledor', count: 1 }, { at: 17.9, unitId: 'lobito_ragefuel', count: 1 }, { at: 25.0, unitId: 'lobito_ragefuel', count: 1, logMsg: '¡Giro de ritmo: doble Lobito Ragefuel y 1 Espadachín!' }, { at: 25.6, unitId: 'lobito_ragefuel', count: 1 }, { at: 26.2, unitId: 'lobito_espadachin', count: 1 }, { at: 33.0, unitId: 'lobito_patinador', count: 1, logMsg: '¡2 Patinadores y 1 Lobito Demoledor entran en ráfaga!' }, { at: 33.5, unitId: 'lobito_patinador', count: 1 }, { at: 34.2, unitId: 'lobito_demoledor', count: 1 }, { at: 41.0, unitId: 'kitsunito_ninja', count: 1, logMsg: '¡Kitsunito Ninja, 2 Dodgeball y 1 Espadachín cierran la tanda!' }, { at: 41.6, unitId: 'lobito_dodgeball', count: 1 }, { at: 42.2, unitId: 'lobito_dodgeball', count: 1 }, { at: 42.8, unitId: 'lobito_espadachin', count: 1 }] } },
   { chapter: 1, stage: 5, name: 'The Four Horsemen of Skating', acronym: '4HS', theme: 'on_the_streets', trackKey: 'its_challenge_time', arenaLengthStuds: 140, description: '¡El primer examen del sector 1 del Chapter 1! Los 4 Jinetes del Patinaje (Patinador, Ragefuel, Herboost y Trickpound) entran en escena. Sobrevive a su sinergia destructiva.', rewardCoins: 5500, replayCoins: 1700, firstClearExtras: { wolfilletes: 50 }, enemyMultiplier: 1.5, enemyBase: { hp: 1600, maxHp: 1600 }, allyBase: { hp: 900, maxHp: 900 }, fieldLimits: { maxEnemiesInField: 16, perUnitLimit: { lobito_patinador: 3, lobito_ragefuel: 2, lobito_trickpound: 1, kitsunito_ninja: 2 } }, spawns: { mode: 'pattern', loop: true, cycleDuration: 60.0, events: [{ at: 2.0, unitId: 'lobito_patinador', count: 1, logMsg: '¡El primer Jinete entra rodando!' }, { at: 8.0, unitId: 'lobito_ragefuel', count: 1, logMsg: '¡Ragefuel acelera su ritmo!' }, { at: 14.0, unitId: 'lobito_patinador', count: 2 }, { at: 20.0, unitId: 'lobito_ragefuel', count: 1 }, { at: 30.0, unitId: 'lobito_trickpound', count: 1, logMsg: '⚠️ ¡TRICKPOUND ENTRA EN ESCENA! Cuidado con sus saltos.' }, { at: 35.0, unitId: 'lobito_herboost', count: 1, logMsg: '💚 ¡HERBOOST ENEMIGO DETECTADO! Prioriza eliminarlo.' }, { at: 42.0, unitId: 'lobito_patinador', count: 3 }, { at: 48.0, unitId: 'lobito_ragefuel', count: 2 }, { at: 55.0, unitId: 'kitsunito_ninja', count: 2 }] } },
-  { chapter: 1, stage: 6, name: 'Rat Racing', theme: 'on_the_streets', trackKey: 'on_the_streets', arenaLengthStuds: 100, description: 'Cuidado, aquí corretean por todos lados, ¡hasta hacia tu base!.', rewardCoins: 6000, replayCoins: 2000, firstClearExtras: { normalWhistles: 2 }, enemyMultiplier: 1.0, enemyBase: { hp: 1200, maxHp: 1200 }, allyBase: { hp: 1500, maxHp: 1500 }, fieldLimits: { maxEnemiesInField: 13,  perUnitLimit: { lobito_maratonero: 4} }, spawns: { mode: 'pattern', loop: true, cycleDuration: 9.0, events: [{at: 3.0, unitId: 'lobito_maratonero', count: 1}, {at: 3.5, unitId: 'lobito_maratonero', count: 1}, {at: 4.0, unitId: 'lobito_maratonero', count: 1}, {at: 6.0, unitId: 'cachorrito_travieso', count: 1}, {at: 7.0, unitId: 'cachorrito_travieso', count: 1}, {at: 8.0, unitId: 'cachorrito_travieso', count: 1}, {at: 8.1, unitId: 'lobito_patinador', count: 1} ] } }
+  { chapter: 1, stage: 6, name: 'Rat Racing', theme: 'on_the_streets', trackKey: 'on_the_streets', arenaLengthStuds: 100, description: 'Cuidado, aquí corretean por todos lados, ¡hasta hacia tu base!.', rewardCoins: 6000, replayCoins: 2000, firstClearExtras: { normalWhistles: 2 }, enemyMultiplier: 1.0, enemyBase: { hp: 1200, maxHp: 1200 }, allyBase: { hp: 1500, maxHp: 1500 }, fieldLimits: { maxEnemiesInField: 13,  perUnitLimit: { lobito_maratonero: 4} }, spawns: { mode: 'pattern', loop: true, cycleDuration: 9.0, events: [{at: 3.0, unitId: 'lobito_maratonero', count: 1}, {at: 3.5, unitId: 'lobito_maratonero', count: 1}, {at: 4.0, unitId: 'lobito_maratonero', count: 1}, {at: 6.0, unitId: 'cachorrito_travieso', count: 1}, {at: 7.0, unitId: 'cachorrito_travieso', count: 1}, {at: 8.0, unitId: 'cachorrito_travieso', count: 1}, {at: 8.1, unitId: 'lobito_patinador', count: 1} ] } },
+  { chapter: 1, stage: 7, name: 'Balling Around', theme: 'on_the_streets', trackKey: 'on_the_streets', arenaLengthStuds: 120, description: 'Aquí empieza la verdadera manía, del sector 1, por suerte, solo son enemigos ranged, facil... ¿verdad?', rewardCoins: 7000, replayCoins: 2200, enemyMultiplier: 1.0, enemyBase: { hp: 1000, maxHp: 1000 }, allyBase: { hp: 1500, maxHp: 1500 }, fieldLimits: { maxEnemiesInField: 15, perUnitLimit: { lobito_paintball: 3} }, spawns: { 
+        mode: 'pattern', 
+        loop: true, 
+        cycleDuration: 15.0, // ✅ Ciclo más rápido para acumular resorteros
+        events: [
+            // ✅ OLEADA INICIAL DE RESORTEROS (spam temprano)
+            { at: 1.5, unitId: 'lobito_resortero', count: 1, logMsg: '🎾 ¡Lobito Resortero toma posición!' },
+            { at: 2.5, unitId: 'lobito_resortero', count: 1 },
+            { at: 3.5, unitId: 'lobito_resortero', count: 1 },
+            { at: 4.5, unitId: 'lobito_resortero', count: 1 },
+            
+            // ✅ PRIMER DODGEBALL (knockback sorpresa)
+            { at: 5.5, unitId: 'lobito_dodgeball', count: 1, logMsg: '⚾ ¡Lobito Dodgeball entra! Cuidado con el knockback.' },
+            
+            // ✅ MÁS RESORTEROS (acumulación)
+            { at: 6.5, unitId: 'lobito_resortero', count: 1 },
+            { at: 7.5, unitId: 'lobito_resortero', count: 1 },
+            
+            // ✅ PRIMER PAINTBALL (rango 30, el más peligroso)
+            { at: 8.5, unitId: 'lobito_paintball', count: 1, logMsg: '🎨 ¡PELIGRO! Lobito Paintball dispara desde 30 studs.' },
+            
+            // ✅ SEGUNDO DODGEBALL
+            { at: 9.5, unitId: 'lobito_dodgeball', count: 1 },
+            
+            // ✅ SPAM FINAL DE RESORTEROS (rangeshield completo)
+            { at: 10.5, unitId: 'lobito_resortero', count: 1 },
+            { at: 11.5, unitId: 'lobito_resortero', count: 1 },
+            
+            // ✅ SEGUNDO PAINTBALL
+            { at: 12.5, unitId: 'lobito_paintball', count: 1 },
+            
+            // ✅ RESORTEROS EXTRAS
+            { at: 13.5, unitId: 'lobito_resortero', count: 1 },
+            { at: 14.5, unitId: 'lobito_resortero', count: 1 }
+        ] 
+    }
+  }
 ];
 const COIL_CHAOS_STAGES = [
   {
@@ -793,6 +830,7 @@ const defaultSave = () => ({
         mobileCompensationClaimed: false 
     },
     unlockedSubchapters: ['coil_chaos', 'christmas_rampage_2026'],
+  maxUnlockedLevel: 10,
     completedSubchapters: [],
     cosmeticSkins: [], // Para guardar skins temporales/permanentes
     santaWorkshop: {
