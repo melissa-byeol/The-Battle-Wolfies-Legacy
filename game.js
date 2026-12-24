@@ -35,6 +35,7 @@ const STAGE_TRACKS = {
   star_frenzy: { src: 'menu-ost/star_frenzy.mp3', forcePlay: true },
   coil_chaos_stage: { src: 'menu-ost/coil_chaos_stage.mp3', forcePlay: true },
   merry_but_fun: { src: 'menu-ost/merry_but_fun.mp3', forcePlay: true },
+  nowhere_to_run: { src: 'menu-ost/nowhere_to_run_buddy.mp3'},
   prank: { src: 'you-just-got-prank\'d.mp3', forcePlay: true }
 };
 const NORMAL_WHISTLE_POOL = [
@@ -489,6 +490,66 @@ const COIL_CHAOS_STAGES = [
         ]
     }
 },
+ {
+    chapter: 'coil_chaos',
+    stage: 3,
+    name: 'Skipping Pebbles',
+    theme: 'urban_canyon_noon',
+    trackKey: 'coil_chaos_stage',
+    arenaLengthStuds: 140, // Arena más larga para dar espacio a la fortaleza
+    description: 'El polvo del pavimento suele manchar y nada más, acá suele ser señal de amenaza inminente. Prepárate para asediar una verdadera fortaleza enemiga: paredes permanentes, refuerzos constantes y saltarines que ignoran tus defensas.',
+    rewardCoins: 8500,
+    replayCoins: 2800,
+    firstClearExtras: { normalWhistles: 5, wolfilletes: 75 },
+    enemyMultiplier: 1.15, // Stats ligeramente aumentados
+    enemyBase: { hp: 1500, maxHp: 1500 },
+    allyBase: { hp: 2200, maxHp: 2200 },
+    fieldLimits: {
+        maxEnemiesInField: 30, // ✅ Más enemigos en campo (era 22)
+        perUnitLimit: {
+            lobito_constructor: 3, // ✅ 3 Constructores para múltiples paredes
+            lobito_paintball: 4,
+            lobito_ragefuel: 4
+        }
+    },
+    spawns: {
+        mode: 'pattern',
+        loop: true,
+        cycleDuration: 35.0, // ✅ Ciclo más largo (era 20s) para acumular enemigos
+        events: [
+            // === FASE 1: CONSTRUCCIÓN DE LA FORTALEZA (0s - 8s) ===
+            { at: 0.5, unitId: 'lobito_constructor', count: 1, logMsg: '🚧 ¡Primer Constructor! La fortaleza comienza a tomar forma.' },
+            { at: 2.0, unitId: 'lobito_obrero', count: 1, logMsg: '👷 Obrero avanza para reforzar.' },
+            { at: 3.5, unitId: 'lobito_constructor', count: 1, logMsg: '🚧 ¡Segundo Constructor! Más paredes permanentes.' },
+            { at: 5.0, unitId: 'lobito_obrero', count: 2, logMsg: '👷 ¡Dos Obreros! Las paredes se refuerzan rápidamente.' },
+            { at: 7.0, unitId: 'lobito_paintball', count: 1, logMsg: '🎨 Paintball toma posición tras la fortificación.' },
+            
+            // === FASE 2: REFUERZO Y PRESIÓN TEMPRANA (8s - 16s) ===
+            { at: 8.5, unitId: 'lobito_ragefuel', count: 1, logMsg: '⚡ Ragefuel presiona el flanco.' },
+            { at: 10.0, unitId: 'lobito_obrero', count: 2, logMsg: '👷 ¡Más Obreros! Las paredes alcanzan el cap de HP.' },
+            { at: 11.5, unitId: 'lobito_paintball', count: 1, logMsg: '🎨 Segundo Paintball. Cortina de fuego activa.' },
+            { at: 13.0, unitId: 'lobito_trickpound', count: 1, logMsg: '🦘 ¡Trickpound salta sobre la línea!' },
+            { at: 14.5, unitId: 'lobito_ragefuel', count: 1 },
+            { at: 16.0, unitId: 'lobita_daga_agil', count: 1, logMsg: '🗡️ Daga Ágil se lanza al ataque.' },
+            
+            // === FASE 3: FORTALEZA COMPLETA + SALTARINES (16s - 24s) ===
+            { at: 17.0, unitId: 'lobito_constructor', count: 1, logMsg: '🚧 ¡Tercer Constructor! La fortaleza es impenetrable.' },
+            { at: 18.5, unitId: 'lobito_obrero', count: 2, logMsg: '👷 ¡Obreros reforzando la tercera pared!' },
+            { at: 20.0, unitId: 'lobito_paintball', count: 2, logMsg: '🎨 ¡Dos Paintballs más! Rangeshield completo.' },
+            { at: 21.5, unitId: 'lobito_trickpound', count: 1 },
+            { at: 23.0, unitId: 'lobita_daga_agil', count: 1 },
+            
+            // === FASE 4: PRESIÓN PESADA (24s - 35s) ===
+            { at: 24.5, unitId: 'lobito_demoledor', count: 1, logMsg: '🔨 ¡DEMOLEDOR! x3 daño a estructuras.' },
+            { at: 26.0, unitId: 'lobito_ragefuel', count: 2, logMsg: '⚡ ¡Doble Ragefuel! Presión constante.' },
+            { at: 28.0, unitId: 'lobito_obrero', count: 2, logMsg: '👷 Últimos Obreros. Todas las paredes al máximo.' },
+            { at: 30.0, unitId: 'lobito_demoledor', count: 1, logMsg: '🔨 ¡Segundo Demoledor!' },
+            { at: 32.0, unitId: 'lobito_trickpound', count: 1 },
+            { at: 33.5, unitId: 'lobita_daga_agil', count: 1 }
+        ]
+    }
+}
+  },
   {
     chapter: 'coil_chaos',
     stage: 99, // Número de prueba
