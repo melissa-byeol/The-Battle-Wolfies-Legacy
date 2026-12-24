@@ -548,8 +548,7 @@ const COIL_CHAOS_STAGES = [
             { at: 33.5, unitId: 'lobita_daga_agil', count: 1 }
         ]
     }
-}
-  },
+},
   {
     chapter: 'coil_chaos',
     stage: 99, // Número de prueba
