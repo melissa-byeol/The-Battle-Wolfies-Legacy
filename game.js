@@ -968,6 +968,58 @@ function openDailyRewardModal(onClose = null) {
   saveData.dailyStreak = reward.day; saveData.lastDailyClaimDate = getLocalDateKey(); saveData.wolfilletes += reward.wolfilletes; saveData.normalWhistles += reward.normalWhistles; persistSave();
   showModal(`¡Recompensa Diaria — Día ${reward.day}/7!`, `Recibiste +${reward.wolfilletes} Wolfilletes y +${reward.normalWhistles} Silbato${reward.normalWhistles === 1 ? '' : 's'} Normal${reward.normalWhistles === 1 ? '' : 'es'}.\nCalendario semanal:\n${scheduleSummary}`, onClose);
 }
+// ✅ SISTEMA DE ATAJOS DE TECLADO
+function handleKeyboardShortcuts(e) {
+    // Ignorar si hay un modal abierto o input activo
+    if (document.getElementById('modal-overlay')?.classList.contains('hidden') === false) return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    
+    // === EN BATALLA ===
+    if (battle?.active) {
+        // Números 1-8 para deploy rápido de slots
+        if (/^[1-8]$/.test(e.key)) {
+            const slotIndex = parseInt(e.key) - 1;
+            if (slotIndex < saveData.loadout.length) {
+                const unitId = saveData.loadout[slotIndex];
+                deployAlly(unitId);
+                // Feedback visual en el botón
+                const btn = document.getElementById(`deploy-btn-${unitId}`);
+                if (btn) {
+                    btn.style.transform = 'scale(0.92)';
+                    btn.style.boxShadow = '0 0 12px #38bdf8';
+                    setTimeout(() => {
+                        btn.style.transform = '';
+                        btn.style.boxShadow = '';
+                    }, 150);
+                }
+            }
+        }
+        // B para mejorar bolsa
+        if (e.key.toLowerCase() === 'b') {
+            const upgBtn = document.getElementById('btn-upgrade-wallet');
+            if (upgBtn && !upgBtn.disabled) upgBtn.click();
+        }
+        // R para retirarse (con confirmación)
+        if (e.key.toLowerCase() === 'r') {
+            if (confirm('¿Retirarse de la batalla?')) {
+                document.getElementById('btn-retreat').click();
+            }
+        }
+    }
+    
+    // === EN CAMPAMENTO ===
+    if (document.getElementById('panel-camp')?.classList.contains('active')) {
+        // Space para subir nivel de la unidad seleccionada
+        if (e.code === 'Space') {
+            e.preventDefault();
+            const selectedCard = document.querySelector('.camp-unit-card.selected');
+            if (selectedCard) {
+                const lvlBtn = selectedCard.querySelector('.unit-actions-row .btn-wallet');
+                if (lvlBtn && !lvlBtn.disabled) lvlBtn.click();
+            }
+        }
+    }
+}
 function updateCurrencyUI() {
   document.getElementById('wallet-chapters').textContent = saveData.wolfichas;
   document.getElementById('wallet-hub').textContent = saveData.wolfichas;
@@ -1147,15 +1199,33 @@ function useNormalWhistle() {
 
 function showScreen(screenId) { document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active')); document.getElementById(screenId).classList.add('active'); }
 function showHubSubpanel(panelId) { 
+    // 1. Ocultar todos los subpaneles
     document.querySelectorAll('.hub-subpanel').forEach((p) => p.classList.remove('active')); 
-    document.getElementById(panelId).classList.add('active'); 
     
-    if (panelId === 'panel-map') renderStagesList(); 
-    if (panelId === 'panel-camp') renderCampUnits(); 
-    if (panelId === 'panel-shop') { updateCurrencyUI(); renderShopPanel(); }
+    // 2. Mostrar el subpanel seleccionado (con protección por si el ID no existe)
+    const targetPanel = document.getElementById(panelId);
+    if (targetPanel) {
+        targetPanel.classList.add('active'); 
+    }
     
-    // ✅ NUEVO: Renderizar Taller cuando se abre
-    if (panelId === 'panel-santa-workshop') renderSantaWorkshopPanel(); 
+    // 3. Ejecutar la lógica específica de cada panel
+    if (panelId === 'panel-map') { 
+        renderStagesList(); 
+        renderHubTV(); // ✅ Renderizar la TV del Hub al abrir el mapa
+    } 
+    
+    if (panelId === 'panel-camp') {
+        renderCampUnits(); 
+    }
+    
+    if (panelId === 'panel-shop') { 
+        updateCurrencyUI(); 
+        renderShopPanel(); 
+    }
+    
+    if (panelId === 'panel-santa-workshop') {
+        renderSantaWorkshopPanel(); // ✅ Renderizar Taller cuando se abre
+    }
 }
 function renderShopPanel() {
   const container = document.getElementById('shop-upgrades-list'); if (!container) return; container.innerHTML = ''; const upg = saveData.shopUpgrades;
@@ -1320,33 +1390,348 @@ function ensureCampControls(panelCamp, grid) {
   const clearBtn = controlsRoot.querySelector('#camp-clear-filters-btn'); if (clearBtn) clearBtn.onclick = () => { campState.sortBy = null; campState.sortDir = 'desc'; campState.onlyUnlocked = false; campState.specialties.clear(); renderCampUnits(); };
 }
 function getCampSortValue(entry, sortKey) { const { unit, stats, level, dps } = entry; switch (sortKey) { case 'cost': return Number(stats?.cost) || 0; case 'level': return Number(level) || 1; case 'hp': return Number(stats?.hp) || 0; case 'atk': return Number(stats?.atk) || 0; case 'speed': return Number(stats?.speed) || 0; case 'dps': return Number(dps) || 0; default: return 0; } }
+f// ✅ CAMPAMENTO REDISEÑADO: Lista compacta + Modal detallado
+let selectedUnitId = null;
+
 function renderCampUnits() {
-  const grid = document.getElementById('camp-units-grid'); if (!grid) return; const panelCamp = document.getElementById('panel-camp'); if (panelCamp) ensureCampControls(panelCamp, grid); grid.innerHTML = ''; updateCurrencyUI();
-  const entries = Object.values(unitDB.allies).map((unit) => { const isUnlocked = saveData.unlockedAllies.includes(unit.id); const isEquipped = saveData.loadout.includes(unit.id); const level = saveData.unitLevels[unit.id] || 1; const stats = getAllyStatsAtLevel(unit.id, level); const dps = getUnitDps(stats); const upgCost = getUpgradeCost(unit.id, level); const unlockInfo = getUnlockInfo(unit); const category = getUnitCategory(unit); const specialties = getUnitSpecialties(unit); return { unit, isUnlocked, isEquipped, level, stats, dps, upgCost, unlockInfo, category, specialties }; });
-  let filtered = entries.filter((entry) => { if (campState.activeTab !== 'All' && entry.category !== campState.activeTab) return false; if (campState.onlyUnlocked && !entry.isUnlocked) return false; if (!unitMatchesSpecialtyFilter(entry.unit, campState.specialties)) return false; return true; });
-  if (campState.sortBy) { const mult = campState.sortDir === 'asc' ? 1 : -1; filtered = [...filtered].sort((a, b) => { const diff = (getCampSortValue(a, campState.sortBy) - getCampSortValue(b, campState.sortBy)) * mult; if (diff !== 0) return diff; return String(a.unit.name).localeCompare(String(b.unit.name)); }); }
-  if (filtered.length === 0) { const emptyMsg = document.createElement('p'); emptyMsg.style.cssText = 'color:#94a3b8;font-size:0.9rem;padding:12px 0;'; emptyMsg.textContent = `No hay unidades en "${campState.activeTab}" con los filtros actuales.`; grid.appendChild(emptyMsg); return; }
-  filtered.forEach(({ unit, isUnlocked, isEquipped, level, stats, dps, upgCost, unlockInfo, category, specialties }) => {
-    let statusBadge = `[${category}] Disponible`;
-    if (isUnlocked) statusBadge = isEquipped ? `[${category}] ✅ En Loadout` : `[${category}] Disponible`;
-    else if (unit.id === 'lobito_callejero' || unit.unlock?.type === 'mastery') { const mState = getCallejeroMasteryState(); statusBadge = `[${category}] 🏆 Maestría: 20s (${mState.survivePct}%) • Lobitos ${mState.killsCount}/20 • Daño ${mState.dmgCount}/20000`; }
-    else if (unit.unlockChallenge) statusBadge = `[${category}] ⚔️ Reto vs Steelfang (sin gacha + 3 Katana)`;
-    else if (unit.unlockMethod === 'normal_whistle') statusBadge = `[${category}] 🎫 Se obtiene con Silbato Normal`;
-    else if (unlockInfo.canPurchase && unlockInfo.cost > 0) statusBadge = `[${category}] 🔓 Listo para reclutar (${unlockInfo.cost} ${unlockInfo.currencyLabel})`;
-    else statusBadge = `[${category}] 🔒 Supera ${unlockInfo.stageLabel}`;
-    const specText = specialties.map(getSpecialtyLabel).join(', '); const resDisplay = typeof stats.resistance === 'number' && stats.resistance !== 0 ? `${Math.round(stats.resistance * 100)}%` : '0%';
-    const card = document.createElement('div'); card.className = `camp-unit-card ${isEquipped ? 'equipped' : ''} ${!isUnlocked ? 'locked-unit' : ''}`;
-    card.innerHTML = `<div class="unit-header-row"><span class="unit-swatch" style="background:${unit.color}"></span><div><strong>${unit.name}</strong> <small>(Lv.${level}/10)</small>${unit.subtitle ? `<div style="font-size:0.75rem;color:#cbd5e1;font-style:italic;">${unit.subtitle}</div>` : ''}<div style="font-size:0.78rem;color:#94a3b8;">${statusBadge}</div><div style="font-size:0.74rem;color:#64748b;">Esp: ${specText} • DPS: ${dps}</div></div></div><p style="font-size:0.83rem;color:#cbd5e1;">${unit.description}</p><div class="stats-mini">${renderStatRow(unit, 'hp', 'HP', stats.hp)}${renderStatRow(unit, 'atk', 'ATK', stats.atk)}${renderStatRow(unit, 'speed', 'Speed', stats.speed)}${renderStatRow(unit, 'range', 'Rango', stats.range)}${renderStatRow(unit, 'reload', 'Reload', `${stats.reload}s`)}${renderStatRow(unit, 'dcd', 'DCD', `${stats.dcd}s`)}${renderStatRow(unit, 'cost', 'Coste', `${stats.cost} ¢`)}${renderStatRow(unit, 'armor', 'Armor', stats.armor)}${stats.resistance ? renderStatRow(unit, 'resistance', 'Res', resDisplay) : ''}</div>`;
-    const actions = document.createElement('div'); actions.className = 'unit-actions-row';
-    if (!isUnlocked) {
-      if (unlockInfo.canPurchase && unlockInfo.cost > 0) { const isBills = unlockInfo.currency === 'wolfilletes'; const balance = isBills ? saveData.wolfilletes : saveData.wolfichas; const buyBtn = document.createElement('button'); buyBtn.className = 'btn btn-success'; buyBtn.textContent = `Reclutar (${unlockInfo.cost} ${unlockInfo.currencyLabel})`; buyBtn.disabled = balance < unlockInfo.cost; buyBtn.onclick = () => { const curBal = isBills ? saveData.wolfilletes : saveData.wolfichas; if (curBal >= unlockInfo.cost) { if (isBills) saveData.wolfilletes -= unlockInfo.cost; else saveData.wolfichas -= unlockInfo.cost; saveData.unlockedAllies.push(unit.id); if (saveData.loadout.length < saveData.maxLoadoutSlots && !saveData.loadout.includes(unit.id)) saveData.loadout.push(unit.id); persistSave(); renderCampUnits(); showModal('¡Nuevo aliado reclutado!', `${unit.name} se unió a tu Campamento.`); } }; actions.appendChild(buyBtn); }
-    } else {
-      const equipBtn = document.createElement('button'); equipBtn.className = isEquipped ? 'btn btn-secondary' : 'btn btn-primary'; equipBtn.textContent = isEquipped ? 'Quitar' : 'Equipar'; equipBtn.onclick = () => { if (isEquipped) { if (saveData.loadout.length <= 1) { showModal('Loadout mínimo', 'Debes llevar al menos 1 unidad a la batalla.'); return; } saveData.loadout = saveData.loadout.filter((id) => id !== unit.id); } else { if (saveData.loadout.length >= saveData.maxLoadoutSlots) { showModal('Loadout lleno', `El máximo actual es de ${saveData.maxLoadoutSlots} unidades por batalla.`); return; } saveData.loadout.push(unit.id); } persistSave(); renderCampUnits(); };
-      const lvlBtn = document.createElement('button'); lvlBtn.className = 'btn btn-wallet'; if (level >= 10) { lvlBtn.textContent = 'MAX Lv.10'; lvlBtn.disabled = true; } else { lvlBtn.textContent = `Subir Lv.${level + 1} (${upgCost} ¢)`; lvlBtn.disabled = saveData.wolfichas < upgCost; lvlBtn.onclick = () => { if (saveData.wolfichas >= upgCost && level < 10) { saveData.wolfichas -= upgCost; saveData.unitLevels[unit.id] = level + 1; persistSave(); renderCampUnits(); } }; }
-      actions.appendChild(equipBtn); actions.appendChild(lvlBtn);
+    const grid = document.getElementById('camp-units-grid');
+    if (!grid) return;
+    const panelCamp = document.getElementById('panel-camp');
+    if (panelCamp) ensureCampControls(panelCamp, grid);
+    grid.innerHTML = '';
+    updateCurrencyUI();
+    
+    const entries = Object.values(unitDB.allies).map((unit) => {
+        const isUnlocked = saveData.unlockedAllies.includes(unit.id);
+        const isEquipped = saveData.loadout.includes(unit.id);
+        const level = saveData.unitLevels[unit.id] || 1;
+        const stats = getAllyStatsAtLevel(unit.id, level);
+        const dps = getUnitDps(stats);
+        const upgCost = getUpgradeCost(unit.id, level);
+        const unlockInfo = getUnlockInfo(unit);
+        const category = getUnitCategory(unit);
+        const specialties = getUnitSpecialties(unit);
+        return { unit, isUnlocked, isEquipped, level, stats, dps, upgCost, unlockInfo, category, specialties };
+    });
+    
+    let filtered = entries.filter((entry) => {
+        if (campState.activeTab !== 'All' && entry.category !== campState.activeTab) return false;
+        if (campState.onlyUnlocked && !entry.isUnlocked) return false;
+        if (!unitMatchesSpecialtyFilter(entry.unit, campState.specialties)) return false;
+        return true;
+    });
+    
+    if (campState.sortBy) {
+        const mult = campState.sortDir === 'asc' ? 1 : -1;
+        filtered = [...filtered].sort((a, b) => {
+            const diff = (getCampSortValue(a, campState.sortBy) - getCampSortValue(b, campState.sortBy)) * mult;
+            if (diff !== 0) return diff;
+            return String(a.unit.name).localeCompare(String(b.unit.name));
+        });
     }
-    if (actions.children.length > 0) card.appendChild(actions); grid.appendChild(card);
-  });
+    
+    // === LAYOUT: Lista compacta a la izquierda + Detalle a la derecha ===
+    const layout = document.createElement('div');
+    layout.style.cssText = 'display:grid; grid-template-columns: 320px 1fr; gap:16px;';
+    
+    // === COLUMNA IZQUIERDA: Lista compacta ===
+    const listCol = document.createElement('div');
+    listCol.innerHTML = `<h3 style="margin-bottom:8px; color:#f8fafc;">🐺 Manada (${filtered.length})</h3>`;
+    
+    const compactList = document.createElement('div');
+    compactList.className = 'camp-compact-list';
+    
+    if (filtered.length === 0) {
+        compactList.innerHTML = `<p style="color:#94a3b8; padding:12px;">No hay unidades con los filtros actuales.</p>`;
+    }
+    
+    filtered.forEach(({ unit, isUnlocked, isEquipped, level, stats, dps, upgCost, unlockInfo, category, specialties }) => {
+        const item = document.createElement('div');
+        item.className = `camp-compact-item ${selectedUnitId === unit.id ? 'selected' : ''} ${!isUnlocked ? 'locked-unit' : ''}`;
+        item.style.opacity = isUnlocked ? '1' : '0.55';
+        
+        const statusIcon = isEquipped ? '✅' : (isUnlocked ? '🔓' : '🔒');
+        
+        item.innerHTML = `
+            <div class="swatch" style="background:${unit.color}"></div>
+            <div class="name">${unit.name}</div>
+            <div class="level-badge">${statusIcon} Lv.${level}</div>
+        `;
+        
+        item.onclick = () => {
+            selectedUnitId = unit.id;
+            renderCampUnits();
+            showUnitDetailModal(unit, isUnlocked, isEquipped, level, stats, dps, upgCost, unlockInfo);
+        };
+        
+        compactList.appendChild(item);
+    });
+    
+    listCol.appendChild(compactList);
+    
+    // === COLUMNA DERECHA: Detalle de unidad seleccionada ===
+    const detailCol = document.createElement('div');
+    if (selectedUnitId) {
+        const selected = filtered.find(e => e.unit.id === selectedUnitId);
+        if (selected) {
+            renderUnitDetailPanel(detailCol, selected);
+        } else {
+            detailCol.innerHTML = `<div style="display:flex; align-items:center; justify-content:center; height:100%; color:#94a3b8;">Selecciona una unidad de la lista</div>`;
+        }
+    } else {
+        detailCol.innerHTML = `
+            <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; color:#94a3b8; text-align:center; padding:40px;">
+                <div style="font-size:4rem; margin-bottom:16px;">🐺</div>
+                <h3 style="color:#f8fafc; margin-bottom:8px;">Selecciona un Lobito</h3>
+                <p>Haz click en cualquier unidad de la lista para ver sus stats, preview y mejorarla.</p>
+                <p style="margin-top:16px; font-size:0.85rem; color:#64748b;">💡 Tip: Spamea <kbd style="background:#334155; padding:2px 6px; border-radius:4px;">SPACE</kbd> para subir nivel rápidamente</p>
+            </div>
+        `;
+    }
+    
+    layout.appendChild(listCol);
+    layout.appendChild(detailCol);
+    grid.appendChild(layout);
+}
+
+function renderUnitDetailPanel(container, { unit, isUnlocked, isEquipped, level, stats, dps, upgCost, unlockInfo }) {
+    container.innerHTML = `
+        <div class="unit-detail-modal">
+            <div class="unit-detail-preview">
+                <canvas id="unit-preview-canvas" width="320" height="280"></canvas>
+                <div class="preview-tabs">
+                    <button class="btn btn-secondary" data-preview="idle">Idle</button>
+                    <button class="btn btn-secondary" data-preview="attack">Atacando</button>
+                    <button class="btn btn-secondary" data-preview="skill">Habilidad</button>
+                </div>
+            </div>
+            <div class="unit-detail-stats">
+                <h2 style="color:#f8fafc; margin:0;">${unit.name} <small style="color:#94a3b8;">Lv.${level}</small></h2>
+                ${unit.subtitle ? `<p style="color:#cbd5e1; font-style:italic; margin:0;">"${unit.subtitle}"</p>` : ''}
+                <p style="color:#94a3b8; font-size:0.85rem; margin:4px 0;">${unit.description}</p>
+                
+                <div class="stats-mini" style="margin-top:8px;">
+                    ${renderStatRow(unit, 'hp', 'HP', stats.hp)}
+                    ${renderStatRow(unit, 'atk', 'ATK', stats.atk)}
+                    ${renderStatRow(unit, 'armor', 'Armor', stats.armor)}
+                    ${renderStatRow(unit, 'speed', 'Speed', stats.speed)}
+                    ${renderStatRow(unit, 'range', 'Rango', stats.range)}
+                    ${renderStatRow(unit, 'reload', 'Reload', `${stats.reload}s`)}
+                    ${renderStatRow(unit, 'dcd', 'DCD', `${stats.dcd}s`)}
+                    ${renderStatRow(unit, 'cost', 'Coste', `${stats.cost} ¢`)}
+                </div>
+                
+                <div style="background:rgba(2,6,23,0.5); padding:10px; border-radius:8px; font-size:0.82rem; color:#cbd5e1;">
+                    <strong>DPS:</strong> ${dps} • <strong>Categoría:</strong> ${unit.category || 'Adventure'}
+                </div>
+                
+                <div class="unit-detail-actions">
+                    ${!isUnlocked ? `
+                        <button class="btn btn-wallet" id="detail-recruit-btn">
+                            Reclutar (${unlockInfo.cost} ${unlockInfo.currencyLabel})
+                        </button>
+                    ` : `
+                        <button class="btn ${isEquipped ? 'btn-secondary' : 'btn-primary'}" id="detail-equip-btn">
+                            ${isEquipped ? '❌ Quitar del Loadout' : '✅ Equipar'}
+                        </button>
+                        <button class="btn btn-wallet" id="detail-upgrade-btn">
+                            ⬆️ Lv.${level + 1} (${upgCost} ¢)
+                        </button>
+                    `}
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // === EVENTOS DE BOTONES ===
+    const equipBtn = container.querySelector('#detail-equip-btn');
+    if (equipBtn) {
+        equipBtn.onclick = () => {
+            if (isEquipped) {
+                if (saveData.loadout.length <= 1) {
+                    showModal('Loadout mínimo', 'Debes llevar al menos 1 unidad.');
+                    return;
+                }
+                saveData.loadout = saveData.loadout.filter(id => id !== unit.id);
+            } else {
+                if (saveData.loadout.length >= saveData.maxLoadoutSlots) {
+                    showModal('Loadout lleno', `Máximo: ${saveData.maxLoadoutSlots} unidades.`);
+                    return;
+                }
+                saveData.loadout.push(unit.id);
+            }
+            persistSave();
+            renderCampUnits();
+        };
+    }
+    
+    const upgradeBtn = container.querySelector('#detail-upgrade-btn');
+    if (upgradeBtn) {
+        upgradeBtn.onclick = () => {
+            if (saveData.wolfichas >= upgCost && level < 10) {
+                saveData.wolfichas -= upgCost;
+                saveData.unitLevels[unit.id] = level + 1;
+                persistSave();
+                renderCampUnits();
+                // Feedback visual
+                upgradeBtn.style.transform = 'scale(1.1)';
+                setTimeout(() => { upgradeBtn.style.transform = ''; }, 150);
+            }
+        };
+    }
+    
+    const recruitBtn = container.querySelector('#detail-recruit-btn');
+    if (recruitBtn && unlockInfo.canPurchase && unlockInfo.cost > 0) {
+        recruitBtn.onclick = () => {
+            const isBills = unlockInfo.currency === 'wolfilletes';
+            const balance = isBills ? saveData.wolfilletes : saveData.wolfichas;
+            if (balance >= unlockInfo.cost) {
+                if (isBills) saveData.wolfilletes -= unlockInfo.cost;
+                else saveData.wolfichas -= unlockInfo.cost;
+                saveData.unlockedAllies.push(unit.id);
+                if (saveData.loadout.length < saveData.maxLoadoutSlots && !saveData.loadout.includes(unit.id)) {
+                    saveData.loadout.push(unit.id);
+                }
+                persistSave();
+                renderCampUnits();
+                showModal('¡Nuevo aliado!', `${unit.name} se unió a tu manada.`);
+            }
+        };
+    }
+    
+    // === PREVIEW CANVAS (Dummy de prueba) ===
+    drawUnitPreview(unit, 'idle');
+    
+    container.querySelectorAll('.preview-tabs .btn').forEach(btn => {
+        btn.onclick = () => {
+            container.querySelectorAll('.preview-tabs .btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            drawUnitPreview(unit, btn.dataset.preview);
+        };
+    });
+}
+
+function drawUnitPreview(unit, mode = 'idle') {
+    const canvas = document.getElementById('unit-preview-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Fondo con gradiente
+    const grad = ctx.createRadialGradient(160, 200, 20, 160, 200, 200);
+    grad.addColorStop(0, 'rgba(56, 189, 248, 0.15)');
+    grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Suelo
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.15)';
+    ctx.fillRect(0, 240, canvas.width, 40);
+    
+    // Dummy enemigo (caja gris)
+    if (mode === 'attack' || mode === 'skill') {
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(240, 180, 40, 60);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(240, 180, 40, 60);
+        ctx.fillStyle = '#ef4444';
+        ctx.font = 'bold 12px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('DUMMY', 260, 215);
+    }
+    
+    // Dibujar unidad (usando la función existente pero centrada)
+    const tempUnit = {
+        ...unit,
+        x: 120,
+        y: 240,
+        scale: (unit.scale || 1.0) * 1.8,
+        stunTimer: 0,
+        restTimer: 0,
+        hp: unit.stats?.hp || 100,
+        maxHp: unit.stats?.hp || 100
+    };
+    
+    // Guardar estado de battle si existe
+    const savedBattle = battle;
+    battle = { elapsed: performance.now() / 1000 };
+    
+    ctx.save();
+    drawUnit(tempUnit, true);
+    ctx.restore();
+    
+    battle = savedBattle;
+    
+    // Efectos según modo
+    if (mode === 'attack') {
+        // Proyectil o slash
+        ctx.fillStyle = unit.projectile?.color || '#f8fafc';
+        if (unit.projectile) {
+            ctx.beginPath();
+            ctx.arc(200, 200, 6, 0, Math.PI * 2);
+            ctx.fill();
+        } else {
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(160, 200);
+            ctx.lineTo(230, 200);
+            ctx.stroke();
+        }
+    }
+    
+    if (mode === 'skill') {
+        // Efecto de habilidad (aura)
+        ctx.strokeStyle = unit.color || '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = 0.5;
+        ctx.beginPath();
+        ctx.arc(120, 200, 60, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+    }
+}
+
+// 📺 TV DE OFERTAS DEL HUB
+function renderHubTV() {
+    const screen = document.getElementById('hub-tv-screen');
+    if (!screen) return;
+    
+    // Seleccionar 3 ofertas aleatorias del SHOP_CATALOG
+    const allOffers = Object.values(SHOP_CATALOG);
+    const shuffled = [...allOffers].sort(() => Math.random() - 0.5);
+    const dailyOffers = shuffled.slice(0, 3);
+    
+    // ¿Hay algún banner nuevo? (ejemplo: si hay subcapítulos desbloqueados recientemente)
+    const hasNewBanner = saveData.unlockedSubchapters?.length > 1 || 
+                         saveData.completedSubchapters?.length > 0;
+    
+    let html = '';
+    
+    if (hasNewBanner) {
+        html += `<div class="tv-banner-alert">🎉 ¡NUEVO SUBCAPÍTULO DISPONIBLE!</div>`;
+    }
+    
+    dailyOffers.forEach(offer => {
+        const icon = offer.currency === 'wolfilletes' ? '💵' : '¢';
+        const price = typeof offer.getCost === 'function' 
+            ? offer.getCost(saveData.shopUpgrades?.[offer.id + 'Level'] || 0)
+            : offer.cost;
+        
+        html += `
+            <div class="tv-offer-card">
+                <div class="tv-offer-icon">${offer.currency === 'wolfilletes' ? '💎' : '⚡'}</div>
+                <div class="tv-offer-info">
+                    <div class="tv-offer-name">${offer.name}</div>
+                    <div class="tv-offer-desc">${offer.desc.substring(0, 60)}...</div>
+                </div>
+                <div class="tv-offer-price">${price} ${icon}</div>
+            </div>
+        `;
+    });
+    
+    screen.innerHTML = html;
 }
 
 const canvas = document.getElementById('battle-canvas'); const ctx = canvas.getContext('2d');
@@ -4517,6 +4902,7 @@ function initEvents() {
             battle.walletUpgradeCost += battle.walletCostStep || 40;
         }
     };
+    document.addEventListener('keydown', handleKeyboardShortcuts); 
     document.getElementById('btn-retreat').onclick = () => {
         const hadSpecialTrack = Boolean(battle?.stage?.trackKey);
         if (battle) battle.active = false;
