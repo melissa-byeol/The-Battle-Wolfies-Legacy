@@ -495,7 +495,7 @@ const COIL_CHAOS_STAGES = [
     stage: 3,
     name: 'Skipping Pebbles',
     theme: 'urban_canyon_noon',
-    trackKey: 'coil_chaos_stage',
+    trackKey: 'on_the_streets',
     arenaLengthStuds: 140, // Arena más larga para dar espacio a la fortaleza
     description: 'El polvo del pavimento suele manchar y nada más, acá suele ser señal de amenaza inminente. Prepárate para asediar una verdadera fortaleza enemiga: paredes permanentes, refuerzos constantes y saltarines que ignoran tus defensas.',
     rewardCoins: 8500,
