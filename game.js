@@ -1390,7 +1390,7 @@ function ensureCampControls(panelCamp, grid) {
   const clearBtn = controlsRoot.querySelector('#camp-clear-filters-btn'); if (clearBtn) clearBtn.onclick = () => { campState.sortBy = null; campState.sortDir = 'desc'; campState.onlyUnlocked = false; campState.specialties.clear(); renderCampUnits(); };
 }
 function getCampSortValue(entry, sortKey) { const { unit, stats, level, dps } = entry; switch (sortKey) { case 'cost': return Number(stats?.cost) || 0; case 'level': return Number(level) || 1; case 'hp': return Number(stats?.hp) || 0; case 'atk': return Number(stats?.atk) || 0; case 'speed': return Number(stats?.speed) || 0; case 'dps': return Number(dps) || 0; default: return 0; } }
-f// ✅ CAMPAMENTO REDISEÑADO: Lista compacta + Modal detallado
+// ✅ CAMPAMENTO REDISEÑADO: Lista compacta + Modal detallado
 let selectedUnitId = null;
 
 function renderCampUnits() {
@@ -1461,7 +1461,6 @@ function renderCampUnits() {
         item.onclick = () => {
             selectedUnitId = unit.id;
             renderCampUnits();
-            showUnitDetailModal(unit, isUnlocked, isEquipped, level, stats, dps, upgCost, unlockInfo);
         };
         
         compactList.appendChild(item);
