@@ -501,7 +501,7 @@ const COIL_CHAOS_STAGES = [
     rewardCoins: 8500,
     replayCoins: 2800,
     firstClearExtras: { normalWhistles: 5, wolfilletes: 75 },
-    enemyMultiplier: 1.15, // Stats ligeramente aumentados
+    enemyMultiplier: 1.0,
     enemyBase: { hp: 1500, maxHp: 1500 },
     allyBase: { hp: 2200, maxHp: 2200 },
     fieldLimits: {
