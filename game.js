@@ -35,7 +35,7 @@ const STAGE_TRACKS = {
   star_frenzy: { src: 'menu-ost/star_frenzy.mp3', forcePlay: true },
   coil_chaos_stage: { src: 'menu-ost/coil_chaos_stage.mp3', forcePlay: true },
   merry_but_fun: { src: 'menu-ost/merry_but_fun.mp3', forcePlay: true },
-  nowhere_to_run: { src: 'menu-ost/nowhere_to_run_buddy.mp3'},
+  nowhere_to_run: { src: 'menu-ost/nowhere_to_run_buddy.mp3', forcePlay: true},
   prank: { src: 'you-just-got-prank\'d.mp3', forcePlay: true }
 };
 const NORMAL_WHISTLE_POOL = [
