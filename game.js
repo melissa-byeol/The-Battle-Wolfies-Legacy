@@ -2060,7 +2060,7 @@ function createUnitInstance(def, stats, faction, startX, unitLevel = 1) {
     traits: def.traits || [], antiTraits: def.antiTraits || [], antiTraitBonus: def.antiTraitBonus || { dmgMultiplier: 1.5, defenseMultiplier: 1.25 }, traitlessIncomingDamageMultiplier: def.traitlessIncomingDamageMultiplier ?? 1.0,
     antiZombieMode: def.antiZombieMode || null, cannotBecomeZombie: Boolean(def.cannotBecomeZombie), color: def.color, beltColor: def.beltColor || null, spotsColor: def.spotsColor || null, scale: def.scale || 1.0, walkStyle: def.walkStyle || 'normal',
     projectile: def.projectile || null, stunOnHit: def.stunOnHit || null, aoeStuds: def.aoeStuds || null, daggerDashSkill, attackCountSinceDash: initialDashCharge, lowHpBurstSkill: def.lowHpBurstSkill || null, hasTriggeredLowHpBurst: false,
-    steelfangKit: def.steelfangKit || null, lilSteelfangKit: def.lilSteelfangKit || null, dextroyerKit: def.dextroyerKit || null, trineoContents: def.trineoContents || null,  skaterRecoilSkill: def.skaterRecoilSkill || null, dynamicReload: def.dynamicReload || null, trickJumpSkill: def.trickJumpSkill || null, burstHealSkill: def.burstHealSkill || null, manualHealSkill: def.manualHealSkill || null,
+    steelfangKit: def.steelfangKit || null, lilSteelfangKit: def.lilSteelfangKit || null, dextroyerKit: def.dextroyerKit || null, trineoContents: def.trineoContents || null, turbofuryKit: def.turbofuryKit || null, hockeyKit: def.hockeyKit || null, skaterRecoilSkill: def.skaterRecoilSkill || null, dynamicReload: def.dynamicReload || null, trickJumpSkill: def.trickJumpSkill || null, burstHealSkill: def.burstHealSkill || null, manualHealSkill: def.manualHealSkill || null,
     structureDamageMultiplier: def.structureDamageMultiplier || 1, baseDamageMultiplier: def.baseDamageMultiplier || 1, comboStep: 0, completedCombos: 0, restTimer: 0, hasEnraged: false,
     immunities: { stun: Boolean(def.immunities?.stun), knockback: Boolean(def.immunities?.knockback || def.knockbackImmune), freeze: Boolean(def.immunities?.freeze) }, knockbackImmune: Boolean(def.knockbackImmune || def.immunities?.knockback),
     knockbackOnHit: def.knockbackOnHit || null, batFrenzyVsKnockbackImmune: def.batFrenzyVsKnockbackImmune || null, frenzyTargetId: null, stunTimer: 0, weakenTimer: 0, biograftAnimTimer: 0,
@@ -2560,126 +2560,104 @@ if (unit.id === 'turbofury_wolf' && !unit.isStructure) {
     const hpRatio = unit.hp / unit.maxHp;
 
     // Inicializar estados
-    if (typeof unit.hasEnraged === 'undefined') unit.hasEnraged = false;
     if (typeof unit.baseSpeed === 'undefined') unit.baseSpeed = unit.speed;
-    if (typeof unit.selfBurnTimer === 'undefined') unit.selfBurnTimer = 0;
     if (typeof unit.currentFuryColor === 'undefined') unit.currentFuryColor = '#FDFDFD';
 
-    // FASE 1: Escalado de Furia (Blanco -> Naranja -> Rojo)
-    if (!unit.hasEnraged && hpRatio > kit.enrageHpRatio) {
-        // Aumentar velocidad gradualmente (de 6 a ~9.5 a medida que baja la vida)
+    // FASE 1: Escalado de Furia (Blanco -> Naranja, más rápido al perder HP)
+    if (!unit.hasEnraged && hpRatio > (kit.enrageHpRatio ?? 0.2)) {
         unit.speed = unit.baseSpeed + ((1 - hpRatio) * 4);
-        
-        // Cambiar color visualmente según el HP
-        if (hpRatio < 0.5) {
-            unit.currentFuryColor = '#F97316'; // Naranja
-        } else {
-            unit.currentFuryColor = '#FDFDFD'; // Blanco
-        }
+        unit.currentFuryColor = hpRatio < 0.5 ? '#F97316' : '#FDFDFD';
     }
 
-    // FASE 2: INFERNO SPIN (20% HP)
-    if (hpRatio <= kit.enrageHpRatio && !unit.hasEnraged) {
+    // FASE 2: INFERNO SPIN (al 20% HP)
+    if (hpRatio <= (kit.enrageHpRatio ?? 0.2) && !unit.hasEnraged) {
         unit.hasEnraged = true;
-        unit.speed = kit.enrageSpeed; // ¡12 de Speed!
-        unit.reload = kit.enrageReload; // Golpes ultra rápidos
-        unit.armor = 0; // Pierde su armadura al sobrecalentarse
-        unit.currentFuryColor = '#DC2626'; // Rojo intenso
-        
+        unit.speed = kit.enrageSpeed ?? 12;
+        unit.reload = kit.enrageReload ?? 0.25;
+        unit.armor = 0; // Se sobrecalienta y pierde su armadura
+        unit.currentFuryColor = '#DC2626';
         addFloatingText(unit.x, unit.y - 70, '🔥 ¡INFERNO SPIN! 🔥', '#EF4444', 1.8);
         setBattleLog('¡Turbofury Wolf ha entrado en Modo Inferno! ¡Quema todo a su paso, pero también se consume a sí mismo!');
-        
-        // ✅ REPRODUCIR AUDIO MEME (Xylort Screaming Guy con pitch bajo)
+        battle.blastZones.push({ x1: unit.x - 40, x2: unit.x + 40, y: unit.y - 12, color: '#EF4444', life: 0.8 });
+        // ✅ AUDIO: grito de Xylort en loop con pitch bajo
         if (audioEnabled) {
             const screamMeme = new Audio('units-sfx/turbofury_wolf_rage.mp3');
             screamMeme.loop = true;
-            screamMeme.playbackRate = 1;
+            screamMeme.playbackRate = 0.7;
             screamMeme.volume = 0.7;
             screamMeme.play().catch(() => {});
-            unit.infernoAudio = screamMeme; // Guardar referencia para detenerlo al morir
-        }
-        
-        // Efecto visual de explosión inicial
-        battle.blastZones.push({ x1: unit.x - 40, x2: unit.x + 40, y: unit.y - 12, color: '#EF4444', life: 0.8 });
-    }
-
-    // Lógica de Combate en Modo Inferno
-    if (unit.hasEnraged) {
-        unit.selfBurnTimer += dt;
-        
-        // Si está atacando (attackTimer <= 0), aplica daño en área y se quema
-        if (unit.attackTimer <= 0 && unit.selfBurnTimer >= 0.5) { // Cada medio segundo de ataque
-            unit.selfBurnTimer = 0;
-            
-            // 1. Auto-quemadura
-            const burnDmg = kit.selfBurnPerHit || 25;
-            unit.hp = Math.max(1, unit.hp - burnDmg); // Nunca baja de 1 por auto-quemadura
-            addFloatingText(unit.x, unit.y - 50, `🔥 -${burnDmg}`, '#EF4444', 0.6);
-
-            // 2. Daño en Área (Spin) a todos los aliados cercanos
-            const aoePx = (kit.spinAoERadiusStuds || 3) * STUD_TO_PX;
-            let hitCount = 0;
-            for (const ally of opposingUnits) {
-                if (ally.hp > 0 && !ally.isStructure && Math.abs(ally.x - unit.x) <= aoePx) {
-                    const spinDmg = Math.round(unit.atk * (kit.spinAoEDamageMultiplier || 1.5));
-                    applyDamageToUnit(unit, ally, spinDmg, '#FBBF24', ' INFERNO');
-                    hitCount++;
-                }
-            }
-            
-            // También daña a la base si está cerca
-            const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
-            if (distToBase <= aoePx + 20) {
-                const baseDmg = Math.round(unit.atk * 0.5);
-                opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - baseDmg) * 10) / 10);
-                addFloatingText(opposingBaseX, battle.laneY - 75, `🔥 -${baseDmg}`, '#FBBF24', 0.8);
-            }
-
-            if (hitCount > 0) {
-                // Efecto visual de giro
-                battle.blastZones.push({ x1: unit.x - aoePx, x2: unit.x + aoePx, y: unit.y - 12, color: '#F97316', life: 0.3 });
-            }
+            unit.infernoAudio = screamMeme;
         }
     }
 
-    // Movimiento y ataque normal
+    // === BÚSQUEDA DE OBJETIVO ===
     const rangePx = unit.range * RANGE_TO_PX;
     let target = null;
     let closestDist = Infinity;
     for (const foe of opposingUnits) {
         if (foe.hp <= 0 || foe.isStructure) continue;
         const dist = Math.abs(foe.x - unit.x);
-        if (dist <= rangePx + 20 && dist < closestDist) { // +20 para que el spin alcance un poco más
+        if (dist <= rangePx + 20 && dist < closestDist) {
             closestDist = dist;
             target = foe;
         }
     }
-    
-    // Si no hay unidades, va directo a la base
-    if (!target) {
-        const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
-        if (distToBase <= rangePx + 20) {
-            unit.attackTimer -= dt;
-            if (unit.attackTimer <= 0) {
-                unit.attackTimer = unit.reload;
-            }
-        } else {
-            unit.x += dir * unit.speed * SPEED_TO_PX * dt;
-        }
-    } else {
+    const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+    const canHitBase = !target && distToBase <= rangePx + 20;
+
+    // === ATAQUE ===
+    if (target || canHitBase) {
         unit.attackTimer -= dt;
         if (unit.attackTimer <= 0) {
             unit.attackTimer = unit.reload;
+
+            if (unit.hasEnraged) {
+                // 🔥 INFERNO: giro AoE + auto-quemadura por golpe
+                const burnDmg = kit.selfBurnPerHit ?? 25;
+                unit.hp = Math.max(1, unit.hp - burnDmg); // Nunca se suicida: muere a 1 HP y el jugador remata
+                addFloatingText(unit.x, unit.y - 50, `🔥 -${burnDmg}`, '#EF4444', 0.6);
+
+                const aoePx = (kit.spinAoERadiusStuds ?? 3) * STUD_TO_PX;
+                const spinDmg = Math.round(unit.atk * (kit.spinAoEDamageMultiplier ?? 1.5));
+                let hitCount = 0;
+                for (const foe of opposingUnits) {
+                    if (foe.hp <= 0 || foe.isStructure) continue;
+                    if (Math.abs(foe.x - unit.x) <= aoePx) {
+                        applyDamageToUnit(unit, foe, spinDmg, '#FBBF24', ' INFERNO');
+                        hitCount++;
+                    }
+                }
+                if (distToBase <= aoePx + 20) {
+                    const baseDmg = Math.round(unit.atk * 0.5);
+                    opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - baseDmg) * 10) / 10);
+                    addFloatingText(opposingBaseX, battle.laneY - 75, `🔥 -${baseDmg}`, '#FBBF24', 0.8);
+                }
+                if (hitCount > 0) {
+                    battle.blastZones.push({ x1: unit.x - aoePx, x2: unit.x + aoePx, y: unit.y - 12, color: '#F97316', life: 0.3 });
+                }
+            } else {
+                // ⚔️ FASE NORMAL: golpe melee directo (¡AHORA SÍ APLICA DAÑO!)
+                if (target) {
+                    applyDamageToUnit(unit, target, unit.atk, '#F97316', ' TURBO');
+                } else if (canHitBase) {
+                    const baseMult = unit.baseDamageMultiplier || 1;
+                    opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - unit.atk * baseMult) * 10) / 10);
+                    addFloatingText(opposingBaseX, battle.laneY - 75, `-${unit.atk}`, '#fbbf24');
+                }
+            }
         }
+    } else {
+        // Sin objetivo: avanza hacia la base
+        unit.x += dir * unit.speed * SPEED_TO_PX * dt;
     }
-    
-    // ✅ DETENER AUDIO AL MORIR
+
+    // ✅ Detener el audio del grito al morir
     if (unit.hp <= 0 && unit.infernoAudio) {
         unit.infernoAudio.pause();
         unit.infernoAudio.currentTime = 0;
     }
-    
-    continue; // Saltar la lógica general de unidades
+
+    continue;
 }
      
 // --- TRINEO DE WINTERFLUFFIES (Liberación Inmediata) ---
