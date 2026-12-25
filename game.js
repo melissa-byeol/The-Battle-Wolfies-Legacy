@@ -551,6 +551,58 @@ const COIL_CHAOS_STAGES = [
 },
   {
     chapter: 'coil_chaos',
+    stage: 4,
+    name: 'Terminal Strikes',
+    theme: 'urban_canyon_noon',
+    trackKey: 'on_the_streets',
+    arenaLengthStuds: 130,
+    description: 'Velocidad terminal y golpes devastadores. El cañón urbano se convierte en una autopista sin ley donde Patinadores, Katanas y Dagas se turnan para destrozarte. Los Ragefuel se vuelven más rápidos cuanto más los golpeas. ¿Fácil? Solo si eres más rápido.',
+    rewardCoins: 8000,
+    replayCoins: 2500,
+    firstClearExtras: { normalWhistles: 5, wolfilletes: 100 },
+    enemyMultiplier: 1.15, // Un poco más de presión para que los "strikes" duelan
+    enemyBase: { hp: 1400, maxHp: 1400 },
+    allyBase: { hp: 1800, maxHp: 1800 },
+    fieldLimits: {
+        maxEnemiesInField: 22,
+        perUnitLimit: {
+            lobito_ragefuel: 3 // ✅ ÚNICO con límite, como pediste
+        }
+    },
+    spawns: {
+        mode: 'pattern',
+        loop: true,
+        cycleDuration: 24.0, // ✅ Ciclo legible pero denso (18 spawns por ciclo)
+        events: [
+            // === FASE 1: ENJAMBRE INICIAL (Spam rápido para establecer presión) ===
+            { at: 0.5, unitId: 'cachorrito_travieso', count: 1 },
+            { at: 1.2, unitId: 'cachorrito_travieso', count: 1 },
+            { at: 1.9, unitId: 'cachorrito_travieso', count: 1 },
+            { at: 2.6, unitId: 'cachorrito_travieso', count: 1, logMsg: '🐾 ¡Enjambre travieso bloqueando el camino!' },
+            { at: 4.0, unitId: 'lobito_patinador', count: 1, logMsg: '⛸️ ¡Patinador entra a velocidad terminal!' },
+            
+            // === FASE 2: PRIMEROS STRIKES (Combo de velocidad y precisión) ===
+            { at: 6.0, unitId: 'lobito_katana', count: 1, logMsg: '⚔️ ¡Katana enemigo! Corte preciso a Speed 6.' },
+            { at: 7.5, unitId: 'lobito_patinador', count: 1 },
+            { at: 9.0, unitId: 'lobita_daga_agil', count: 1, logMsg: '🗡️ ¡Daga Ágil salta la línea frontal!' },
+            { at: 10.5, unitId: 'lobito_patinador', count: 1 },
+            
+            // === FASE 3: PESO PESADO + CAOS (Aquí es donde se prueba la defensa) ===
+            { at: 12.0, unitId: 'lobito_ragefuel', count: 1, logMsg: '🔥 ¡RAGEFUEL! Se vuelve más rápido al perder HP.' },
+            { at: 13.5, unitId: 'lobita_daga_agil', count: 1 },
+            { at: 15.0, unitId: 'lobito_katana', count: 1 },
+            { at: 16.5, unitId: 'lobito_ragefuel', count: 1, logMsg: '🔥 ¡Segundo Ragefuel! La presión aumenta.' },
+            
+            // === FASE 4: CLÍMAX DEL CICLO (Todo junto antes del reinicio) ===
+            { at: 18.0, unitId: 'lobito_patinador', count: 1 },
+            { at: 19.5, unitId: 'lobita_daga_agil', count: 1, logMsg: '🗡️ ¡Daga Ágil cierra el ciclo con salto!' },
+            { at: 21.0, unitId: 'lobito_katana', count: 1 },
+            { at: 22.5, unitId: 'cachorrito_travieso', count: 2, logMsg: '🐾 ¡Última distracción antes del reinicio!' }
+        ]
+    }
+},
+  {
+    chapter: 'coil_chaos',
     stage: 99, // Número de prueba
     name: 'Constructor Test Arena',
     theme: 'urban_canyon_noon',
