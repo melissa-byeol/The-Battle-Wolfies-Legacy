@@ -89,7 +89,8 @@ const UNIT_PATHS = {
     wintefluffy_jugueton: 'units/enemies/wintefluffy_jugueton.json',
     trineo_wintefluffies: 'units/enemies/trineo_wintefluffies.json',
     cachorro_jugador_hockey: 'units/enemies/cachorro_jugador_hockey.json',
-    lobito_constructor: 'units/enemies/lobito_constructor.json'
+    lobito_constructor: 'units/enemies/lobito_constructor.json',
+    turbofury_wolf: 'units/enemies/turbofury_wolf.json'
   }
 };
 const FALLBACK_UNITS = {
