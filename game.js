@@ -318,6 +318,42 @@ cachorro_jugador_hockey: {
     },
     icons: { ...DEFAULT_STAT_ICONS },
     description: 'Mini-jefe constructor: levanta Paredes Reforzables permanentes cada 14s (7 ataques). Las paredes son omni-inmunes a efectos de estado y solo pueden ser reparadas/reforzadas por Lobitos Obreros aliados.'
+},
+  turbofury_wolf: {
+    id: 'turbofury_wolf',
+    name: 'Turbofury Wolf',
+    faction: 'ENEMY',
+    traits: ['dark'],
+    color: '#FDFDFD', // Blanco base (cambia a naranja/rojo según HP)
+    armorColor: '#DC2626', // Armadura rojo acero
+    helmetColor: '#000000', // Casco negro
+    scale: 1.3,
+    chapter0Multiplier: 1.0,
+    isMiniBoss: true,
+    immunities: { stun: true, knockback: true, freeze: true },
+    knockbackImmune: true,
+    chillImmune: true,
+    turbofuryKit: {
+        enrageHpRatio: 0.2, // 20% HP
+        enrageSpeed: 12,
+        enrageReload: 0.25, // Golpes ultra rápidos
+        spinAoERadiusStuds: 3,
+        spinAoEDamageMultiplier: 1.5,
+        selfBurnPerHit: 25 // Se quema 25 HP por cada golpe en modo inferno
+    },
+    stats: {
+        hp: 1500, // Tanque de vidrio: mucha vida, poca armadura
+        atk: 35,
+        armor: 2, // Baja armadura: el DPS lo derrite si se enfoca
+        resistance: 0.1,
+        speed: 6, // Velocidad base (aumenta con el daño)
+        range: 2, // Melee (para el giro)
+        reload: 1.2,
+        dcd: 15.0,
+        cost: 0
+    },
+    icons: { ...DEFAULT_STAT_ICONS },
+    description: 'La pesadilla de Coil Chaos. Se vuelve más rápido y naranja a medida que pierde vida. Al 20% de HP, entra en "Modo Inferno": gira a 12 de Speed causando daño en área, pero se quema a sí mismo por cada golpe.'
 }
 }
 };
@@ -598,6 +634,56 @@ const COIL_CHAOS_STAGES = [
             { at: 19.5, unitId: 'lobita_daga_agil', count: 1, logMsg: '🗡️ ¡Daga Ágil cierra el ciclo con salto!' },
             { at: 21.0, unitId: 'lobito_katana', count: 1 },
             { at: 22.5, unitId: 'cachorrito_travieso', count: 2, logMsg: '🐾 ¡Última distracción antes del reinicio!' }
+        ]
+    }
+},
+  {
+    chapter: 'coil_chaos',
+    stage: 5,
+    name: 'The First Nightmare',
+    theme: 'urban_canyon_noon',
+    trackKey: 'nowhere_to_run', // 🎵 Aquí suena "nowhere_to_run_buddy.mp3"
+    arenaLengthStuds: 150,
+    description: 'La primera pesadilla del cañón. Turbofury Wolf lidera una embestida implacable de Patinadores, Katanas y Ragefuel. No hay dónde esconderse.',
+    rewardCoins: 12000,
+    replayCoins: 4000,
+    firstClearExtras: { goldenWhistles: 5, wolfilletes: 200 },
+    enemyMultiplier: 1.5, // Stats al 150% como pediste
+    enemyBase: { hp: 2000, maxHp: 2000 },
+    allyBase: { hp: 2500, maxHp: 2500 },
+    fieldLimits: {
+        maxEnemiesInField: 18,
+        perUnitLimit: {
+            turbofury_wolf: 2, // ✅ Puede haber 2 Turbofury en campo
+            lobito_patinador: 5,
+            lobito_katana: 2,
+            lobito_ragefuel: 2
+        }
+    },
+    spawns: {
+        mode: 'pattern',
+        loop: true,
+        cycleDuration: 28.0, // Ciclo de 28 segundos
+        events: [
+            // ✅ TURBOFURY WOLF (aparece primero, establece el terror)
+            { at: 0.0, unitId: 'turbofury_wolf', count: 1, logMsg: '🔥 ¡TURBOFURY WOLF ENTRA EN ESCENA! ¡Prepárate para la pesadilla!' },
+            
+            // ✅ RÁFAGA DE PATINADORES (3 unidades seguidas)
+            { at: 3.0, unitId: 'lobito_patinador', count: 1 },
+            { at: 4.5, unitId: 'lobito_patinador', count: 1 },
+            { at: 6.0, unitId: 'lobito_patinador', count: 1 },
+            
+            // ✅ PRIMER COMBO LETAL (Katana + Ragefuel)
+            { at: 9.0, unitId: 'lobito_katana', count: 1, logMsg: '⚔️ ¡Katana enemigo! Corte preciso a Speed 6.' },
+            { at: 11.0, unitId: 'lobito_ragefuel', count: 1, logMsg: '🔥 ¡RAGEFUEL! Se vuelve más rápido al perder HP.' },
+            
+            // ✅ SEGUNDO COMBO LETAL (Katana + Ragefuel)
+            { at: 14.0, unitId: 'lobito_katana', count: 1 },
+            { at: 16.0, unitId: 'lobito_ragefuel', count: 1, logMsg: '🔥 ¡Segundo Ragefuel! La presión aumenta.' },
+            
+            // ✅ CIERRE CAÓTICO (2 Patinadores finales)
+            { at: 20.0, unitId: 'lobito_patinador', count: 1 },
+            { at: 22.0, unitId: 'lobito_patinador', count: 1 }
         ]
     }
 },
@@ -2467,7 +2553,134 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
         unit.baseReload = unit.reload;
     }
 
-// --- TRINEO DE WINTERFLUFFIES (Último Aliento) ---
+// --- TURBOFURY WOLF (La Pesadilla Giratoria) ---
+if (unit.id === 'turbofury_wolf' && !unit.isStructure) {
+    const kit = unit.turbofuryKit || {};
+    const hpRatio = unit.hp / unit.maxHp;
+
+    // Inicializar estados
+    if (typeof unit.hasEnraged === 'undefined') unit.hasEnraged = false;
+    if (typeof unit.baseSpeed === 'undefined') unit.baseSpeed = unit.speed;
+    if (typeof unit.selfBurnTimer === 'undefined') unit.selfBurnTimer = 0;
+    if (typeof unit.currentFuryColor === 'undefined') unit.currentFuryColor = '#FDFDFD';
+
+    // FASE 1: Escalado de Furia (Blanco -> Naranja -> Rojo)
+    if (!unit.hasEnraged && hpRatio > kit.enrageHpRatio) {
+        // Aumentar velocidad gradualmente (de 6 a ~9.5 a medida que baja la vida)
+        unit.speed = unit.baseSpeed + ((1 - hpRatio) * 4);
+        
+        // Cambiar color visualmente según el HP
+        if (hpRatio < 0.5) {
+            unit.currentFuryColor = '#F97316'; // Naranja
+        } else {
+            unit.currentFuryColor = '#FDFDFD'; // Blanco
+        }
+    }
+
+    // FASE 2: INFERNO SPIN (20% HP)
+    if (hpRatio <= kit.enrageHpRatio && !unit.hasEnraged) {
+        unit.hasEnraged = true;
+        unit.speed = kit.enrageSpeed; // ¡12 de Speed!
+        unit.reload = kit.enrageReload; // Golpes ultra rápidos
+        unit.armor = 0; // Pierde su armadura al sobrecalentarse
+        unit.currentFuryColor = '#DC2626'; // Rojo intenso
+        
+        addFloatingText(unit.x, unit.y - 70, '🔥 ¡INFERNO SPIN! 🔥', '#EF4444', 1.8);
+        setBattleLog('¡Turbofury Wolf ha entrado en Modo Inferno! ¡Quema todo a su paso, pero también se consume a sí mismo!');
+        
+        // ✅ REPRODUCIR AUDIO MEME (Xylort Screaming Guy con pitch bajo)
+        if (audioEnabled) {
+            const screamMeme = new Audio('units-sfx/turbofury_wolf_rage.mp3');
+            screamMeme.loop = true;
+            screamMeme.playbackRate = 1;
+            screamMeme.volume = 0.7;
+            screamMeme.play().catch(() => {});
+            unit.infernoAudio = screamMeme; // Guardar referencia para detenerlo al morir
+        }
+        
+        // Efecto visual de explosión inicial
+        battle.blastZones.push({ x1: unit.x - 40, x2: unit.x + 40, y: unit.y - 12, color: '#EF4444', life: 0.8 });
+    }
+
+    // Lógica de Combate en Modo Inferno
+    if (unit.hasEnraged) {
+        unit.selfBurnTimer += dt;
+        
+        // Si está atacando (attackTimer <= 0), aplica daño en área y se quema
+        if (unit.attackTimer <= 0 && unit.selfBurnTimer >= 0.5) { // Cada medio segundo de ataque
+            unit.selfBurnTimer = 0;
+            
+            // 1. Auto-quemadura
+            const burnDmg = kit.selfBurnPerHit || 25;
+            unit.hp = Math.max(1, unit.hp - burnDmg); // Nunca baja de 1 por auto-quemadura
+            addFloatingText(unit.x, unit.y - 50, `🔥 -${burnDmg}`, '#EF4444', 0.6);
+
+            // 2. Daño en Área (Spin) a todos los aliados cercanos
+            const aoePx = (kit.spinAoERadiusStuds || 3) * STUD_TO_PX;
+            let hitCount = 0;
+            for (const ally of opposingUnits) {
+                if (ally.hp > 0 && !ally.isStructure && Math.abs(ally.x - unit.x) <= aoePx) {
+                    const spinDmg = Math.round(unit.atk * (kit.spinAoEDamageMultiplier || 1.5));
+                    applyDamageToUnit(unit, ally, spinDmg, '#FBBF24', ' INFERNO');
+                    hitCount++;
+                }
+            }
+            
+            // También daña a la base si está cerca
+            const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+            if (distToBase <= aoePx + 20) {
+                const baseDmg = Math.round(unit.atk * 0.5);
+                opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - baseDmg) * 10) / 10);
+                addFloatingText(opposingBaseX, battle.laneY - 75, `🔥 -${baseDmg}`, '#FBBF24', 0.8);
+            }
+
+            if (hitCount > 0) {
+                // Efecto visual de giro
+                battle.blastZones.push({ x1: unit.x - aoePx, x2: unit.x + aoePx, y: unit.y - 12, color: '#F97316', life: 0.3 });
+            }
+        }
+    }
+
+    // Movimiento y ataque normal
+    const rangePx = unit.range * RANGE_TO_PX;
+    let target = null;
+    let closestDist = Infinity;
+    for (const foe of opposingUnits) {
+        if (foe.hp <= 0 || foe.isStructure) continue;
+        const dist = Math.abs(foe.x - unit.x);
+        if (dist <= rangePx + 20 && dist < closestDist) { // +20 para que el spin alcance un poco más
+            closestDist = dist;
+            target = foe;
+        }
+    }
+    
+    // Si no hay unidades, va directo a la base
+    if (!target) {
+        const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+        if (distToBase <= rangePx + 20) {
+            unit.attackTimer -= dt;
+            if (unit.attackTimer <= 0) {
+                unit.attackTimer = unit.reload;
+            }
+        } else {
+            unit.x += dir * unit.speed * SPEED_TO_PX * dt;
+        }
+    } else {
+        unit.attackTimer -= dt;
+        if (unit.attackTimer <= 0) {
+            unit.attackTimer = unit.reload;
+        }
+    }
+    
+    // ✅ DETENER AUDIO AL MORIR
+    if (unit.hp <= 0 && unit.infernoAudio) {
+        unit.infernoAudio.pause();
+        unit.infernoAudio.currentTime = 0;
+    }
+    
+    continue; // Saltar la lógica general de unidades
+}
+     
 // --- TRINEO DE WINTERFLUFFIES (Liberación Inmediata) ---
 if (unit.id === 'trineo_wintefluffies' && !unit.isStructure) {
     const contents = unit.trineoContents || {};
@@ -4321,6 +4534,69 @@ if (unit.id === 'lobito_maratonero') {
     return;
   }
 
+// ✅ RENDERIZADO PERSONALIZADO: TURBOFURY WOLF
+if (unit.id === 'turbofury_wolf') {
+    const s = unit.scale || 1.3;
+    const w = 32 * s;
+    const h = 32 * s;
+    const halfW = w / 2;
+    
+    // Color dinámico según la fase
+    let bodyColor = unit.currentFuryColor || '#FDFDFD';
+
+    // Cuerpo
+    ctx.fillStyle = bodyColor;
+    ctx.beginPath();
+    ctx.roundRect(-halfW, -h, w, h, 8 * s);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Armadura de acero rojo (hombros/pecho)
+    ctx.fillStyle = unit.armorColor || '#DC2626';
+    ctx.fillRect(-halfW + 2, -h * 0.6, w - 4, 8 * s);
+
+    // Casco con cuernos negro y rojo
+    ctx.fillStyle = unit.helmetColor || '#000000';
+    ctx.beginPath();
+    ctx.moveTo(-halfW, -h);
+    ctx.lineTo(-halfW - 6 * s, -h - 12 * s); // Cuerno izquierdo
+    ctx.lineTo(-halfW + 8 * s, -h);
+    ctx.lineTo(halfW - 8 * s, -h);
+    ctx.lineTo(halfW + 6 * s, -h - 12 * s); // Cuerno derecho
+    ctx.lineTo(halfW, -h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Ojos brillantes (más intensos si está enrage)
+    ctx.fillStyle = unit.hasEnraged ? '#FBBF24' : '#EF4444';
+    ctx.beginPath();
+    ctx.arc(dir * 8 * s, -16 * s, 3.5 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Efecto de llamas si está en Inferno
+    if (unit.hasEnraged) {
+        ctx.strokeStyle = '#F97316';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, -h / 2, (w / 2) + 4 + Math.sin((battle?.elapsed || 0) * 15) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+    }
+
+    // Barra de vida
+    const barW = Math.max(36, 48 * s);
+    const pct = Math.max(0, unit.hp / unit.maxHp);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-barW / 2, -h - 20, barW, 6);
+    ctx.fillStyle = unit.hasEnraged ? '#EF4444' : '#F97316';
+    ctx.fillRect(-barW / 2, -h - 20, barW * pct, 6);
+    
+    ctx.restore();
+    return; 
+}
+  
   // Renderizado personalizado para Trickpound (efecto visual cuando está en el aire)
   if (unit.id === 'lobito_trickpound' && unit.isAirborne) {
     const jumpHeight = Math.sin((unit.airTimer / (unit.trickJumpSkill?.airTimeSeconds || 2.0)) * Math.PI) * 20 * s;
