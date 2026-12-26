@@ -8,7 +8,7 @@ const SPECIAL_ITEM_LABELS = {
     canon_laser_santa: 'Cañón "Laser de Santa"', caja_de_santa: 'Caja de Santa',
     caja_almacenamiento: 'Tesoro "Caja de almacenamiento" (+400 Energía Max)',
     galleta_energetica: '🍪 Galleta Energética (+150 Energía inicial)',
-    ovillo_lana_magica: '🧶 Ovillo de Lana Mágica (-50% coste upgrade x24h)',
+    ovillo_lana_magica: '🧶 Ovillo de Lana Mágica',
     rueda_resortes_dorada: '🏆 Rueda de Resortes Dorada (Trofeo Secreto)'
 };
 const UNIT_CATEGORIES = ['Adventure', 'Special', 'Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
@@ -2186,16 +2186,112 @@ function triggerLilSteelfangThreeKatanaClashAndSummon(unit, isAlly) {
   setBattleLog(`¡${unit.name} choca sus 3 katanas e invoca ${count}x ${pickedDef.name} (Nv.${invokerLevel}) sin costo!`);
 }
 function executeSteelfangComboStep(boss, opposingUnits, opposingBase, opposingBaseX, isAlly) {
-  const kit = boss.steelfangKit || boss.lilSteelfangKit || {}; const dir = isAlly ? 1 : -1; const step = boss.comboStep % 4; const rawDmg = boss.atk;
-  if (step === 0 || step === 1) { const slashName = step === 0 ? 'Katana Der.' : 'Katana Izq.'; const rangePx = boss.range * RANGE_TO_PX; let target = null; let closestDist = Infinity; for (const foe of opposingUnits) { if (foe.hp <= 0) continue; const dist = isAlly ? foe.x - boss.x : boss.x - foe.x; if (dist >= -12 && dist <= rangePx && dist < closestDist) { closestDist = dist; target = foe; } } if (target) applyDamageToUnit(boss, target, rawDmg, '#f87171', ` (${slashName})`); else if ((isAlly ? opposingBaseX - boss.x : boss.x - opposingBaseX) <= rangePx) { opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDmg) * 10) / 10); addFloatingText(opposingBaseX, battle.laneY - 75, `-${rawDmg}`, '#fbbf24'); if (boss.id === 'lobito_katana' && battle?.challengeTracker) battle.challengeTracker.katanaBaseHits += 1; } }
-  else if (step === 2) { const tailRangePx = boss.range * RANGE_TO_PX; let hitAny = false; for (const foe of opposingUnits) { if (foe.hp <= 0) continue; if (Math.abs(foe.x - boss.x) <= tailRangePx) { applyDamageToUnit(boss, foe, rawDmg, '#fb923c', ' Cola AoE'); hitAny = true; } } if (!hitAny) addFloatingText(boss.x, boss.y - 36, '🌀 Giro de Cola', '#fdba74', 0.75); }
-  else if (step === 3) { const backflipPx = (kit.backflipStuds ?? 10) * STUD_TO_PX; const minX = battle.allyBaseX + 20; const maxX = battle.enemyBaseX - 20; boss.x = Math.max(minX, Math.min(maxX, boss.x - dir * backflipPx)); const travelPx = (kit.airSlashTravelStuds ?? 30) * STUD_TO_PX; const slashDmg = rawDmg * (kit.airSlashDamageMultiplier ?? 0.45); const kbPx = (kit.airSlashKnockbackStuds ?? 4) * STUD_TO_PX; battle.airSlashes.push({ startX: boss.x, x: boss.x, endX: boss.x + dir * travelPx, y: boss.y - 18, dir, speedPx: 540, damage: slashDmg, knockbackPx: kbPx, isAlly, attacker: boss, hitIds: new Set(), hitBase: false }); addFloatingText(boss.x, boss.y - 42, '🤸 Voltereta + Corte Aéreo!', '#e2e8f0', 1.0); }
-  boss.comboStep = (boss.comboStep + 1) % 4; if (boss.comboStep === 0) { boss.completedCombos = (boss.completedCombos || 0) + 1; boss.restTimer = boss.hasEnraged ? (kit.enrageRestSeconds ?? 2.0) : (kit.restSeconds ?? 5.0); if (boss.lilSteelfangKit && kit.combosPerSummon && boss.completedCombos % kit.combosPerSummon === 0) triggerLilSteelfangThreeKatanaClashAndSummon(boss, isAlly); }
+    const kit = boss.steelfangKit || boss.lilSteelfangKit || {};
+    const dir = isAlly ? 1 : -1;
+    const step = boss.comboStep % 4;
+    const rawDmg = boss.atk;
+
+    if (step === 0 || step === 1) {
+        const slashName = step === 0 ? 'Katana Der.' : 'Katana Izq.';
+        const rangePx = boss.range * RANGE_TO_PX;
+        let target = null;
+        let closestDist = Infinity;
+        for (const foe of opposingUnits) {
+            if (foe.hp <= 0) continue;
+            const dist = isAlly ? foe.x - boss.x : boss.x - foe.x;
+            if (dist >= -12 && dist <= rangePx && dist < closestDist) {
+                closestDist = dist;
+                target = foe;
+            }
+        }
+        if (target) {
+            applyDamageToUnit(boss, target, rawDmg, '#f87171', ` (${slashName})`);
+        } else if ((isAlly ? opposingBaseX - boss.x : boss.x - opposingBaseX) <= rangePx) {
+            opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDmg) * 10) / 10);
+            addFloatingText(opposingBaseX, battle.laneY - 75, `-${rawDmg}`, '#fbbf24');
+            // ✅ FIX 4: Solo contar si es Lil Steelfang ALIADO (no Steelfang enemigo)
+            if (boss.id === 'lil_steelfang' && boss.faction === 'ALLY' && battle?.challengeTracker) {
+                battle.challengeTracker.katanaBaseHits += 1;
+            }
+        }
+    }
+    else if (step === 2) {
+        const tailRangePx = boss.range * RANGE_TO_PX;
+        let hitAny = false;
+        for (const foe of opposingUnits) {
+            if (foe.hp <= 0) continue;
+            if (Math.abs(foe.x - boss.x) <= tailRangePx) {
+                applyDamageToUnit(boss, foe, rawDmg, '#fb923c', ' Cola AoE');
+                hitAny = true;
+            }
+        }
+        if (!hitAny) addFloatingText(boss.x, boss.y - 36, '🌀 Giro de Cola', '#fdba74', 0.75);
+    }
+    else if (step === 3) {
+        const backflipPx = (kit.backflipStuds ?? 10) * STUD_TO_PX;
+        const minX = battle.allyBaseX + 20;
+        const maxX = battle.enemyBaseX - 20;
+        boss.x = Math.max(minX, Math.min(maxX, boss.x - dir * backflipPx));
+        const travelPx = (kit.airSlashTravelStuds ?? 30) * STUD_TO_PX;
+        const slashDmg = rawDmg * (kit.airSlashDamageMultiplier ?? 0.45);
+        const kbPx = (kit.airSlashKnockbackStuds ?? 4) * STUD_TO_PX;
+        battle.airSlashes.push({
+            startX: boss.x, x: boss.x, endX: boss.x + dir * travelPx,
+            y: boss.y - 18, dir, speedPx: 540, damage: slashDmg,
+            knockbackPx: kbPx, isAlly, attacker: boss,
+            hitIds: new Set(), hitBase: false
+        });
+        addFloatingText(boss.x, boss.y - 42, '🤸 Voltereta + Corte Aéreo!', '#e2e8f0', 1.0);
+    }
+
+    boss.comboStep = (boss.comboStep + 1) % 4;
+    if (boss.comboStep === 0) {
+        boss.completedCombos = (boss.completedCombos || 0) + 1;
+        boss.restTimer = boss.hasEnraged ? (kit.enrageRestSeconds ?? 2.0) : (kit.restSeconds ?? 5.0);
+        if (boss.lilSteelfangKit && kit.combosPerSummon && boss.completedCombos % kit.combosPerSummon === 0) {
+            triggerLilSteelfangThreeKatanaClashAndSummon(boss, isAlly);
+        }
+    }
 }
 function updateAirSlashes(dt) {
-  if (!battle.airSlashes?.length) return;
-  for (const s of battle.airSlashes) { const prevX = s.x; s.x += s.dir * s.speedPx * dt; const minSeg = Math.min(prevX, s.x) - 14; const maxSeg = Math.max(prevX, s.x) + 14; const opposingList = s.isAlly ? battle.enemies : battle.allies; const opposingBase = s.isAlly ? battle.enemyBase : battle.allyBase; const opposingBaseX = s.isAlly ? battle.enemyBaseX : battle.allyBaseX; for (const foe of opposingList) { if (foe.hp <= 0 || s.hitIds.has(foe.instanceId)) continue; if (foe.x >= minSeg && foe.x <= maxSeg) { s.hitIds.add(foe.instanceId); applyDamageToUnit(s.attacker, foe, s.damage, '#e2e8f0', ' Corte'); if (applyKnockback(foe, s.isAlly, s.knockbackPx)) addFloatingText(foe.x, foe.y - 44, '↩ 4 studs', '#cbd5e1', 0.7); } } if (!s.hitBase && opposingBaseX >= minSeg && opposingBaseX <= maxSeg) { s.hitBase = true; const baseDmg = Math.max(1, Math.round(s.damage * 10) / 10); opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - baseDmg) * 10) / 10); addFloatingText(opposingBaseX, battle.laneY - 75, `-${baseDmg}`, '#fbbf24'); if (s.attacker?.id === 'lobito_katana' && battle?.challengeTracker) battle.challengeTracker.katanaBaseHits += 1; } const finished = s.dir === 1 ? s.x >= s.endX : s.x <= s.endX; if (finished) s.done = true; }
-  battle.airSlashes = battle.airSlashes.filter((s) => !s.done);
+    if (!battle.airSlashes?.length) return;
+
+    for (const s of battle.airSlashes) {
+        const prevX = s.x;
+        s.x += s.dir * s.speedPx * dt;
+        const minSeg = Math.min(prevX, s.x) - 14;
+        const maxSeg = Math.max(prevX, s.x) + 14;
+        const opposingList = s.isAlly ? battle.enemies : battle.allies;
+        const opposingBase = s.isAlly ? battle.enemyBase : battle.allyBase;
+        const opposingBaseX = s.isAlly ? battle.enemyBaseX : battle.allyBaseX;
+
+        for (const foe of opposingList) {
+            if (foe.hp <= 0 || s.hitIds.has(foe.instanceId)) continue;
+            if (foe.x >= minSeg && foe.x <= maxSeg) {
+                s.hitIds.add(foe.instanceId);
+                applyDamageToUnit(s.attacker, foe, s.damage, '#e2e8f0', ' Corte');
+                if (applyKnockback(foe, s.isAlly, s.knockbackPx)) {
+                    addFloatingText(foe.x, foe.y - 44, '↩ 4 studs', '#cbd5e1', 0.7);
+                }
+            }
+        }
+
+        if (!s.hitBase && opposingBaseX >= minSeg && opposingBaseX <= maxSeg) {
+            s.hitBase = true;
+            const baseDmg = Math.max(1, Math.round(s.damage * 10) / 10);
+            opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - baseDmg) * 10) / 10);
+            addFloatingText(opposingBaseX, battle.laneY - 75, `-${baseDmg}`, '#fbbf24');
+            // ✅ FIX 4: Solo contar si es Katana ALIADO
+            if (s.attacker?.id === 'lobito_katana' && s.attacker?.faction === 'ALLY' && battle?.challengeTracker) {
+                battle.challengeTracker.katanaBaseHits += 1;
+            }
+        }
+
+        const finished = s.dir === 1 ? s.x >= s.endX : s.x <= s.endX;
+        if (finished) s.done = true;
+    }
+
+    battle.airSlashes = battle.airSlashes.filter((s) => !s.done);
 }
 function updateShopTowers(dt) { if (battle.hasBallistaTower) { battle.ballistaTimer -= dt; if (battle.ballistaTimer <= 0) { battle.ballistaTimer = 30.0; fireBallistaTower(); } } if (battle.hammerTower && battle.hammerTower.active && battle.hammerTower.hp > 0) { battle.hammerTimer -= dt; if (battle.hammerTimer <= 0) { battle.hammerTimer = 12.0; fireHammerTower(); } } }
 function fireBallistaTower() { const aliveEnemies = battle.enemies.filter((e) => e.hp > 0 && !e.isStructure); if (!aliveEnemies.length) return; const chosen = []; const boss = aliveEnemies.find((e) => e.isBoss); if (boss) chosen.push(boss); const pool = aliveEnemies.filter((e) => !chosen.includes(e)); while (chosen.length < 3 && pool.length > 0) { const idx = Math.floor(Math.random() * pool.length); chosen.push(pool.splice(idx, 1)[0]); } chosen.forEach((foe) => { foe.hp = Math.round((foe.hp - 50) * 10) / 10; addFloatingText(foe.x, foe.y - 34, '🏹 -50', '#FDE047', 0.9); }); addFloatingText(battle.allyBaseX + 12, battle.laneY - 115, '🏹 Ballesta (3 tiros)', '#FDE047', 1.0); }
@@ -2380,66 +2476,66 @@ function updateProjectiles(dt) {
   for (const p of battle.projectiles) {
     p.x += p.dir * p.speedPx * dt;
     
-// ✅ PROYECTIL ESPECIAL: JET DEL OPERADOR (Backline Killer)
-if (p.isJet) {
-    p.elapsedTravel = (p.elapsedTravel || 0) + dt;
-    
-    // Lanzar misiles durante el vuelo
-    p.missileTimer = (p.missileTimer || p.missileInterval) - dt;
-    if (p.missileTimer <= 0) {
-        p.missileTimer = p.missileInterval;
+    // ✅ PROYECTIL ESPECIAL: JET DEL OPERADOR (Backline Killer)
+    if (p.isJet) {
+        p.elapsedTravel = (p.elapsedTravel || 0) + dt;
         
-        // Daño AoE en la posición actual del jet
-        const jetAoEPx = 24; // Radio de impacto del misil
-        const opposingList = p.isAlly ? battle.enemies : battle.allies;
-        let hitCount = 0;
-        
-        for (const foe of opposingList) {
-            if (foe.hp <= 0 || foe.isStructure) continue;
-            // El jet daña a cualquiera que esté cerca de su trayectoria aérea
-            if (Math.abs(foe.x - p.x) <= jetAoEPx) {
-                foe.hp = Math.max(0, Math.round((foe.hp - p.missileDmg) * 10) / 10);
-                addFloatingText(foe.x, foe.y - 30, `💥 -${p.missileDmg}`, '#EF4444', 0.6);
-                hitCount++;
-            }
-        }
-        
-        // Daño a base si pasa cerca
-        const opposingBase = p.isAlly ? battle.enemyBase : battle.allyBase;
-        const opposingBaseX = p.isAlly ? battle.enemyBaseX : battle.allyBaseX;
-        if (Math.abs(opposingBaseX - p.x) <= jetAoEPx + 20) {
-            opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - p.missileDmg * 0.5) * 10) / 10);
-            addFloatingText(opposingBaseX, battle.laneY - 80, `💥 -${Math.round(p.missileDmg * 0.5)}`, '#FBBF24', 0.6);
-        }
-        
-        if (hitCount > 0) setBattleLog(`¡Jet del Operador impactó a ${hitCount} enemigo(s)!`);
-    }
-    
-    // Verificar si completó el recorrido o el tiempo máximo (2s)
-    const reachedEnd = p.dir === 1 ? p.x >= p.targetX : p.x <= p.targetX;
-    const timeExpired = p.elapsedTravel >= p.totalTravelTime;
-    
-    if (reachedEnd || timeExpired) {
-        p.done = true;
-        
-        // Activar arma permanente en el operador
-        const shooterList = p.isAlly ? battle.allies : battle.enemies;
-        const operator = shooterList.find(u => u.instanceId === p.attackerInstanceId);
-        
-        if (operator) {
-            operator.jetActive = false;
-            operator.hasWeapon = true;
-            operator.attackTimer = 0; // Empezar a disparar inmediatamente
+        // Lanzar misiles durante el vuelo
+        p.missileTimer = (p.missileTimer || p.missileInterval) - dt;
+        if (p.missileTimer <= 0) {
+            p.missileTimer = p.missileInterval;
             
-            addFloatingText(operator.x, operator.y - 60, '🔫 GLOCK 17 ACTIVA', '#38BDF8', 1.5);
-            setBattleLog(`¡El Jet completó su pasada! ${operator.name} ahora tiene Glock 17.`);
+            // Daño AoE en la posición actual del jet
+            const jetAoEPx = 24; // Radio de impacto del misil
+            const opposingList = p.isAlly ? battle.enemies : battle.allies;
+            let hitCount = 0;
+            
+            for (const foe of opposingList) {
+                if (foe.hp <= 0 || foe.isStructure) continue;
+                // El jet daña a cualquiera que esté cerca de su trayectoria aérea
+                if (Math.abs(foe.x - p.x) <= jetAoEPx) {
+                    foe.hp = Math.max(0, Math.round((foe.hp - p.missileDmg) * 10) / 10);
+                    addFloatingText(foe.x, foe.y - 30, `💥 -${p.missileDmg}`, '#EF4444', 0.6);
+                    hitCount++;
+                }
+            }
+            
+            // Daño a base si pasa cerca
+            const opposingBase = p.isAlly ? battle.enemyBase : battle.allyBase;
+            const opposingBaseX = p.isAlly ? battle.enemyBaseX : battle.allyBaseX;
+            if (Math.abs(opposingBaseX - p.x) <= jetAoEPx + 20) {
+                opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - p.missileDmg * 0.5) * 10) / 10);
+                addFloatingText(opposingBaseX, battle.laneY - 80, `💥 -${Math.round(p.missileDmg * 0.5)}`, '#FBBF24', 0.6);
+            }
+            
+            if (hitCount > 0) setBattleLog(`¡Jet del Operador impactó a ${hitCount} enemigo(s)!`);
         }
         
-        // Efecto visual final
-        addFloatingText(p.x, battle.laneY - 70, '✈️ ¡JET SALIENDO!', '#FDE047', 1.0);
+        // Verificar si completó el recorrido o el tiempo máximo (2s)
+        const reachedEnd = p.dir === 1 ? p.x >= p.targetX : p.x <= p.targetX;
+        const timeExpired = p.elapsedTravel >= p.totalTravelTime;
+        
+        if (reachedEnd || timeExpired) {
+            p.done = true;
+            
+            // Activar arma permanente en el operador
+            const shooterList = p.isAlly ? battle.allies : battle.enemies;
+            const operator = shooterList.find(u => u.instanceId === p.attackerInstanceId);
+            
+            if (operator) {
+                operator.jetActive = false;
+                operator.hasWeapon = true;
+                operator.attackTimer = 0; // Empezar a disparar inmediatamente
+                
+                addFloatingText(operator.x, operator.y - 60, '🔫 GLOCK 17 ACTIVA', '#38BDF8', 1.5);
+                setBattleLog(`¡El Jet completó su pasada! ${operator.name} ahora tiene Glock 17.`);
+            }
+            
+            // Efecto visual final
+            addFloatingText(p.x, battle.laneY - 70, '✈️ ¡JET SALIENDO!', '#FDE047', 1.0);
+        }
+        continue; // Saltar resto de la lógica de proyectiles normales
     }
-    continue; // Saltar resto de la lógica de proyectiles normales
-}
 
     // Lógica estándar para otros proyectiles
     const totalSpan = Math.max(20, Math.abs(p.targetX - p.startX));
@@ -2452,35 +2548,35 @@ if (p.isJet) {
     if (!reachedTarget) continue;
 
     // ✅ EFECTO VISUAL: DISCO DE VENGANZA (estela dorada épica)
-if (p.isRevengeDisc) {
-    ctx.save();
-    ctx.globalAlpha = 0.8;
-    const revengeGrad = ctx.createRadialGradient(p.x, p.renderY, 3, p.x, p.renderY, 18);
-    revengeGrad.addColorStop(0, '#FEF3C7');
-    revengeGrad.addColorStop(0.4, '#FBBF24');
-    revengeGrad.addColorStop(0.7, '#F59E0B');
-    revengeGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
-    ctx.fillStyle = revengeGrad;
-    ctx.beginPath();
-    ctx.arc(p.x - p.dir * 10, p.renderY, 18, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-}
+    if (p.isRevengeDisc) {
+        ctx.save();
+        ctx.globalAlpha = 0.8;
+        const revengeGrad = ctx.createRadialGradient(p.x, p.renderY, 3, p.x, p.renderY, 18);
+        revengeGrad.addColorStop(0, '#FEF3C7');
+        revengeGrad.addColorStop(0.4, '#FBBF24');
+        revengeGrad.addColorStop(0.7, '#F59E0B');
+        revengeGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = revengeGrad;
+        ctx.beginPath();
+        ctx.arc(p.x - p.dir * 10, p.renderY, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
 
-// ✅ EFECTO VISUAL: DISCO ENRAGE (estela de fuego roja)
-if (p.isHockeyPuck && p.isEnraged && !p.isRevengeDisc) {
-    ctx.save();
-    ctx.globalAlpha = 0.6;
-    const fireGrad = ctx.createRadialGradient(p.x, p.renderY, 2, p.x, p.renderY, 12);
-    fireGrad.addColorStop(0, '#FBBF24');
-    fireGrad.addColorStop(0.5, '#EF4444');
-    fireGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
-    ctx.fillStyle = fireGrad;
-    ctx.beginPath();
-    ctx.arc(p.x - p.dir * 8, p.renderY, 12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-}
+    // ✅ EFECTO VISUAL: DISCO ENRAGE (estela de fuego roja)
+    if (p.isHockeyPuck && p.isEnraged && !p.isRevengeDisc) {
+        ctx.save();
+        ctx.globalAlpha = 0.6;
+        const fireGrad = ctx.createRadialGradient(p.x, p.renderY, 2, p.x, p.renderY, 12);
+        fireGrad.addColorStop(0, '#FBBF24');
+        fireGrad.addColorStop(0.5, '#EF4444');
+        fireGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = fireGrad;
+        ctx.beginPath();
+        ctx.arc(p.x - p.dir * 8, p.renderY, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
     
     if (p.isHeal) {
       p.done = true;
@@ -2503,7 +2599,10 @@ if (p.isHockeyPuck && p.isEnraged && !p.isRevengeDisc) {
       const baseMult = attacker.baseDamageMultiplier || 1;
       baseObj.hp = Math.max(0, Math.round((baseObj.hp - p.damage * baseMult) * 10) / 10);
       addFloatingText(baseX, battle.laneY - 75, `-${p.damage * baseMult}`, '#fbbf24');
-      if (attacker?.id === 'lobito_katana' && battle?.challengeTracker) battle.challengeTracker.katanaBaseHits += 1;
+      // ✅ FIX 4: Solo contar si es Katana ALIADO
+      if (attacker?.id === 'lobito_katana' && attacker?.faction === 'ALLY' && battle?.challengeTracker) {
+          battle.challengeTracker.katanaBaseHits += 1;
+      }
     } else {
       const opposingList = p.isAlly ? battle.enemies : battle.allies;
       let target = opposingList.find((u) => u.instanceId === p.targetInstanceId && u.hp > 0);
@@ -3602,12 +3701,14 @@ if (unit.id === 'lobito_obrero' && !unit.isStructure) {
                   const aoeAnchor = target?.knockbackImmune ? target : frenzyTarget;
                   if (batCfg?.enabled && aoeAnchor) { const aoeRadius = batCfg.aoeRadiusPx || 48; const aoeMult = batCfg.aoeDamageMultiplier ?? 0.5; for (const foe of opposingUnits) { if (foe.hp <= 0 || foe.instanceId === aoeAnchor.instanceId) continue; if (Math.abs(foe.x - aoeAnchor.x) <= aoeRadius) applyDamageToUnit(unit, foe, rawDmg * aoeMult, '#5eead4', ' AoE'); } }
                 } else {
-                  const baseMult = unit.baseDamageMultiplier || 1;
-                  opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDmg * baseMult) * 10) / 10);
-                  addFloatingText(opposingBaseX, battle.laneY - 75, `-${rawDmg * baseMult}`, '#fbbf24');
-                  if (unit.id === 'lobito_katana' && battle?.challengeTracker) battle.challengeTracker.katanaBaseHits += 1;
-                }
-              }
+    const baseMult = unit.baseDamageMultiplier || 1;
+    opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDmg * baseMult) * 10) / 10);
+    addFloatingText(opposingBaseX, battle.laneY - 75, `-${rawDmg * baseMult}`, '#fbbf24');
+    // ✅ FIX 4: Solo contar si es Katana ALIADO
+    if (unit.id === 'lobito_katana' && unit.faction === 'ALLY' && battle?.challengeTracker) {
+        battle.challengeTracker.katanaBaseHits += 1;
+    }
+}
             }
             unit.attackTimer = nextReload;
            // ✅ CONSTRUCCIÓN DE PARED (normal o permanente)
@@ -4896,154 +4997,151 @@ function evaluateLilSteelfangChallenge() {
   if (!passed) return null; saveData.unlockedAllies.push('lil_steelfang'); if (saveData.loadout.length < saveData.maxLoadoutSlots && !saveData.loadout.includes('lil_steelfang')) saveData.loadout.push('lil_steelfang'); persistSave(); return lilDef;
 }
 function finishBattle(victory) {
-  battle.active = false; 
-  persistSave(); 
-  if (animFrameId) cancelAnimationFrame(animFrameId); 
+  battle.active = false;
+  persistSave();
+  if (animFrameId) cancelAnimationFrame(animFrameId);
   const hadSpecialTrack = Boolean(battle.stage.trackKey);
-  
+
   if (victory) {
-    const st = battle.stage; 
-    const chNum = st.chapter ?? activeChapter ?? 0; 
-    const stageKey = `${chNum}-${st.stage}`; 
-    const firstClear = !saveData.clearedStages.includes(stageKey); 
-    
+    const st = battle.stage;
+    const chNum = st.chapter ?? activeChapter ?? 0;
+    const stageKey = `${chNum}-${st.stage}`;
+    const firstClear = !saveData.clearedStages.includes(stageKey);
+
     if (firstClear) saveData.clearedStages.push(stageKey);
-    
-    const reward = firstClear ? st.rewardCoins : st.replayCoins; 
-    saveData.wolfichas += reward; 
-    let extraMsg = ''; 
-    let unlockedFifthSlotNow = false; 
+
+    const reward = firstClear ? st.rewardCoins : st.replayCoins;
+    saveData.wolfichas += reward;
+    let extraMsg = '';
+    let unlockedFifthSlotNow = false;
     let unlockedChapter1Now = false;
 
-// ✅ RECOMPENSA ESPECIAL: COIL CHAOS
-const isCoilChaosStage = COIL_CHAOS_STAGES.some(s => s.id === battle.stage?.id);
-
-if (victory && isCoilChaosStage && !saveData.completedSubchapters?.includes('coil_chaos')) {
-    if (!saveData.completedSubchapters) saveData.completedSubchapters = [];
-    
-    // Solo marcar como completado si es la primera vez
-    if (!saveData.completedSubchapters.includes('coil_chaos')) {
+    // ✅ RECOMPENSA ESPECIAL: COIL CHAOS
+    const isCoilChaosStage = COIL_CHAOS_STAGES.some(s => s.id === battle.stage?.id);
+    if (victory && isCoilChaosStage && !saveData.completedSubchapters?.includes('coil_chaos')) {
+      if (!saveData.completedSubchapters) saveData.completedSubchapters = [];
+      if (!saveData.completedSubchapters.includes('coil_chaos')) {
         saveData.completedSubchapters.push('coil_chaos');
-        
-        // Mostrar Modal de Rueda Bronce con delay dramático
         setTimeout(() => {
-            const modal = document.getElementById('modal-bronze-wheel');
-            if (modal) modal.classList.remove('hidden');
+          const modal = document.getElementById('modal-bronze-wheel');
+          if (modal) modal.classList.remove('hidden');
         }, 500);
+      }
     }
-}
+
     // ✅ RECOMPENSA ESPECIAL: CHRISTMAS RAMPAGE 2026
-const isChristmasRampageStage = CHRISTMAS_RAMPAGE_2026_STAGES.some(s => s.stage === battle.stage?.stage && s.chapter === 'christmas_rampage_2026');
-if (victory && isChristmasRampageStage && battle.stage?.stage === 10 && !saveData.completedSubchapters?.includes('christmas_rampage_2026')) {
-    if (!saveData.completedSubchapters) saveData.completedSubchapters = [];
-    saveData.completedSubchapters.push('christmas_rampage_2026');
-    setTimeout(() => {
-        showModal('🎄 ¡CHRISTMAS RAMPAGE COMPLETADO!', 
-            '¡Has derrotado a Steelfang Claus y salvado la Navidad!\n\n' +
-            'Recompensa especial:\n' +
-            '🏆 Trofeo "Rueda de Resortes Dorada"\n' +
-            '🦌 Unidad secreta: Lobito Trineo Veloz\n' +
-            '🛎️ +1000 Cascabeles');
+    const isChristmasRampageStage = CHRISTMAS_RAMPAGE_2026_STAGES.some(s => s.stage === battle.stage?.stage && s.chapter === 'christmas_rampage_2026');
+    if (victory && isChristmasRampageStage && battle.stage?.stage === 10 && !saveData.completedSubchapters?.includes('christmas_rampage_2026')) {
+      if (!saveData.completedSubchapters) saveData.completedSubchapters = [];
+      saveData.completedSubchapters.push('christmas_rampage_2026');
+      setTimeout(() => {
+        showModal('🎄 ¡CHRISTMAS RAMPAGE COMPLETADO!',
+          '¡Has derrotado a Steelfang Claus y salvado la Navidad!\n\n' +
+          'Recompensa especial:\n' +
+          '🏆 Trofeo "Rueda de Resortes Dorada"\n' +
+          '🦌 Unidad secreta: Lobito Trineo Veloz\n' +
+          '🛎️ +1000 Cascabeles');
         saveData.cascabeles += 1000;
         if (!saveData.unlockedAllies.includes('lobito_trineo_veloz')) {
-            saveData.unlockedAllies.push('lobito_trineo_veloz');
-            saveData.unitLevels['lobito_trineo_veloz'] = 1;
+          saveData.unlockedAllies.push('lobito_trineo_veloz');
+          saveData.unitLevels['lobito_trineo_veloz'] = 1;
         }
         persistSave();
-    }, 500);
-}
-    
+      }, 500);
+    }
+
     // Desbloqueo de Capítulo 1
-    if (stageKey === '0-10') { 
-      unlockedChapter1Now = true; 
-      activeChapter = 1; 
-      if (firstClear) extraMsg += ' ¡Desbloqueaste CHAPTER 1: THE BATTLE BEGINS!'; 
+    if (stageKey === '0-10') {
+      unlockedChapter1Now = true;
+      activeChapter = 1;
+      if (firstClear) extraMsg += ' ¡Desbloqueaste CHAPTER 1: THE BATTLE BEGINS!';
     }
-    
+
     // Recompensas extras
-    if (firstClear && st.firstClearExtras) { 
-      const wCount = st.firstClearExtras.normalWhistles || 0; 
-      const bCount = st.firstClearExtras.wolfilletes || 0; 
-      saveData.normalWhistles += wCount; 
-      saveData.wolfilletes += bCount; 
-      
-      const addedParts = []; 
-      if (wCount > 0) addedParts.push(`+${wCount} Silbato${wCount === 1 ? '' : 's'} Normal${wCount === 1 ? '' : 'es'}`); 
-      if (bCount > 0) addedParts.push(`+${bCount} Wolfilletes`); 
-      
-      if (addedParts.length > 0) extraMsg += ` Además recibiste ${addedParts.join(' y ')}.`; 
-      
-      if (st.firstClearExtras.unlockFifthSlot && saveData.maxLoadoutSlots < 5) { 
-        saveData.maxLoadoutSlots = 5; 
-        unlockedFifthSlotNow = true; 
-      } 
+    if (firstClear && st.firstClearExtras) {
+      const wCount = st.firstClearExtras.normalWhistles || 0;
+      const bCount = st.firstClearExtras.wolfilletes || 0;
+      saveData.normalWhistles += wCount;
+      saveData.wolfilletes += bCount;
+
+      const addedParts = [];
+      if (wCount > 0) addedParts.push(`+${wCount} Silbato${wCount === 1 ? '' : 's'} Normal${wCount === 1 ? '' : 'es'}`);
+      if (bCount > 0) addedParts.push(`+${bCount} Wolfilletes`);
+
+      if (addedParts.length > 0) extraMsg += ` Además recibiste ${addedParts.join(' y ')}.`;
+
+      if (st.firstClearExtras.unlockFifthSlot && saveData.maxLoadoutSlots < 5) {
+        saveData.maxLoadoutSlots = 5;
+        unlockedFifthSlotNow = true;
+      }
     }
-    
+
     // Mensajes de desbloqueo de unidades
-    if (st.unlockReward && !saveData.unlockedAllies.includes(st.unlockReward)) { 
-      saveData.unlockedAllies.push(st.unlockReward); 
-      extraMsg += ' ¡Desbloqueaste gratis al Lobito Obrero en el Campamento!'; 
+    if (st.unlockReward && !saveData.unlockedAllies.includes(st.unlockReward)) {
+      saveData.unlockedAllies.push(st.unlockReward);
+      extraMsg += ' ¡Desbloqueaste gratis al Lobito Obrero en el Campamento!';
     }
-    else if (st.shopUnlockAvailable === 'lobito_espadachin' && !saveData.unlockedAllies.includes('lobito_espadachin')) 
+    else if (st.shopUnlockAvailable === 'lobito_espadachin' && !saveData.unlockedAllies.includes('lobito_espadachin'))
       extraMsg += ' ¡Ya puedes reclutar al Lobito Espadachín en el Campamento por 750 ¢!';
-    else if (st.shopUnlockAvailable === 'lobito_resortero' && !saveData.unlockedAllies.includes('lobito_resortero')) 
+    else if (st.shopUnlockAvailable === 'lobito_resortero' && !saveData.unlockedAllies.includes('lobito_resortero'))
       extraMsg += ' ¡Ya puedes reclutar al Lobito Resortero en el Campamento por 1200 ¢!';
-    else if (st.shopUnlockAvailable === 'lobito_dodgeball' && !saveData.unlockedAllies.includes('lobito_dodgeball')) 
+    else if (st.shopUnlockAvailable === 'lobito_dodgeball' && !saveData.unlockedAllies.includes('lobito_dodgeball'))
       extraMsg += ' ¡Ya puedes reclutar a Lobito Dodgeball en el Campamento por 2500 ¢!';
-    else if (st.shopUnlockAvailable === 'lobita_daga_agil' && !saveData.unlockedAllies.includes('lobita_daga_agil')) 
+    else if (st.shopUnlockAvailable === 'lobita_daga_agil' && !saveData.unlockedAllies.includes('lobita_daga_agil'))
       extraMsg += ' ¡Ya puedes reclutar a Lobita Daga Ágil en el Campamento por 50 Wolfilletes!';
-    else if (st.shopUnlockAvailable === 'lobito_katana' && !saveData.unlockedAllies.includes('lobito_katana')) 
+    else if (st.shopUnlockAvailable === 'lobito_katana' && !saveData.unlockedAllies.includes('lobito_katana'))
       extraMsg += ' ¡Ya puedes reclutar a Lobito Katana en el Campamento por 100 Wolfilletes!';
-    else if (st.shopUnlockAvailable === 'lobito_paintball' && !saveData.unlockedAllies.includes('lobito_paintball')) 
+    else if (st.shopUnlockAvailable === 'lobito_paintball' && !saveData.unlockedAllies.includes('lobito_paintball'))
       extraMsg += ' ¡Ya puedes reclutar a Lobito Paintball en el Campamento por 400 ¢!';
-    else if (st.shopUnlockAvailable === 'lobito_demoledor' && !saveData.unlockedAllies.includes('lobito_demoledor')) 
+    else if (st.shopUnlockAvailable === 'lobito_demoledor' && !saveData.unlockedAllies.includes('lobito_demoledor'))
       extraMsg += ' ¡Ya puedes reclutar a Lobito Demoledor en el Campamento por 3000 ¢!';
-      
-    const unlockedLilSteelfang = evaluateLilSteelfangChallenge(); 
-    if (unlockedLilSteelfang) extraMsg += ` ¡GLORIA ABSOLUTA! Completaste el reto contra Steelfang con Lobito Katana y desbloqueaste a "${unlockedLilSteelfang.name}" ("${unlockedLilSteelfang.motto}")!`;
-    // ✅ DEBUG: Si enfrentaste a Steelfang y NO desbloqueaste a Lil' Steelfang, te dice qué faltó
-else if (stageKey === '0-10' && battle.challengeTracker?.steelfangEncountered && !saveData.unlockedAllies.includes('lil_steelfang')) {
-    const tr = battle.challengeTracker;
-    const faltan = [];
-    if (tr.usedGachaUnit) faltan.push('usaste unidades Gacha en el loadout');
-    if (tr.katanaSpawns < 3) faltan.push(`invocar al Katana (llevas ${tr.katanaSpawns}/3)`);
-    if (tr.katanaBaseHits < 1) faltan.push('golpear la base enemiga con el Katana');
-    if (tr.katanaBossHits < 1) faltan.push('golpear a Steelfang con el Katana');
-    if (faltan.length > 0) extraMsg += ` 🔒 El reto de Lil' Steelfang falló por: ${faltan.join(', ')}.`;
-}
-    
-    persistSave(); 
+
+    // ✅ RETO LIL STEELFANG: Éxito o debug de qué faltó
+    const unlockedLilSteelfang = evaluateLilSteelfangChallenge();
+    if (unlockedLilSteelfang) {
+      extraMsg += ` ¡GLORIA ABSOLUTA! Completaste el reto contra Steelfang con Lobito Katana y desbloqueaste a "${unlockedLilSteelfang.name}" ("${unlockedLilSteelfang.motto}")!`;
+    } else if (stageKey === '0-10' && battle.challengeTracker?.steelfangEncountered && !saveData.unlockedAllies.includes('lil_steelfang')) {
+      // ✅ DEBUG: Te dice qué faltó para desbloquear a Lil' Steelfang
+      const tr = battle.challengeTracker;
+      const faltan = [];
+      if (tr.usedGachaUnit) faltan.push('usaste unidades Gacha en el loadout');
+      if (tr.katanaSpawns < 3) faltan.push(`invocar al Katana (llevas ${tr.katanaSpawns}/3)`);
+      if (tr.katanaBaseHits < 1) faltan.push('golpear la base enemiga con el Katana');
+      if (tr.katanaBossHits < 1) faltan.push('golpear a Steelfang con el Katana');
+      if (faltan.length > 0) extraMsg += ` 🔒 El reto de Lil' Steelfang falló por: ${faltan.join(', ')}.`;
+    }
+
+    persistSave();
     refreshChapterButtonsUI();
-    
-    // ✅ AQUÍ ESTABA EL ERROR PROBABLEMENTE: Cierre correcto de showModal
+
     showModal(
-      unlockedChapter1Now ? '¡Victoria y Chapter 1 Desbloqueado!' : '¡Victoria!', 
-      `Superaste ${st.name} y ganaste +${reward} Wolfichas.${extraMsg}`, 
-      () => { 
-        if (hadSpecialTrack) restoreMenuTrackIfEnabled(); 
+      unlockedChapter1Now ? '¡Victoria y Chapter 1 Desbloqueado!' : '¡Victoria!',
+      `Superaste ${st.name} y ganaste +${reward} Wolfichas.${extraMsg}`,
+      () => {
+        if (hadSpecialTrack) restoreMenuTrackIfEnabled();
         if (unlockedLilSteelfang) {
-          playWhistleSummonScene(unlockedLilSteelfang, '¡Te juró lealtad eterna tras vencer a Steelfang!', () => { 
-            showScreen('screen-hub'); 
-            showHubSubpanel('panel-camp'); 
-          }); 
+          playWhistleSummonScene(unlockedLilSteelfang, '¡Te juró lealtad eterna tras vencer a Steelfang!', () => {
+            showScreen('screen-hub');
+            showHubSubpanel('panel-camp');
+          });
         } else if (unlockedFifthSlotNow) {
-          playSlotUpgradeCelebration(() => { 
-            showScreen('screen-hub'); 
-            showHubSubpanel('panel-camp'); 
-          }); 
-        } else { 
-          showScreen('screen-hub'); 
-          showHubSubpanel(st.shopUnlockAvailable ? 'panel-camp' : 'panel-map'); 
-        } 
+          playSlotUpgradeCelebration(() => {
+            showScreen('screen-hub');
+            showHubSubpanel('panel-camp');
+          });
+        } else {
+          showScreen('screen-hub');
+          showHubSubpanel(st.shopUnlockAvailable ? 'panel-camp' : 'panel-map');
+        }
       }
     );
-    
-  } else { 
-    showModal('Derrota', 'La base aliada cayó. Ajusta tu equipo o sube niveles en el Campamento e inténtalo de nuevo.', () => { 
-      if (hadSpecialTrack) restoreMenuTrackIfEnabled(); 
-      showScreen('screen-hub'); 
-      showHubSubpanel('panel-camp'); 
-    }); 
+
+  } else {
+    showModal('Derrota', 'La base aliada cayó. Ajusta tu equipo o sube niveles en el Campamento e inténtalo de nuevo.', () => {
+      if (hadSpecialTrack) restoreMenuTrackIfEnabled();
+      showScreen('screen-hub');
+      showHubSubpanel('panel-camp');
+    });
   }
 }
 
