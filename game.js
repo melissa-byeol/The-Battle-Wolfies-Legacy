@@ -2109,11 +2109,6 @@ function handleOnKillEvents(attacker, target) {
     if (attacker.id === 'lobito_reno') {
         trySpawnRenoGift(attacker, target, attacker.faction === 'ALLY');
     }
-
-    // 3. Contador de Desafíos (Lil Steelfang vs Steelfang Boss)
-    if (attacker.id === 'lobito_katana' && battle?.challengeTracker && target.id === 'steelfang') {
-        battle.challengeTracker.katanaBossHits += 1;
-    }
 }
 function applyDamageToUnit(attacker, target, rawDamage, textColor = '#38bdf8', suffix = '') {
     // ✅ NUEVO: Ignorar daño si la unidad está en animación de muerte
@@ -2123,7 +2118,10 @@ function applyDamageToUnit(attacker, target, rawDamage, textColor = '#38bdf8', s
   
     const wasAlive = target.hp > 0; 
     recordMasteryDamage(attacker, rawDamage);
-
+    // ✅ FIX: Cada golpe del Katana aliado a Steelfang cuenta para el reto
+if (attacker?.id === 'lobito_katana' && attacker?.faction === 'ALLY' && target?.id === 'steelfang' && battle?.challengeTracker) {
+    battle.challengeTracker.katanaBossHits += 1;
+}
     // Calcular y aplicar daño base
     const finalDmg = computeDamageToTarget(attacker, target, rawDamage);
     target.hp = Math.round((target.hp - finalDmg) * 10) / 10;
@@ -5003,6 +5001,16 @@ if (victory && isChristmasRampageStage && battle.stage?.stage === 10 && !saveDat
       
     const unlockedLilSteelfang = evaluateLilSteelfangChallenge(); 
     if (unlockedLilSteelfang) extraMsg += ` ¡GLORIA ABSOLUTA! Completaste el reto contra Steelfang con Lobito Katana y desbloqueaste a "${unlockedLilSteelfang.name}" ("${unlockedLilSteelfang.motto}")!`;
+    // ✅ DEBUG: Si enfrentaste a Steelfang y NO desbloqueaste a Lil' Steelfang, te dice qué faltó
+else if (stageKey === '0-10' && battle.challengeTracker?.steelfangEncountered && !saveData.unlockedAllies.includes('lil_steelfang')) {
+    const tr = battle.challengeTracker;
+    const faltan = [];
+    if (tr.usedGachaUnit) faltan.push('usaste unidades Gacha en el loadout');
+    if (tr.katanaSpawns < 3) faltan.push(`invocar al Katana (llevas ${tr.katanaSpawns}/3)`);
+    if (tr.katanaBaseHits < 1) faltan.push('golpear la base enemiga con el Katana');
+    if (tr.katanaBossHits < 1) faltan.push('golpear a Steelfang con el Katana');
+    if (faltan.length > 0) extraMsg += ` 🔒 El reto de Lil' Steelfang falló por: ${faltan.join(', ')}.`;
+}
     
     persistSave(); 
     refreshChapterButtonsUI();
