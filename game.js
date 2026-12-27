@@ -36,6 +36,7 @@ const STAGE_TRACKS = {
   coil_chaos_stage: { src: 'menu-ost/coil_chaos_stage.mp3', forcePlay: true },
   merry_but_fun: { src: 'menu-ost/merry_but_fun.mp3', forcePlay: true },
   nowhere_to_run: { src: 'menu-ost/nowhere_to_run_buddy.mp3', forcePlay: true},
+  bloody_warcry: { src: 'menu-ost/bloody_warcry_(crimson_tempest_fight).mp3', forcePlay: true }, // ✅ NUEVO
   prank: { src: 'you-just-got-prank\'d.mp3', forcePlay: true }
 };
 const NORMAL_WHISTLE_POOL = [
@@ -90,7 +91,8 @@ const UNIT_PATHS = {
     trineo_wintefluffies: 'units/enemies/trineo_wintefluffies.json',
     cachorro_jugador_hockey: 'units/enemies/cachorro_jugador_hockey.json',
     lobito_constructor: 'units/enemies/lobito_constructor.json',
-    turbofury_wolf: 'units/enemies/turbofury_wolf.json'
+    turbofury_wolf: 'units/enemies/turbofury_wolf.json',
+    crimson_tempest: 'units/enemies/crimson_tempest.json'
   }
 };
 const FALLBACK_UNITS = {
@@ -355,6 +357,55 @@ cachorro_jugador_hockey: {
     },
     icons: { ...DEFAULT_STAT_ICONS },
     description: 'La pesadilla de Coil Chaos. Se vuelve más rápido y naranja a medida que pierde vida. Al 20% de HP, entra en "Modo Inferno": gira a 12 de Speed causando daño en área, pero se quema a sí mismo por cada golpe.'
+},
+  crimson_tempest: {
+    id: 'crimson_tempest',
+    name: 'Crimson Tempest',
+    faction: 'ENEMY',
+    isBoss: true,
+    isWeeklyBoss: true,
+    traits: ['dark'],
+    color: '#DC2626', // Rojo carmesí
+    armorColor: '#7F1D1D', // Rojo oscuro para armadura
+    helmetColor: '#1F2937', // Gris oscuro para casco
+    scale: 1.5,
+    chapter0Multiplier: 1.0,
+    immunities: { stun: true, knockback: true, freeze: true },
+    knockbackImmune: true,
+    chillImmune: true,
+    crimsonTempestKit: {
+        // Fase 1: Granadas y Grito de Guerra
+        grenadeInterval: 30, // Cada 30 disparos
+        grenadeCount: 2,
+        grenadeBlindDuration: 2.0, // Segundos de ceguera
+        warCryInterval: 60, // Después de 60 disparos (30 + 30)
+        warCryExplosiveShots: 30,
+        warCryExplosionRadius: 2, // studs
+        warCryExplosionDamage: 15,
+        
+        // Fase 2: Carga Final
+        criticalHpThreshold: 500, // 500 HP en base, 3500 en semanal
+        chargeWindUp: 0.3, // Segundos de pausa entre choques
+        chargeSpeed: 8,
+        chargeDamage: 80,
+        chargeKnockback: 12, // studs
+        baseExplosionDamage: 6000,
+        deathExplosionDamage: 300,
+        deathExplosionRadius: 20 // studs
+    },
+    stats: {
+        hp: 1500,
+        atk: 5,
+        armor: 10,
+        resistance: 0,
+        speed: 0.75,
+        range: 26,
+        reload: 0.3,
+        dcd: 30.0,
+        cost: 0
+    },
+    icons: { ...DEFAULT_STAT_ICONS },
+    description: 'Boss Semanal: Tempestad Carmesí. Fase 1: Granadas cegadoras y disparos explosivos. Fase 2: Carga suicida hacia tu base.'
 }
 }
 };
@@ -417,6 +468,38 @@ const CHAPTER_1_STAGES = [
     }
   }
 ];
+const WEEKLY_BOSS_STAGE = [
+  {
+    chapter: 'weekly_boss',
+    stage: 1,
+    name: 'Crimson Tempest - Semana 1',
+    theme: 'urban_canyon_noon',
+    trackKey: 'bloody_warcry',
+    arenaLengthStuds: 160,
+    description: '¡Boss Semanal! Crimson Tempest al 700% de stats. Fase 1: Granadas cegadoras y disparos explosivos. Fase 2: Carga suicida.',
+    rewardCoins: 50000,
+    replayCoins: 10000,
+    firstClearExtras: { goldenWhistles: 10, wolfilletes: 500 },
+    isWeeklyBoss: true, // ✅ MARCADOR ESPECIAL
+    enemyMultiplier: 7.0, // 700% stats
+    enemyBase: { hp: 5000, maxHp: 5000 },
+    allyBase: { hp: 3000, maxHp: 3000 },
+    fieldLimits: {
+        maxEnemiesInField: 5,
+        perUnitLimit: {
+            crimson_tempest: 1 // Solo el boss
+        }
+    },
+    spawns: {
+        mode: 'pattern',
+        loop: false, // No se repite
+        cycleDuration: 9999,
+        events: [
+            { at: 0.0, unitId: 'crimson_tempest', count: 1, logMsg: '🔥 ¡CRIMSON TEMPEST ENTRA EN ESCENA! ¡Prepárate para la tormenta!' }
+        ]
+    }
+}
+  ];
 const COIL_CHAOS_STAGES = [
   {
     chapter: 'coil_chaos',
@@ -1993,7 +2076,8 @@ function startBattle(stageConfig) {
     allies: [], enemies: [], projectiles: [], elfGifts: [], burstQueue: [], 
     airSlashes: [], dashTrails: [], blastZones: [], clashBursts: [], 
     cooldowns, floatingTexts: [], 
-    challengeTracker: { usedGachaUnit: usedGachaInLoadout, katanaSpawns: 0, katanaBaseHits: 0, katanaBossHits: 0, steelfangEncountered: false } 
+    challengeTracker: { usedGachaUnit: usedGachaInLoadout, katanaSpawns: 0, katanaBaseHits: 0, katanaBossHits: 0, steelfangEncountered: false },
+    isWeeklyBoss: stageConfig.isWeeklyBoss || false, // ✅ NUEVO
   };
   
   // ✅ INICIALIZAR COPOS DE NIEVE PARA TEMAS NAVIDEÑOS
@@ -2577,6 +2661,21 @@ function updateProjectiles(dt) {
         ctx.fill();
         ctx.restore();
     }
+    // ✅ GRANADA CEGADORA DE CRIMSON TEMPEST
+if (p.isGrenade && p.isBlinding) {
+    p.done = true;
+    // Aplicar ceguera a unidades aliadas cercanas
+    const blindRadius = 40; // px
+    for (const ally of battle.allies) {
+        if (ally.hp <= 0 || ally.isStructure) continue;
+        if (Math.abs(ally.x - p.x) <= blindRadius) {
+            ally.blindTimer = Math.max(ally.blindTimer || 0, p.blindDuration || 2.0);
+            addFloatingText(ally.x, ally.y - 40, '😵 CIEGO', '#FBBF24', 1.0);
+        }
+    }
+    battle.blastZones.push({ x1: p.x - 20, x2: p.x + 20, y: p.y - 12, color: '#FBBF24', life: 0.5 });
+    continue;
+}
     
     if (p.isHeal) {
       p.done = true;
@@ -2651,6 +2750,192 @@ function updateFactionUnits(units, opposingUnits, opposingBase, opposingBaseX, i
         unit.baseReload = unit.reload;
     }
 
+     // --- CRIMSON TEMPEST (Boss Semanal) ---
+if (unit.id === 'crimson_tempest' && !unit.isStructure) {
+    const kit = unit.crimsonTempestKit || {};
+    
+    // Inicializar estados
+    if (typeof unit.shotsFired === 'undefined') unit.shotsFired = 0;
+    if (typeof unit.grenadeTimer === 'undefined') unit.grenadeTimer = 0;
+    if (typeof unit.warCryActive === 'undefined') unit.warCryActive = false;
+    if (typeof unit.explosiveShotsRemaining === 'undefined') unit.explosiveShotsRemaining = 0;
+    if (typeof unit.isCharging === 'undefined') unit.isCharging = false;
+    if (typeof unit.chargeWindUpTimer === 'undefined') unit.chargeWindUpTimer = 0;
+    if (typeof unit.hasEnteredPhase2 === 'undefined') unit.hasEnteredPhase2 = false;
+    
+    // Determinar umbral de fase 2 según si es versión semanal o base
+    const phase2Threshold = battle.isWeeklyBoss ? 3500 : kit.criticalHpThreshold;
+    
+    // === FASE 2: CARGA FINAL (HP <= umbral) ===
+    if (unit.hp <= phase2Threshold && !unit.hasEnteredPhase2) {
+        unit.hasEnteredPhase2 = true;
+        unit.isCharging = false;
+        unit.chargeWindUpTimer = 3.0; // 3 segundos de animación (quitarse casco, guardar arma, sacar placa)
+        addFloatingText(unit.x, unit.y - 70, '⚠️ ¡FASE CRÍTICA!', '#EF4444', 2.0);
+        setBattleLog('¡Crimson Tempest se prepara para la carga final! ¡Detenlo antes de que llegue a tu base!');
+        battle.blastZones.push({ x1: unit.x - 30, x2: unit.x + 30, y: unit.y - 12, color: '#DC2626', life: 1.5 });
+    }
+    
+    if (unit.hasEnteredPhase2) {
+        // Animación de preparación (3 segundos quieto)
+        if (unit.chargeWindUpTimer > 0) {
+            unit.chargeWindUpTimer -= dt;
+            if (Math.floor(unit.chargeWindUpTimer * 10) % 5 === 0) {
+                addFloatingText(unit.x, unit.y - 50, '🪖 Preparando...', '#FBBF24', 0.3);
+            }
+            continue;
+        }
+        
+        // Iniciar carga
+        if (!unit.isCharging) {
+            unit.isCharging = true;
+            unit.speed = kit.chargeSpeed || 8;
+            addFloatingText(unit.x, unit.y - 60, '💨 ¡CARGA!', '#EF4444', 1.5);
+        }
+        
+        // Movimiento de carga con wind-up de 0.3s
+        unit.chargeWindUpTimer -= dt;
+        if (unit.chargeWindUpTimer <= 0) {
+            unit.x += dir * unit.speed * SPEED_TO_PX * dt;
+            
+            // Empujar unidades aliadas en el camino
+            for (const ally of battle.allies) {
+                if (ally.hp <= 0 || ally.isStructure) continue;
+                if (Math.abs(ally.x - unit.x) <= 20) {
+                    ally.x += dir * (kit.chargeKnockback || 12) * STUD_TO_PX;
+                    applyDamageToUnit(unit, ally, kit.chargeDamage || 80, '#DC2626', ' CARGA');
+                }
+            }
+            
+            // Resetear wind-up
+            unit.chargeWindUpTimer = kit.chargeWindUp || 0.3;
+        }
+        
+        // Verificar si llegó a la base aliada
+        const distToAllyBase = unit.x - battle.allyBaseX;
+        if (distToAllyBase <= 30) {
+            // Explosión masiva en la base
+            battle.allyBase.hp = Math.max(0, battle.allyBase.hp - (kit.baseExplosionDamage || 6000));
+            addFloatingText(battle.allyBaseX, battle.laneY - 80, `💥 -${kit.baseExplosionDamage || 6000}`, '#EF4444', 2.0);
+            setBattleLog('¡Crimson Tempest alcanzó tu base y explotó!');
+            battle.blastZones.push({ x1: battle.allyBaseX - 40, x2: battle.allyBaseX + 40, y: battle.laneY - 12, color: '#EF4444', life: 1.0 });
+            unit.hp = 0;
+            continue;
+        }
+        
+        // Si muere durante la carga, explosión de 300 en área 20x20
+        if (unit.hp <= 0) {
+            const expRadius = (kit.deathExplosionRadius || 20) * STUD_TO_PX;
+            for (const ally of battle.allies) {
+                if (ally.hp <= 0 || ally.isStructure) continue;
+                if (Math.abs(ally.x - unit.x) <= expRadius) {
+                    applyDamageToUnit(unit, ally, kit.deathExplosionDamage || 300, '#DC2626', ' EXPLOSIÓN');
+                }
+            }
+            battle.blastZones.push({ x1: unit.x - expRadius, x2: unit.x + expRadius, y: unit.y - 12, color: '#DC2626', life: 0.8 });
+            addFloatingText(unit.x, unit.y - 60, '💥 ¡BOOM!', '#EF4444', 2.0);
+            continue;
+        }
+    }
+    
+    // === FASE 1: DISPAROS Y HABILIDADES ===
+    const rangePx = unit.range * RANGE_TO_PX;
+    let target = null;
+    let closestDist = Infinity;
+    for (const foe of opposingUnits) {
+        if (foe.hp <= 0 || foe.isStructure) continue;
+        const dist = Math.abs(foe.x - unit.x);
+        if (dist <= rangePx && dist < closestDist) {
+            closestDist = dist;
+            target = foe;
+        }
+    }
+    
+    const distToBase = isAlly ? opposingBaseX - unit.x : unit.x - opposingBaseX;
+    const canHitBase = !target && distToBase <= rangePx;
+    
+    if (target || canHitBase) {
+        unit.attackTimer -= dt;
+        if (unit.attackTimer <= 0) {
+            unit.attackTimer = unit.reload;
+            unit.shotsFired += 1;
+            
+            // Disparo normal o explosivo
+            const isExplosive = unit.warCryActive && unit.explosiveShotsRemaining > 0;
+            const rawDmg = unit.atk;
+            
+            if (target) {
+                applyDamageToUnit(unit, target, rawDmg, isExplosive ? '#FBBF24' : '#DC2626', isExplosive ? ' EXPLOSIVO' : '');
+                
+                // Explosión en área pequeña si es disparo de grito de guerra
+                if (isExplosive) {
+                    unit.explosiveShotsRemaining -= 1;
+                    const expRadius = (kit.warCryExplosionRadius || 2) * STUD_TO_PX;
+                    for (const foe of opposingUnits) {
+                        if (foe.hp <= 0 || foe.instanceId === target.instanceId) continue;
+                        if (Math.abs(foe.x - target.x) <= expRadius) {
+                            applyDamageToUnit(unit, foe, kit.warCryExplosionDamage || 15, '#FBBF24', ' AoE');
+                        }
+                    }
+                    battle.blastZones.push({ x1: target.x - expRadius, x2: target.x + expRadius, y: target.y - 12, color: '#FBBF24', life: 0.3 });
+                }
+            } else if (canHitBase) {
+                const baseMult = unit.baseDamageMultiplier || 1;
+                opposingBase.hp = Math.max(0, Math.round((opposingBase.hp - rawDmg * baseMult) * 10) / 10);
+                addFloatingText(opposingBaseX, battle.laneY - 75, `-${rawDmg * baseMult}`, '#DC2626');
+            }
+            
+            // Lanzar granadas cegadoras cada 30 disparos
+            if (unit.shotsFired % kit.grenadeInterval === 0 && !unit.warCryActive) {
+                unit.grenadeTimer = 0.5; // Delay antes de lanzar
+                addFloatingText(unit.x, unit.y - 60, '💣 ¡Granadas!', '#FBBF24', 1.0);
+            }
+            
+            // Grito de guerra después de 60 disparos (30 + 30)
+            if (unit.shotsFired % kit.warCryInterval === 0 && unit.shotsFired > 0) {
+                unit.warCryActive = true;
+                unit.explosiveShotsRemaining = kit.warCryExplosiveShots || 30;
+                addFloatingText(unit.x, unit.y - 70, '📢 ¡GRITO DE GUERRA!', '#EF4444', 1.5);
+                setBattleLog('¡Crimson Tempest lanza un grito de guerra! Sus próximos 30 disparos son explosivos.');
+                battle.blastZones.push({ x1: unit.x - 40, x2: unit.x + 40, y: unit.y - 12, color: '#EF4444', life: 0.8 });
+            }
+        }
+    } else {
+        // Movimiento normal en fase 1
+        unit.x += dir * unit.speed * SPEED_TO_PX * dt;
+    }
+    
+    // Lanzar granadas cegadoras (después del delay)
+    if (unit.grenadeTimer > 0) {
+        unit.grenadeTimer -= dt;
+        if (unit.grenadeTimer <= 0) {
+            for (let i = 0; i < kit.grenadeCount; i++) {
+                const grenadeX = unit.x + (Math.random() - 0.5) * 60;
+                battle.projectiles.push({
+                    x: grenadeX,
+                    y: unit.y - 20,
+                    startX: grenadeX,
+                    targetX: grenadeX,
+                    dir: 0,
+                    speedPx: 0,
+                    radius: 8,
+                    color: '#FBBF24',
+                    damage: 0,
+                    isHeal: false,
+                    hitsBase: false,
+                    isGrenade: true,
+                    isBlinding: true,
+                    blindDuration: kit.grenadeBlindDuration || 2.0,
+                    attackerInstanceId: unit.instanceId,
+                    isAlly: !isAlly
+                });
+            }
+        }
+    }
+    
+    continue;
+}
+     
 // --- TURBOFURY WOLF (La Pesadilla Giratoria) ---
 if (unit.id === 'turbofury_wolf' && !unit.isStructure) {
     const kit = unit.turbofuryKit || {};
@@ -4612,6 +4897,87 @@ if (unit.id === 'lobito_maratonero') {
     return;
   }
 
+  // ✅ RENDERIZADO PERSONALIZADO: CRIMSON TEMPEST
+if (unit.id === 'crimson_tempest') {
+    const s = unit.scale || 1.5;
+    const w = 36 * s;
+    const h = 36 * s;
+    const halfW = w / 2;
+    
+    // Color del cuerpo (cambia en fase 2)
+    let bodyColor = unit.hasEnteredPhase2 ? '#7F1D1D' : (unit.color || '#DC2626');
+    
+    // Cuerpo
+    ctx.fillStyle = bodyColor;
+    ctx.beginPath();
+    ctx.roundRect(-halfW, -h, w, h, 10 * s);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    
+    // Armadura (placa en el pecho)
+    if (!unit.hasEnteredPhase2) {
+        ctx.fillStyle = unit.armorColor || '#7F1D1D';
+        ctx.fillRect(-halfW + 4, -h * 0.7, w - 8, 12 * s);
+        ctx.strokeStyle = '#FBBF24';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-halfW + 4, -h * 0.7, w - 8, 12 * s);
+    }
+    
+    // Casco (desaparece en fase 2)
+    if (!unit.hasEnteredPhase2) {
+        ctx.fillStyle = unit.helmetColor || '#1F2937';
+        ctx.beginPath();
+        ctx.moveTo(-halfW, -h);
+        ctx.lineTo(-halfW - 8 * s, -h - 14 * s);
+        ctx.lineTo(-halfW + 10 * s, -h);
+        ctx.lineTo(halfW - 10 * s, -h);
+        ctx.lineTo(halfW + 8 * s, -h - 14 * s);
+        ctx.lineTo(halfW, -h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+    }
+    
+    // Ojos brillantes (más intensos en fase 2)
+    ctx.fillStyle = unit.hasEnteredPhase2 ? '#FBBF24' : '#EF4444';
+    ctx.beginPath();
+    ctx.arc(dir * 10 * s, -18 * s, 4 * s, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Arma (rifle largo en fase 1, desaparece en fase 2)
+    if (!unit.hasEnteredPhase2) {
+        ctx.fillStyle = '#374151';
+        ctx.fillRect(dir === 1 ? halfW : -halfW - 20 * s, -h * 0.5, 20 * s, 6 * s);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(dir === 1 ? halfW : -halfW - 20 * s, -h * 0.5, 20 * s, 6 * s);
+    }
+    
+    // Efecto de carga en fase 2
+    if (unit.isCharging) {
+        ctx.strokeStyle = '#EF4444';
+        ctx.lineWidth = 3;
+        ctx.globalAlpha = 0.6;
+        ctx.beginPath();
+        ctx.arc(0, -h / 2, (w / 2) + 8 + Math.sin((battle?.elapsed || 0) * 20) * 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+    }
+    
+    // Barra de vida
+    const barW = Math.max(40, 56 * s);
+    const pct = Math.max(0, unit.hp / unit.maxHp);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-barW / 2, -h - 24, barW, 8);
+    ctx.fillStyle = unit.hasEnteredPhase2 ? '#EF4444' : '#DC2626';
+    ctx.fillRect(-barW / 2, -h - 24, barW * pct, 8);
+    
+    ctx.restore();
+    return;
+}
+  
 // ✅ RENDERIZADO PERSONALIZADO: TURBOFURY WOLF
 if (unit.id === 'turbofury_wolf') {
     const s = unit.scale || 1.3;
