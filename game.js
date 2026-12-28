@@ -4109,6 +4109,7 @@ if (unit.id === 'lobito_constructor' && !unit.isStructure) {
         } else { unit.x += dir * unit.speed * SPEED_TO_PX * dt; }
     }
 }
+}
 function updateBattleHUD() {
   document.getElementById('battle-energy').textContent = Math.floor(battle.energy); document.getElementById('battle-max-energy').textContent = battle.maxEnergy;
   document.getElementById('battle-enemy-counter').textContent = `Enemigos en campo: ${battle.enemies.length} / ${battle.stage.fieldLimits.maxEnemiesInField} • Arena: ${battle.studs} studs`;
