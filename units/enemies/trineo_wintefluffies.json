@@ -1,0 +1,40 @@
+{
+  "id": "trineo_wintefluffies",
+  "name": "Trineo de Wintefluffies",
+  "faction": "ENEMY",
+  "traits": ["winter", "structure"],
+  "color": "#DC2626",
+  "scale": 1.4,
+  "chapter0Multiplier": 1,
+  "isTrineo": true,
+  "immunities": { "stun": true, "knockback": true, "freeze": true },
+  "knockbackImmune": true,
+  "chillImmune": true,
+  "trineoContents": {
+    "empujadores": { "unitId": "wintefluffy_empujador", "count": 2 },
+    "juguetones": { "unitId": "wintefluffy_jugueton", "count": 4 }
+  },
+  "stats": {
+    "hp": 400,
+    "atk": 0,
+    "armor": 5,
+    "resistance": 0.2,
+    "speed": 5,
+    "range": 0,
+    "reload": 999,
+    "dcd": 15,
+    "cost": 0
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  },
+  "description": "Trineo navideño tirado por 2 Wintefluffies. Al destruirlo, libera 2 empujadores (melee) y 4 juguetones (ranged con Chill)."
+}

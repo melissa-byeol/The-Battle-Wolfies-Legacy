@@ -1,0 +1,35 @@
+{
+  "id": "wintefluffy_empujador",
+  "name": "Wintefluffy Empujador",
+  "faction": "ENEMY",
+  "traits": ["winter"],
+  "color": "#E0F2FE",
+  "scale": 0.85,
+  "chapter0Multiplier": 1,
+  "immunities": { "stun": false, "knockback": true, "freeze": true },
+  "knockbackImmune": true,
+  "chillImmune": true,
+  "stats": {
+    "hp": 100,
+    "atk": 12,
+    "armor": 0,
+    "resistance": 0.1,
+    "speed": 8,
+    "range": 4,
+    "reload": 0.5,
+    "dcd": 10,
+    "cost": 0
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  },
+  "description": "Wintefluffy que empuja el trineo. Inmune a slow, chill y freeze. Ataca como melee rusher."
+}

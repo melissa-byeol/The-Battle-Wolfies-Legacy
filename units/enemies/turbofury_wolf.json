@@ -1,0 +1,46 @@
+{
+  "id": "turbofury_wolf",
+  "name": "Turbofury Wolf",
+  "faction": "ENEMY",
+  "traits": ["dark"],
+  "color": "#FDFDFD",
+  "armorColor": "#DC2626",
+  "helmetColor": "#000000",
+  "scale": 1.3,
+  "chapter0Multiplier": 1,
+  "isMiniBoss": true,
+  "immunities": { "stun": true, "knockback": true, "freeze": true },
+  "knockbackImmune": true,
+  "chillImmune": true,
+  "turbofuryKit": {
+    "enrageHpRatio": 0.2,
+    "enrageSpeed": 12,
+    "enrageReload": 0.25,
+    "spinAoERadiusStuds": 3,
+    "spinAoEDamageMultiplier": 1.5,
+    "selfBurnPerHit": 25
+  },
+  "stats": {
+    "hp": 1500,
+    "atk": 35,
+    "armor": 2,
+    "resistance": 0.1,
+    "speed": 6,
+    "range": 2,
+    "reload": 1.2,
+    "dcd": 15,
+    "cost": 0
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  },
+  "description": "La pesadilla de Coil Chaos. Se vuelve más rápido y naranja a medida que pierde vida. Al 20% de HP, entra en \"Modo Inferno\": gira a 12 de Speed causando daño en área, pero se quema a sí mismo por cada golpe."
+}

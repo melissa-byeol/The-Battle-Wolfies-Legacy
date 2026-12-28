@@ -1,0 +1,45 @@
+{
+  "id": "wintefluffy_jugueton",
+  "name": "Wintefluffy Juguetón",
+  "faction": "ENEMY",
+  "traits": ["winter"],
+  "color": "#BAE6FD",
+  "scale": 0.7,
+  "chapter0Multiplier": 1,
+  "immunities": { "stun": false, "knockback": true, "freeze": true },
+  "knockbackImmune": true,
+  "chillImmune": true,
+  "projectile": {
+    "type": "snowball",
+    "speedPx": 480,
+    "radius": 5,
+    "color": "#E0F2FE",
+    "appliesChill": true,
+    "chillDuration": 2,
+    "chillSpeedMultiplier": 0.6,
+    "chillReloadMultiplier": 1.4
+  },
+  "stats": {
+    "hp": 60,
+    "atk": 6,
+    "armor": 0,
+    "resistance": 0,
+    "speed": 3,
+    "range": 18,
+    "reload": 1,
+    "dcd": 8,
+    "cost": 0
+  },
+  "icons": {
+    "hp": "health-icon.png",
+    "atk": "damage-icon.png",
+    "armor": "armor-icon.png",
+    "resistance": "resistance-icon.png",
+    "speed": "speed-icon.png",
+    "range": "range-icon.png",
+    "reload": "reload-icon.png",
+    "dcd": "deploy-cooldown-icon.png",
+    "cost": "cost-icon.png"
+  },
+  "description": "Wintefluffy juguetón que lanza bolas de nieve con Chill. Inmune a slow/chill/freeze."
+}
